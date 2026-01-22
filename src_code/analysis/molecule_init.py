@@ -18,8 +18,10 @@ class Molec:
         """Turn the molecule into 3D"""
         AllChem.EmbedMolecule(self.molec, randomSeed=42)
         AllChem.MMFFOptimizeMolecule(self.molec, maxIters=200)
-    
+
     def retrieve_xyz(self):
         """Retrieve the xyz coordinates of the molecule"""
-        pass
-
+        conformer = self.molec.GetConformer()
+        xyz_array = conformer.GetPositions()
+        print(type(xyz_array))
+        return xyz_array
