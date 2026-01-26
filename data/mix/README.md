@@ -1,0 +1,1 @@
+This folder contains the pdb files of mixtures(made with assist of packmol)
