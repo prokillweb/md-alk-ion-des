@@ -27,19 +27,15 @@ class SystemBuilder:
         """Accept mixture composition as list of dictionaries"""
         """
         What to implement?
-        -Check whether all needed keys exist in dicts (name, path, number)
-        -Check whether paths are all valid (need pathlib later on)
-        -Check whether number is integer > 0
+        -Check whether all needed keys exist in dicts (name, path, number) (DONE)
+        -Check whether paths are all valid (need pathlib later on) (NOT DONE YET)
+        -Check whether number is integer > 0 (DONE)
         -Create a new list containing only values in order in tuples,
-        i.e [(path, number), (...), (...)]
-        -store the list in self.system_components for it to access later
+        i.e [(path, number), (...), (...)] (DONE)
+        -store the list in self.system_components for it to access later (DONE)
         """
         desired_keys = ['path', 'number']
         numbers = [comp['numbers'] for comp in compos]
-        """
-        check whether all dict in list have required keys and
-        whether all values of numbers are integers > 0
-        """
         is_dict_adeq = (all(
             all(key in dic for key in desired_keys)
             for dic in compos
@@ -57,14 +53,25 @@ class SystemBuilder:
         """
         What to realise?
         -To write a file iterating with loop through the defined components,
-        retrieving path and number, bxsz = box size
-        Skeleton:
-        structure component_i.pdb
-          number {number retrieved from component_i dict}
-          inside box 0. 0. 0. {bxsz} {bxsz} {bxsz}
-        end structure
+        retrieving path and number, bxsz = box size (DONE)
+        -Need then either manually input box_size or automatically calculate (NOT DONE YET)
+        -
         """
-
+        input_file = open('md-li-ion-des/data/mix/packmol.inp', 'w')
+        intro = [
+            f'tolerance {str(self.tolerance)}\n', '\n', 'filetype pdb\n', '\n',
+            f'output md-li-ion-des/data/mix/{self.name_file}.pdb\n', '\n'
+        ]
+        input_file.writelines(intro)
+        for comp in self.system_components:
+            body = [
+                f'structure {comp[0]}\n', '\n', f'  number {comp[1]}\n', '\n',
+                '  inside box 0. 0. 0. 40. 40. 40.\n', '\n', 'end structure\n',
+            ]
+            input_file.writelines(body)
+            input_file.write('\n')
+        input_file.close()
+   
     def run_packmol(self):
         """Execute packmol"""
         pass
