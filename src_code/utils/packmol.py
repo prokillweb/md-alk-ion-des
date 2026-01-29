@@ -4,7 +4,7 @@ executing packmol and processing output
 
 format of system:
 mixture_name = [
-{'name': 'component1', 'number': int, 'path': 'path/to/indiv.pdb'},
+{'name': 'component1', 'num': int, 'path': 'path/to/indiv.pdb'},
 ...
 ]
 """
@@ -34,8 +34,8 @@ class SystemBuilder:
         i.e [(path, number), (...), (...)] (DONE)
         -store the list in self.system_components for it to access later (DONE)
         """
-        desired_keys = ['path', 'number']
-        numbers = [comp['numbers'] for comp in compos]
+        desired_keys = ['path', 'num']
+        numbers = [comp['num'] for comp in compos]
         is_dict_adeq = (all(
             all(key in dic for key in desired_keys)
             for dic in compos
@@ -43,7 +43,7 @@ class SystemBuilder:
             and all(num > 0 for num in numbers))
         if is_dict_adeq:
             self.system_components = [
-                (comp['path'], comp['number']) for comp in compos
+                (comp['path'], comp['num']) for comp in compos
             ]
         else:
             raise RuntimeError("Invalid system composition format!")
@@ -57,16 +57,16 @@ class SystemBuilder:
         -Need then either manually input box_size or automatically calculate (NOT DONE YET)
         -
         """
-        input_file = open('md-li-ion-des/data/mix/packmol.inp', 'w')
+        input_file = open('data/mix/packmol.inp', 'w')
         intro = [
             f'tolerance {str(self.tolerance)}\n', '\n', 'filetype pdb\n', '\n',
-            f'output md-li-ion-des/data/mix/{self.name_file}.pdb\n', '\n'
+            f'output data/mix/{self.name_file}.pdb\n', '\n'
         ]
         input_file.writelines(intro)
         for comp in self.system_components:
             body = [
-                f'structure {comp[0]}\n', '\n', f'  number {comp[1]}\n', '\n',
-                '  inside box 0. 0. 0. 40. 40. 40.\n', '\n', 'end structure\n',
+                f'structure {comp[0]}\n', f'  number {comp[1]}\n',
+                '  inside box 0. 0. 0. 40. 40. 40.\n', 'end structure\n',
             ]
             input_file.writelines(body)
             input_file.write('\n')
@@ -75,3 +75,13 @@ class SystemBuilder:
     def run_packmol(self):
         """Execute packmol"""
         pass
+
+
+ethaline_compos = [
+    {'name': 'EG', 'num': 200, 'path': 'data/separate/EG.pdb'},
+    {'name': 'chol', 'num': 100, 'path': 'data/separate/CC.pdb'},
+    {'name': 'chrd', 'num': 100, 'path': 'data/separate/CL.pdb'}
+]
+ethaline = SystemBuilder('ethaline', 2.0)
+ethaline.define_system(ethaline_compos)
+ethaline.write_input()

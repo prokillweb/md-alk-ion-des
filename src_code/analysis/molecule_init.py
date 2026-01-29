@@ -39,13 +39,17 @@ class Molec:
         for conf in conf_energies[1:]:
             conf_energies.remove(conf)
         
-    def construct_pdb(self, path: str):
+    def construct_pdb(self, name: str):
         """Construct PDB file for specified molecule"""
+        import os  # Add this
+        print("Current working directory:", os.getcwd())  # Check where you are
+        print("Target path:", f'../../data/separate/{name}')
+        path = '../../data/separate/'
+        print("Does ../../data/separate/ exist?", os.path.exists(path))
         valid_pattern = r'[a-zA-Z]+\.pdb'
-        if (
-                (re.fullmatch(valid_pattern, path))):
+        if ((re.fullmatch(valid_pattern, name))):
             Chem.MolToPDBFile(
-                self.molec, f'md-li-ion-des/data/separate/{path}')
+                self.molec, f'data/separate/{name}')
         else:
             raise RuntimeError(f'No 3D coordinates for {self.name}')
 
@@ -54,3 +58,11 @@ class Molec:
         conformer = self.molec.GetConformer()
         xyz_array = conformer.GetPositions()
         return xyz_array
+
+
+ethanediol = Molec('OCCO', 'EG')
+choline_cat = Molec('C[N+](C)(C)CCO', 'choline')
+chloride_an = Molec('[Cl-]', 'chloride')
+ethanediol.construct_pdb('EG.pdb')
+chloride_an.construct_pdb('CL.pdb')
+choline_cat.construct_pdb('CC.pdb')
