@@ -4,15 +4,14 @@ import re
 
 
 class Molec:
-    """
-    Creates the 3D compound using SMILES string
-    """
-    def __init__(self, smiles: str, name: str):
+    """Creates the 3D compound using SMILES string"""
+    def __init__(self, smiles: str, name: str, res_name: str):
         """Initialise molecule"""
         self.name = name
         self.smiles = smiles
         self.molec = Chem.MolFromSmiles(smiles)
         self.molec = Chem.AddHs(self.molec)
+        self.residue = res_name
         self._create_stable_3D()
 
     def _create_stable_3D(self, num_conformers=50, max_iterations=1000):
@@ -38,15 +37,24 @@ class Molec:
         conf_energies.sort(key=lambda x: x[1])
         for conf_id, _ in conf_energies[1:]:
             self.molec.RemoveConformer(conf_id)
-        
-    def construct_pdb(self, name: str):
+
+    def construct_pdb(self):
         """Construct PDB file for specified molecule"""
         valid_pattern = r'[a-zA-Z]+\.pdb'
-        if ((re.fullmatch(valid_pattern, name))):
+        if ((re.fullmatch(valid_pattern, self.name))):
             Chem.MolToPDBFile(
-                self.molec, f'data/separate/{name}')
+                self.molec, f'data/separate/{self.name}')
+            self._fix_residue_pdb()
         else:
             raise RuntimeError(f'No 3D coordinates for {self.name}')
+
+    def _fix_residue_pdb(self):
+        """Replace UNL in PDB with appropriate ligand ID"""
+        with open(f'data/separate/{self.name}', 'r') as f:
+            pdb = f.read()
+        new_pdb = pdb.replace('UNL', self.residue.upper())
+        with open(f'data/separate/{self.name}', 'w') as f:
+            f.writelines(new_pdb)
 
     def retrieve_xyz(self):
         """Retrieve the xyz coordinates of the molecule"""
