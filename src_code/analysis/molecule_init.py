@@ -1,6 +1,7 @@
 from rdkit import Chem
 from rdkit.Chem import AllChem
 import re
+from openff.toolkit import Molecule
 
 
 class Molec:
@@ -13,6 +14,7 @@ class Molec:
         self.molec = Chem.AddHs(self.molec)
         self.residue = res_name
         self._create_stable_3D()
+        self.openff_mol = self._convert_to_openff_mol()
 
     def _create_stable_3D(self, num_conformers=50, max_iterations=1000):
         """Turn the molecule into 3D of lowest energy conformer"""
@@ -38,6 +40,11 @@ class Molec:
         for conf_id, _ in conf_energies[1:]:
             self.molec.RemoveConformer(conf_id)
 
+    def _convert_to_openff_mol(self):
+        """Convert the rdkit molecule to the OpenFF molecule"""
+        openff_mol = Molecule.from_rdkit(self.molec)
+        return openff_mol
+
     def construct_pdb(self):
         """Construct PDB file for specified molecule"""
         valid_pattern = r'[a-zA-Z]+\.pdb'
@@ -62,3 +69,5 @@ class Molec:
         xyz_array = conformer.GetPositions()
         return xyz_array
 
+
+choline_cat = Molec('C[N+](C)(C)CCO', 'CC.pdb', 'CHO')
