@@ -5,6 +5,7 @@ env/
 conda/
 .conda/
 /reline-env
+/__pycache__
 *.dcd
 *.pyc
 *.log
