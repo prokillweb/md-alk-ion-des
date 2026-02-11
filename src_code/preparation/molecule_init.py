@@ -6,7 +6,7 @@ from openff.toolkit import Molecule
 
 class Molec:
     """Creates the 3D compound using SMILES string"""
-    def __init__(self, smiles: str, name: str, res_name: str):
+    def __init__(self, smiles: str, name: str, res_name='UNL'):
         """Initialise molecule"""
         self.name = name
         self.smiles = smiles
@@ -68,6 +68,3 @@ class Molec:
         conformer = self.molec.GetConformer()
         xyz_array = conformer.GetPositions()
         return xyz_array
-
-
-choline_cat = Molec('C[N+](C)(C)CCO', 'CC.pdb', 'CHO')
