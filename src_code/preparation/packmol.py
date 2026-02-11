@@ -5,6 +5,7 @@ executing packmol and processing output
 import re
 import subprocess
 from pathlib import Path
+from src_code.utils.validator import check_schema
 
 
 class SystemBuilder:
@@ -22,14 +23,7 @@ class SystemBuilder:
 
     def define_system(self, compos: list):
         """Accept mixture composition as list of dictionaries"""
-        desired_keys = ['path', 'num']
-        numbers = [comp['num'] for comp in compos]
-        is_dict_adeq = (all(
-            all(key in dic for key in desired_keys)
-            for dic in compos
-        ) and all(isinstance(num, int) for num in numbers)
-            and all(num > 0 for num in numbers)
-            and all(Path(comp['path']).exists() for comp in compos))
+        is_dict_adeq = check_schema(compos)
         if is_dict_adeq:
             self.system_components = [
                 (comp['path'], comp['num']) for comp in compos
