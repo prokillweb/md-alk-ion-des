@@ -1,19 +1,26 @@
-"""The script for checking adequacy of composition format
-and input for simulation and packing"""
-# Components format [{'name': '', 'smiles': '', 'path': '', 'number': X}...and so on]
 from pathlib import Path
 from rdkit import Chem
+# Components format [{'name': '', 'smiles': '', 'path': '', 'number': X}]
 
 
-def check_schema(compos: list):
-    # filter1: all 4-5 keys exist in all dicts ?
-    required_keys = ('name', 'smiles', 'path', 'number')
-    keys_present = all(all(key in d for key in required_keys) for d in compos)
-    # filter2: number of molecules int > 0 ?
-    ratios = (comp['number'] for comp in compos)
-    ratio_adeq = all(isinstance(num, int) and num > 0 for num in ratios)
-    # filter3: path exists ?
-    corr_path = all(Path(comp['path']).exists() for comp in compos)
-    # filter4: SMILES valid ?
-    all_sm_valid = all(Chem.MolFromSmiles(comp['smiles']) for comp in compos)
-    return (keys_present and ratio_adeq and corr_path and all_sm_valid)
+def check_schema(compos: list, mixture_pdb=None):
+    """Validate the composition format for simulation and packing"""
+    required_keys = {'name', 'smiles', 'path', 'number'}
+    for index, comp in enumerate(compos):
+        # filter1: all 4-5 keys exist in all dicts ?
+        missing = required_keys - set(comp.keys())
+        if missing:
+            raise KeyError(f"Comp {index} missing: {missing}")
+        # filter2: number of molecules int > 0 ?
+        if not isinstance(comp['number'], int) or comp['number'] <= 0:
+            raise ValueError(f"[{comp['name']}] number must be int > 0")
+        # filter3: SMILES valid ?
+        if not Chem.MolFromSmiles(comp['smiles']):
+            raise ValueError(f"[{comp['name']}] invalid SMILES")
+        # filter4: path exists ?
+        if not Path(comp['path']).exists():
+            raise FileNotFoundError(f"[{comp['name']}] path not found")
+    # filter5: if mixture's pdb is provided, check it as well, if not, ignore
+    if mixture_pdb and not Path(mixture_pdb).exists():
+        raise FileNotFoundError("Mixture PDB not found")
+    return True

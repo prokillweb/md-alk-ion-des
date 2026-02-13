@@ -23,8 +23,7 @@ class SystemBuilder:
 
     def define_system(self, compos: list):
         """Accept mixture composition as list of dictionaries"""
-        is_dict_adeq = check_schema(compos)
-        if is_dict_adeq:
+        if check_schema(compos):
             self.system_components = [
                 (comp['path'], comp['num']) for comp in compos
             ]
@@ -48,12 +47,12 @@ class SystemBuilder:
         for comp in self.system_components:
             body = [
                 f'structure {comp[0]}\n', f'  number {comp[1]}\n',
-                '  inside box 0. 0. 0. 40. 40. 40.\n', 'end structure\n',
+                '  inside box 0. 0. 0. 100. 100. 100.\n', 'end structure\n',
             ]
             input_file.writelines(body)
             input_file.write('\n')
         input_file.close()
-   
+
     def run_packmol(self):
         """Run packmol and save the output mixture pdb file"""
         inp_file = f'{self.final_path}.inp'
