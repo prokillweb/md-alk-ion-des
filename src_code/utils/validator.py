@@ -23,14 +23,17 @@ def check_schema(compos: list, mixture_pdb=None, forcefield=None):
         # filter4: path exists ?
         if not Path(comp['path']).is_file():
             raise FileNotFoundError(f"[{comp['name']}] path not found")
-        # filter5: residue name valid?
-        is_valid_name = (isinstance(comp['resname'], str) and
-                         bool(re.fullmatch(r'^[A-Z0-9]{1,3}$',
-                                           comp['resname'])))
-        if not is_valid_name:
+        # filter5: residue name valid and all residue names unique?
+        all_residues = [comp['resname'] for comp in compos]
+        residues_unique = len(set(all_residues)) == len(all_residues)
+        is_valid_rsd = (isinstance(comp['resname'], str) and
+                        bool(re.fullmatch(r'^[A-Z0-9]{1,3}$',
+                                          comp['resname']))
+                        and residues_unique)
+        if not is_valid_rsd:
             raise ValueError(
                 f"[{comp['resname']}] must be uppercase "
-                "alphanumeric max len 3"
+                "alphanumeric max len 3 and all must be unique"
             )
     # filter6: if mixture's pdb is provided, check it as well, if not, ignore
     format_pdb = mixture_pdb.endswith(".pdb")
