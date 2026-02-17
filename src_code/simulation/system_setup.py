@@ -24,5 +24,4 @@ def initialise_system(pdb_file: str, components: list, force_field: str):
         positions_np = mix_pdb.getPositions(asNumpy=True)
         forcefield = ForceField(force_field)
         interchange = Interchange.from_smirnoff(forcefield, topology)
-        system = interchange.to_openmm_system()
-        return [system, topology, positions_np, interchange]
+        return [positions_np, interchange]
