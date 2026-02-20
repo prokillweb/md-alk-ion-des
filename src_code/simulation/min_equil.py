@@ -2,7 +2,7 @@
 from openff.interchange import Interchange
 from openmm import LangevinIntegrator, MonteCarloBarostat
 from openmm.app import StateDataReporter
-from src_code.utils.units import nm
+from src_code.utils.units import m, kg
 import numpy as np
 
 
@@ -36,13 +36,17 @@ def min_equilibrate(
     simulation.reporters.append(state_reporter)
     simulation.step(num_steps)
     state = simulation.context.getState(
-        positions=True,
+        velocities=True,
         enforcePeriodicBox=True
     )
-    box_vectors = state.getPeriodicBoxVectors()
-    a = box_vectors[0].value_in_unit(nm)
-    b = box_vectors[1].value_in_unit(nm)
-    c = box_vectors[2].value_in_unit(nm)
+    masses_kg = np.array(
+        [syst.getParticleMass(i).value_in_unit(kg)
+         for i in range(syst.getNumParticles())]
+    )
+    box_vectors_m = state.getPeriodicBoxVectors()
+    a = box_vectors_m[0].value_in_unit(m)
+    b = box_vectors_m[1].value_in_unit(m)
+    c = box_vectors_m[2].value_in_unit(m)
     volume = np.dot(a, np.cross(b, c))
     print(f'Final volume: {volume}')
-    return simulation, volume
+    return state, volume, masses_kg

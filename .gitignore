@@ -4,8 +4,9 @@ env/
 .env/
 conda/
 .conda/
-/reline-env
-/__pycache__
+reline-env/
+__pycache__/
+.vscode/
 *.dcd
 *.pyc
 *.log
