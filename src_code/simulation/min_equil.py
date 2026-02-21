@@ -37,6 +37,8 @@ def min_equilibrate(
     simulation.step(num_steps)
     state = simulation.context.getState(
         velocities=True,
+        positions=True,
+        forces=True,
         enforcePeriodicBox=True
     )
     masses_kg = np.array(
@@ -49,4 +51,4 @@ def min_equilibrate(
     c = box_vectors_m[2].value_in_unit(m)
     volume = np.dot(a, np.cross(b, c))
     print(f'Final volume: {volume}')
-    return state, volume, masses_kg
+    return simulation, volume, masses_kg
