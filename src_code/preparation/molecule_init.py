@@ -6,12 +6,14 @@ from openff.toolkit import Molecule
 
 class Molec:
     """Creates the 3D compound using SMILES string"""
-    def __init__(self, smiles: str, name: str, res_name='UNL'):
-        """Initialise molecule"""
+    def __init__(self, smiles: str, name: str, number: int, res_name='UNL'):
+        """Initialise molecule, name format: '{name}.pdb'"""
         self.name = name
         self.smiles = smiles
         self.molec = Chem.MolFromSmiles(smiles)
         self.molec = Chem.AddHs(self.molec)
+        self.number = number
+        self.route = ''
         self.residue = res_name
         self._create_stable_3D()
         self.openff_mol = self._convert_to_openff_mol()
@@ -51,17 +53,19 @@ class Molec:
         if ((re.fullmatch(valid_pattern, self.name))):
             Chem.MolToPDBFile(
                 self.molec, f'data/separate/{self.name}')
-            self._fix_residue_pdb()
+            return self._fix_residue_pdb()
         else:
             raise RuntimeError(f'No 3D coordinates for {self.name}')
 
-    def _fix_residue_pdb(self):
+    def _fix_residue_pdb(self) -> str:
         """Replace UNL in PDB with appropriate ligand ID"""
         with open(f'data/separate/{self.name}', 'r') as f:
             pdb = f.read()
         new_pdb = pdb.replace('UNL', self.residue.upper())
         with open(f'data/separate/{self.name}', 'w') as f:
-            f.writelines(new_pdb)
+            f.write(new_pdb)
+        self.route = f'data/separate/{self.name}'
+        return self.route
 
     def retrieve_xyz(self):
         """Retrieve the xyz coordinates of the molecule"""

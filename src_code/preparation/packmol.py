@@ -9,8 +9,8 @@ from src_code.utils.validator import check_schema
 
 
 class SystemBuilder:
-    def __init__(self, name: str, tolerance: float, output_dir='data/mix'):
-        """Define initial parameters of file"""
+    def __init__(self, name: str, tolerance=2.0, output_dir='data/mix'):
+        """Define initial parameters of file, name format: {name}"""
         self.system_components = None
         self.tolerance = tolerance
         self.path = Path(output_dir)
