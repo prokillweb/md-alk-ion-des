@@ -7,7 +7,7 @@ def find_stress_tensor(state, volume: float, masses):
     """
     Calculate the Cauchy stress tensor at the given moment
     volume: m^3
-    masses: ndarray with kg
+    masses: Nx1 array with kg
     """
     # The kinetic contribution to the stress tensor:
     # K = (1/V)*sum_N_particles(m_i * (v_i outer v_i))
