@@ -36,11 +36,11 @@ def check_schema(compos: list, mixture_pdb=None, forcefield=None):
                 "alphanumeric max len 3 and all must be unique"
             )
     # filter6: if mixture's pdb is provided, check it as well, if not, ignore
-    format_pdb = mixture_pdb.endswith(".pdb")
-    if mixture_pdb and not format_pdb and not Path(mixture_pdb).is_file():
+    if (mixture_pdb and not mixture_pdb.endswith(".pdb") and
+            not Path(mixture_pdb).is_file()):
         raise FileNotFoundError("Mixture PDB not found")
     # filter7: if forcefield is provided as well, check it
-    format_ff = forcefield.endswith(".offxml")
-    if forcefield and not format_ff and not Path(forcefield).is_file():
+    if (forcefield and not forcefield.endswith(".offxml") and
+            not Path(forcefield).is_file()):
         raise FileNotFoundError("Forcefield not found")
     return True

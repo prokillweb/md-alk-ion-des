@@ -1,7 +1,3 @@
-"""
-The script for autogeneration of input files for packmol,
-executing packmol and processing output
-"""
 import re
 import subprocess
 from pathlib import Path
@@ -25,7 +21,7 @@ class SystemBuilder:
         """Accept mixture composition as list of dictionaries"""
         if check_schema(compos):
             self.system_components = [
-                (comp['path'], comp['num']) for comp in compos
+                (comp['path'], comp['number']) for comp in compos
             ]
         else:
             raise RuntimeError(
@@ -34,10 +30,6 @@ class SystemBuilder:
 
     def write_input(self):
         """Write the input file for packmol.inp"""
-        """
-        What to realise?
-        -Need then either manually input box_size or automatically calculate (NOT DONE YET)
-        """
         input_file = open(f'{self.final_path}.inp', 'w')
         intro = [
             f'tolerance {self.tolerance}\n', '\n', 'filetype pdb\n', '\n',

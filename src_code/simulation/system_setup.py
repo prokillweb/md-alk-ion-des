@@ -7,13 +7,14 @@ from openmm.app import PDBFile
 # Format of components [{'name': '', 'smiles': '', 'path': '', 'number': X, 'resname': ''}...]
 
 
-def initialise_system(pdb_file: str, components: list, force_field: str):
+def initialise_system(pdb_file: str, components: list,
+                      force_field='openff-2.2.0.offxml'):
     """Construct OpenMM system based on composition and forcefield"""
     if check_schema(components, pdb_file, force_field):
         uniques = []
         for comp in components:
             mol = Molec(
-                comp['smiles'], comp['name'], comp['resname']
+                comp['smiles'], comp['name'], 1, comp['resname']
             ).openff_mol
             uniques.append(mol)
         topology = Topology.from_pdb(
