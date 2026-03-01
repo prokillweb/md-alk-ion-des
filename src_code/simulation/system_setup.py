@@ -1,10 +1,11 @@
-"""This script is for generation of system"""
+"""The script for initialisation of OpenFF/OpenMM system"""
 from openff.toolkit import ForceField, Topology
 from openff.interchange import Interchange
 from src_code.preparation.molecule_init import Molec
 from src_code.utils.validator import check_schema
+from src_code.utils.units import nm
 from openmm.app import PDBFile
-# Format of components [{'name': '', 'smiles': '', 'path': '', 'number': X, 'resname': ''}...]
+import numpy as np
 
 
 def initialise_system(pdb_file: str, components: list,
@@ -25,4 +26,6 @@ def initialise_system(pdb_file: str, components: list,
         positions_np = mix_pdb.getPositions(asNumpy=True)
         forcefield = ForceField(force_field)
         interchange = Interchange.from_smirnoff(forcefield, topology)
+        box_size = 10 * nm
+        interchange.box = np.eye(3) * box_size
         return [positions_np, interchange]

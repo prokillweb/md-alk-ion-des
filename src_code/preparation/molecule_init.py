@@ -1,5 +1,5 @@
 from rdkit import Chem
-from rdkit.Chem import AllChem
+from rdkit.Chem import AllChem as ac
 import re
 from openff.toolkit import Molecule
 
@@ -20,19 +20,19 @@ class Molec:
 
     def _create_stable_3D(self, num_conformers=50, max_iterations=1000):
         """Turn the molecule into 3D of lowest energy conformer"""
-        conf_ids = AllChem.EmbedMultipleConfs(
+        conf_ids = ac.EmbedMultipleConfs(
             self.molec, numConfs=num_conformers, randomSeed=42
         )
         if len(conf_ids) == 0:
             raise RuntimeError(
                 f'Failed to generate conformers for {self.name}'
             )
-        props = AllChem.MMFFGetMoleculeProperties(self.molec)
+        props = ac.MMFFGetMoleculeProperties(self.molec)
         if props is None:
             raise RuntimeError(f'Failed to obtain properties for {self.name}')
         conf_energies = []
         for conf_id in conf_ids:
-            forcefield = AllChem.MMFFGetMoleculeForceField(
+            forcefield = ac.MMFFGetMoleculeForceField(
                 self.molec, props, confId=conf_id
             )
             forcefield.Minimize(maxIts=max_iterations)

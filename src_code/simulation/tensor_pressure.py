@@ -1,4 +1,4 @@
-"""This is the script for calculation of stress tensor from virial theorem"""
+"""The script for the calculation of stress tensor from virial theorem"""
 import numpy as np
 from src_code.utils.units import m, s, N
 

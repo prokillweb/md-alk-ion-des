@@ -1,7 +1,11 @@
+"""The script for writing, running and saving packmol result"""
 import re
 import subprocess
 from pathlib import Path
 from src_code.utils.validator import check_schema
+from rdkit import Chem
+from rdkit.Chem import Descriptors as dscr
+from src_code.utils.units import N_A
 
 
 class SystemBuilder:
@@ -21,7 +25,8 @@ class SystemBuilder:
         """Accept mixture composition as list of dictionaries"""
         if check_schema(compos):
             self.system_components = [
-                (comp['path'], comp['number']) for comp in compos
+                (comp['path'], comp['number'], comp['smiles'])
+                for comp in compos
             ]
         else:
             raise RuntimeError(
@@ -36,10 +41,18 @@ class SystemBuilder:
             f'output {self.final_path}.pdb\n', '\n'
         ]
         input_file.writelines(intro)
+        #  Estimated density: 2000 kg m^3
+        molws = [
+            (dscr.MolWt(Chem.MolFromSmiles(comp['smiles']))
+             * comp[2]) / (N_A * 1000)
+            for comp in self.system_components
+        ]
+        box_len = (sum(molws) / 2000) ** (1/3) * 1e10
         for comp in self.system_components:
             body = [
                 f'structure {comp[0]}\n', f'  number {comp[1]}\n',
-                '  inside box 0. 0. 0. 100. 100. 100.\n', 'end structure\n',
+                f'  inside box 0. 0. 0. {box_len}. {box_len}. {box_len}.\n',
+                'end structure\n',
             ]
             input_file.writelines(body)
             input_file.write('\n')
