@@ -43,20 +43,21 @@ class SystemBuilder:
         input_file.writelines(intro)
         #  Estimated density: 2000 kg m^3
         molws = [
-            (dscr.MolWt(Chem.MolFromSmiles(comp['smiles']))
-             * comp[2]) / (N_A * 1000)
+            (dscr.MolWt(Chem.MolFromSmiles(comp[2]))
+             * comp[1]) / (N_A * 1000)
             for comp in self.system_components
         ]
-        box_len = (sum(molws) / 2000) ** (1/3) * 1e10
+        box_len = (sum(molws) / 2000) ** (1/3) * 1e10 * 2
         for comp in self.system_components:
             body = [
                 f'structure {comp[0]}\n', f'  number {comp[1]}\n',
-                f'  inside box 0. 0. 0. {box_len}. {box_len}. {box_len}.\n',
+                f'  inside box 0. 0. 0. {box_len} {box_len} {box_len}\n',
                 'end structure\n',
             ]
             input_file.writelines(body)
             input_file.write('\n')
         input_file.close()
+        return box_len
 
     def run_packmol(self):
         """Run packmol and save the output mixture pdb file"""
@@ -74,6 +75,6 @@ class SystemBuilder:
                     print('Failed process.')
         except subprocess.CalledProcessError as e:
             print(f'Critical Error (code: {e.returncode})')
-            print(f'Stderr: {e.stderr}')
+            print(f'Stderr: {e.stdout}')
         except FileNotFoundError:
             print(f'File {inp_file} not found.')

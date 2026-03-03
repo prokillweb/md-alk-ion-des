@@ -9,8 +9,8 @@ import numpy as np
 
 
 def initialise_system(pdb_file: str, components: list,
-                      force_field='openff-2.2.0.offxml'):
-    """Construct OpenMM system based on composition and forcefield"""
+                      box_len: float, force_field='openff-2.2.0.offxml',):
+    """Construct OpenMM system based on composition, forcefield and box_len(A)"""
     if check_schema(components, pdb_file, force_field):
         uniques = []
         for comp in components:
@@ -26,6 +26,5 @@ def initialise_system(pdb_file: str, components: list,
         positions_np = mix_pdb.getPositions(asNumpy=True)
         forcefield = ForceField(force_field)
         interchange = Interchange.from_smirnoff(forcefield, topology)
-        box_size = 10 * nm
-        interchange.box = np.eye(3) * box_size
+        interchange.box = np.eye(3) * (box_len / 10) * nm
         return [positions_np, interchange]
