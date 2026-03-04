@@ -1,1 +1,1 @@
-This folder contains the pdb files of mixtures(made with assist of packmol)
+This folder contains the pdb files of the mixtures in ratio.
