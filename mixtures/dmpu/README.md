@@ -1,1 +1,1 @@
-The DMPU DES (N,N′-Dimethylpropyleneurea)
+The DMPU DES (N,N′-Dimethylpropyleneurea) (LiTFSI: N,N′-Dimethylpropyleneurea = 1:4)

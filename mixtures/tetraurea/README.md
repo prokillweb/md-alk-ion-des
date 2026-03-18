@@ -1,1 +1,1 @@
-The tetraurea DES (1,1,3,3-tetramethylurea)
+The tetraurea DES (1,1,3,3-tetramethylurea) (LiTFSI:tetramethylurea = 1:5)

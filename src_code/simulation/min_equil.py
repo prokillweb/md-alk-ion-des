@@ -1,6 +1,6 @@
 """The script for the NPT/NVT and equilibration of simulation and system"""
 from openff.interchange import Interchange
-from openmm import LangevinIntegrator, MonteCarloBarostat, Vec3
+from openmm import LangevinIntegrator, MonteCarloBarostat, Vec3, Platform
 from openmm.app import StateDataReporter, DCDReporter
 import numpy as np
 import pandas as pd
@@ -22,8 +22,11 @@ def run_npt(
     Return the masses and final positions after NPT equilibration
     """
     data_freq = 100
+    plat = Platform.getPlatformByName('CUDA')
+    propers = {'Precision': 'mixed'}
     integrator_npt = LangevinIntegrator(temperature, fric, dt)
-    sim_npt = interchange.to_openmm_simulation(integrator_npt)
+    sim_npt = interchange.to_openmm_simulation(integrator_npt, platform=plat,
+                                               properties=propers)
     syst = sim_npt.system
     barostat = MonteCarloBarostat(pressure, temperature)
     syst.addForce(barostat)
