@@ -74,8 +74,11 @@ def run_nvt(
     b = Vec3(0, mean_len, 0) * nm
     c = Vec3(0, 0, mean_len) * nm
     data_freq = 1000
+    plat = Platform.getPlatformByName('CUDA')
+    propers = {'Precision': 'mixed'}
     integrator_nvt = LangevinIntegrator(temperature, fric, dt)
-    sim_nvt = interchange.to_openmm_simulation(integrator_nvt)
+    sim_nvt = interchange.to_openmm_simulation(integrator_nvt, platform=plat,
+                                               properties=propers)
     sim_nvt.context.reinitialize(preserveState=True)
     sim_nvt.context.setPeriodicBoxVectors(a, b, c)
     sim_nvt.context.setPositions(npt_positions)
