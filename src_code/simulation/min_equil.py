@@ -44,7 +44,6 @@ def run_npt(
     )
     sim_npt.reporters.append(state_reporter)
     sim_npt.step(npt_steps)
-    barostat.setFrequency(0)
     masses = np.array(
         [syst.getParticleMass(i)
          for i in range(syst.getNumParticles())]
@@ -58,6 +57,7 @@ def run_nvt(
     csv_file: str,
     interchange: Interchange,
     npt_positions,
+    masses_atoms,
     temperature=298.15,
     fric=1,
     dt=0.002,
@@ -89,4 +89,4 @@ def run_nvt(
     )
     sim_nvt.reporters.append(dcd_reporter)
     sim_nvt.step(nvt_steps)
-    return sim_nvt
+    return sim_nvt, masses_atoms
