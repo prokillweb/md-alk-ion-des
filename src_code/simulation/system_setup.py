@@ -27,4 +27,4 @@ def initialise_system(pdb_file: str, components: list,
         forcefield = ForceField(force_field)
         interchange = Interchange.from_smirnoff(forcefield, topology)
         interchange.box = np.eye(3) * (box_len / 10) * nm
-        return [positions_np, interchange]
+        return positions_np, interchange
