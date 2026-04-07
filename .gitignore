@@ -12,3 +12,6 @@ __pycache__/
 *.log
 Thumbs.db
 .DS_Store
+*.sh
+miniconda*.sh
+bin/
