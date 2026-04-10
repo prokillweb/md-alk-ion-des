@@ -1,0 +1,40 @@
+{
+  "system_name": "dmpu_dry",
+  "molecules": [
+    {
+      "smiles": "[Li+]",
+      "pdb": "Li.pdb",
+      "number": 100,
+      "resname": "LI",
+      "path": "data/separate/Li.pdb"
+    },
+    {
+      "smiles": "C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F",
+      "pdb": "TFSI.pdb",
+      "number": 100,
+      "resname": "TFS",
+      "path": "data/separate/TFSI.pdb"
+    },
+    {
+      "smiles": "O=C1N(C)CCCN1C",
+      "pdb": "dmpu.pdb",
+      "number": 400,
+      "resname": "DMP",
+      "path": "data/separate/dmpu.pdb"
+    }
+  ],
+  "simulation": {
+    "temperature_K": 298.15,
+    "pressure_bar": 1.0,
+    "dt_ps": 0.002,
+    "friction_inv_ps": 1.0,
+    "npt_steps": 100000,
+    "nvt_steps": 100000,
+    "data_freq": 100
+  },
+  "output": {
+    "npt_csv": "results/dmpu_dry_npt.csv",
+    "nvt_dcd": "results/dmpu_dry_nvt.dcd",
+    "nvt_npz": "results/dmpu_dry_stress.npz"
+  }
+}

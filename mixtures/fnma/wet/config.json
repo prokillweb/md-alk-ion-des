@@ -1,0 +1,47 @@
+{
+  "system_name": "fnma_wet",
+  "molecules": [
+    {
+      "smiles": "[Li+]",
+      "pdb": "Li.pdb",
+      "number": 100,
+      "resname": "LI",
+      "path": "data/separate/Li.pdb"
+    },
+    {
+      "smiles": "C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F",
+      "pdb": "TFSI.pdb",
+      "number": 100,
+      "resname": "TFS",
+      "path": "data/separate/TFSI.pdb"
+    },
+    {
+      "smiles": "CNC(=O)C(F)(F)F",
+      "pdb": "fnma.pdb",
+      "number": 400,
+      "resname": "FNM",
+      "path": "data/separate/fnma.pdb"
+    },
+    {
+      "smiles": "O",
+      "pdb": "water.pdb",
+      "number": 221,
+      "resname": "WAT",
+      "path": "data/separate/water.pdb"
+    }
+  ],
+  "simulation": {
+    "temperature_K": 298.15,
+    "pressure_bar": 1.0,
+    "dt_ps": 0.002,
+    "friction_inv_ps": 1.0,
+    "npt_steps": 100000,
+    "nvt_steps": 100000,
+    "data_freq": 100
+  },
+  "output": {
+    "npt_csv": "results/fnma_wet_npt.csv",
+    "nvt_dcd": "results/fnma_wet_nvt.dcd",
+    "nvt_npz": "results/fnma_wet_stress.npz"
+  }
+}

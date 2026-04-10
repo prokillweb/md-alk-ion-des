@@ -1,1 +1,1 @@
-The TMU mixture: LiTFSI : N, N, N′, N′-tetramethylurea (TMU) = 1 : 5
+The TMU mixture: LiTFSI : N, N, N′, N′-tetramethylurea (TMU) = 1 : 4

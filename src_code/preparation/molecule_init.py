@@ -6,9 +6,9 @@ from openff.toolkit import Molecule
 
 class Molec:
     """Creates the 3D compound using SMILES string"""
-    def __init__(self, smiles: str, name: str, number: int, res_name='UNL'):
-        """Initialise molecule, name format: '{name}.pdb'"""
-        self.name = name
+    def __init__(self, smiles: str, pdb: str, number: int, res_name='UNL'):
+        """Initialise molecule, pdb format: '{name}.pdb'"""
+        self.pdb = pdb
         self.smiles = smiles
         self.molec = Chem.MolFromSmiles(smiles)
         self.molec = Chem.AddHs(self.molec)
@@ -25,11 +25,11 @@ class Molec:
         )
         if len(conf_ids) == 0:
             raise RuntimeError(
-                f'Failed to generate conformers for {self.name}'
+                f'Failed to generate conformers for {self.pdb}'
             )
         props = ac.MMFFGetMoleculeProperties(self.molec)
         if props is None:
-            raise RuntimeError(f'Failed to obtain properties for {self.name}')
+            raise RuntimeError(f'Failed to obtain properties for {self.pdb}')
         conf_energies = []
         for conf_id in conf_ids:
             forcefield = ac.MMFFGetMoleculeForceField(
@@ -50,21 +50,21 @@ class Molec:
     def construct_pdb(self):
         """Construct PDB file for specified molecule"""
         valid_pattern = r'[a-zA-Z]+\.pdb'
-        if ((re.fullmatch(valid_pattern, self.name))):
+        if ((re.fullmatch(valid_pattern, self.pdb))):
             Chem.MolToPDBFile(
-                self.molec, f'data/separate/{self.name}')
+                self.molec, f'data/separate/{self.pdb}')
             return self._fix_residue_pdb()
         else:
-            raise RuntimeError(f'No 3D coordinates for {self.name}')
+            raise RuntimeError(f'No 3D coordinates for {self.pdb}')
 
     def _fix_residue_pdb(self) -> str:
-        """Replace UNL in PDB with appropriate ligand ID"""
-        with open(f'data/separate/{self.name}', 'r') as f:
+        """Replace UNL in PDB file with appropriate ligand ID"""
+        with open(f'data/separate/{self.pdb}', 'r') as f:
             pdb = f.read()
         new_pdb = pdb.replace('UNL', self.residue.upper())
-        with open(f'data/separate/{self.name}', 'w') as f:
+        with open(f'data/separate/{self.pdb}', 'w') as f:
             f.write(new_pdb)
-        self.route = f'data/separate/{self.name}'
+        self.route = f'data/separate/{self.pdb}'
         return self.route
 
     def retrieve_xyz(self):

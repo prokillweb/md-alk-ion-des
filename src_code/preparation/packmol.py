@@ -9,16 +9,16 @@ from src_code.utils.units import N_A
 
 
 class SystemBuilder:
-    def __init__(self, name: str, tolerance=2.0, output_dir='data/mix'):
+    def __init__(self, syst_name: str, tolerance=2.0, output_dir='data/mix'):
         """Define initial parameters of file, name format: {name}"""
         self.system_components = None
         self.tolerance = tolerance
         self.path = Path(output_dir)
         self.path.mkdir(parents=True, exist_ok=True)
-        valid_name = r'[a-zA-Z]+[0-9]*'
-        if not re.fullmatch(valid_name, name):
+        valid_name = r'^[a-zA-Z](?:[a-zA-Z0-9]|[_-](?=[a-zA-Z0-9]))*$'
+        if not re.fullmatch(valid_name, syst_name):
             raise RuntimeError("Invalid name, use only letters and digits.")
-        self.name = name
+        self.name = syst_name
         self.final_path = self.path / self.name
 
     def define_system(self, compos: list):

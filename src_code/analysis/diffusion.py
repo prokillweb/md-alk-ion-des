@@ -33,7 +33,3 @@ def calc_diffusion(topology_path, source_path, start_frac, end_frac, temperature
 		'D_m2_s': D_m2_s,
 		'R2': r_squared,
 	}
-	
-
-
-

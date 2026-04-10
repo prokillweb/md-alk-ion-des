@@ -1,13 +1,13 @@
 import re
 from pathlib import Path
 from rdkit import Chem
-# Components format [{'name': '', 'smiles': '', 'path': '', 'number': X, 'resname': ''}]
+# Components format [{'pdb': '', 'smiles': '', 'path': '', 'number': X, 'resname': ''}]
 
 
 def check_schema(compos: list, mixture_pdb=None, forcefield=None):
     """Validate the composition format, mixture pdb and forcefield
     for simulation and packing"""
-    required_keys = {'name', 'smiles', 'path', 'number', 'resname'}
+    required_keys = {'pdb', 'smiles', 'path', 'number', 'resname'}
     for index, comp in enumerate(compos):
         # filter1: all 4-5 keys exist in all dicts ?
         missing = required_keys - set(comp.keys())
@@ -15,14 +15,14 @@ def check_schema(compos: list, mixture_pdb=None, forcefield=None):
             raise KeyError(f"Comp {index} missing: {missing}")
         # filter2: number of molecules int > 0 ?
         if not isinstance(comp['number'], int) or comp['number'] <= 0:
-            raise ValueError(f"[{comp['name']}] number must be int > 0")
+            raise ValueError(f"[{comp['pdb']}] number must be int > 0")
         # filter3: SMILES valid ?
         if (not isinstance(comp['smiles'], str) or
            not Chem.MolFromSmiles(comp['smiles'])):
-            raise ValueError(f"[{comp['name']}] invalid SMILES")
+            raise ValueError(f"[{comp['pdb']}] invalid SMILES")
         # filter4: path exists ?
         if not Path(comp['path']).is_file():
-            raise FileNotFoundError(f"[{comp['name']}] path not found")
+            raise FileNotFoundError(f"[{comp['pdb']}] path not found")
         # filter5: residue name valid and all residue names unique?
         all_residues = [comp['resname'] for comp in compos]
         residues_unique = len(set(all_residues)) == len(all_residues)

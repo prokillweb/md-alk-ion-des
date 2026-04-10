@@ -9,13 +9,13 @@ import numpy as np
 
 
 def initialise_system(pdb_file: str, components: list,
-                      box_len: float, force_field='openff-2.2.0.offxml',):
+                      box_len: float, force_field: str):
     """Construct OpenMM system based on composition, forcefield and box_len(A)"""
     if check_schema(components, pdb_file, force_field):
         uniques = []
         for comp in components:
             mol = Molec(
-                comp['smiles'], comp['name'], 1, comp['resname']
+                comp['smiles'], comp['pdb'], 1, comp['resname']
             ).openff_mol
             uniques.append(mol)
         topology = Topology.from_pdb(
