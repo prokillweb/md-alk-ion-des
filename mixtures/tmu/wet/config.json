@@ -6,28 +6,28 @@
       "pdb": "Li.pdb",
       "number": 100,
       "resname": "LI",
-      "path": "data/separate/Li.pdb"
+      "path": ""
     },
     {
       "smiles": "C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F",
       "pdb": "TFSI.pdb",
       "number": 100,
       "resname": "TFS",
-      "path": "data/separate/TFSI.pdb"
+      "path": ""
     },
     {
       "smiles": "CN(C)C(=O)N(C)C",
       "pdb": "tmu.pdb",
       "number": 400,
       "resname": "DMA",
-      "path": "data/separate/tmu.pdb"
+      "path": ""
     },
     {
       "smiles": "O",
       "pdb": "water.pdb",
       "number": 208,
       "resname": "WAT",
-      "path": "data/separate/water.pdb"
+      "path": ""
     }
   ],
   "simulation": {

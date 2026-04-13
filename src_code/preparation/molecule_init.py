@@ -57,7 +57,7 @@ class Molec:
         else:
             raise RuntimeError(f'No 3D coordinates for {self.pdb}')
 
-    def _fix_residue_pdb(self) -> str:
+    def _fix_residue_pdb(self):
         """Replace UNL in PDB file with appropriate ligand ID"""
         with open(f'data/separate/{self.pdb}', 'r') as f:
             pdb = f.read()

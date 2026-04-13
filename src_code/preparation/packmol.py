@@ -6,32 +6,30 @@ from src_code.utils.validator import check_schema
 from rdkit import Chem
 from rdkit.Chem import Descriptors as dscr
 from src_code.utils.units import N_A
+import json
 
 
-class SystemBuilder:
-    def __init__(self, syst_name: str, tolerance=2.0, output_dir='data/mix'):
-        """Define initial parameters of file, name format: {name}"""
-        self.system_components = None
+class PackMix:
+    def __init__(self, config_name: str, tolerance=2.0, output_dir='data/mix'):
+        """Initialise primary parameters of file"""
+        with open(config_name, "r") as f:
+            data = json.load(f)
         self.tolerance = tolerance
+        self.mols = data["molecules"]
         self.path = Path(output_dir)
         self.path.mkdir(parents=True, exist_ok=True)
         valid_name = r'^[a-zA-Z](?:[a-zA-Z0-9]|[_-](?=[a-zA-Z0-9]))*$'
-        if not re.fullmatch(valid_name, syst_name):
+        self.name = data["system_name"]
+        if not re.fullmatch(valid_name, self.name):
             raise RuntimeError("Invalid name, use only letters and digits.")
-        self.name = syst_name
         self.final_path = self.path / self.name
 
-    def define_system(self, compos: list):
-        """Accept mixture composition as list of dictionaries"""
-        if check_schema(compos):
-            self.system_components = [
-                (comp['path'], comp['number'], comp['smiles'])
-                for comp in compos
-            ]
-        else:
+    def validate_system(self):
+        """Determine whether composition is valid"""
+        if not check_schema(self.mols):
             raise RuntimeError(
                 "Invalid system composition format or missing path."
-            )
+            )            
 
     def write_input(self):
         """Write the input file for packmol.inp"""
@@ -41,16 +39,16 @@ class SystemBuilder:
             f'output {self.final_path}.pdb\n', '\n'
         ]
         input_file.writelines(intro)
-        #  Estimated density: 2000 kg m^3
+        #  Initially guessed density: 500 kg m^3 + buffer quotient for pack
         molws = [
-            (dscr.MolWt(Chem.MolFromSmiles(comp[2]))
-             * comp[1]) / (N_A * 1000)
-            for comp in self.system_components
+            (dscr.MolWt(Chem.MolFromSmiles(mol["smiles"]))
+             * mol["number"]) / (N_A * 1000)
+            for mol in self.mols
         ]
-        box_len = (sum(molws) / 2000) ** (1/3) * 1e10 * 2
-        for comp in self.system_components:
+        box_len = (sum(molws) / 500) ** (1/3) * 1e10 * 1.5
+        for mol in self.mols:
             body = [
-                f'structure {comp[0]}\n', f'  number {comp[1]}\n',
+                f'structure {mol["path"]}\n', f'  number {mol["number"]}\n',
                 f'  inside box 0. 0. 0. {box_len} {box_len} {box_len}\n',
                 'end structure\n',
             ]
