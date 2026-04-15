@@ -1,74 +1,76 @@
 from rdkit import Chem
-from rdkit.Chem import AllChem as ac
+from rdkit.Chem import AllChem, SDWriter
 import re
 from openff.toolkit import Molecule
 
 
-class Molec:
+class MolPreparer:
     """Creates the 3D compound using SMILES string"""
-    def __init__(self, smiles: str, pdb: str, number: int, res_name='UNL'):
-        """Initialise molecule, pdb format: '{name}.pdb'"""
-        self.pdb = pdb
+    def __init__(self, smiles: str, mol_name: str, number: int, res_name='UNL'):
+        """Initialise the molecule'"""
+        valid_name = r'[a-zA-Z]+'
+        if (re.fullmatch(valid_name, mol_name)):
+            self.mol_name = mol_name
         self.smiles = smiles
-        self.molec = Chem.MolFromSmiles(smiles)
-        self.molec = Chem.AddHs(self.molec)
+        self.molecule = Chem.MolFromSmiles(smiles)
+        self.molecule = Chem.AddHs(self.molecule)
         self.number = number
-        self.route = ''
         self.residue = res_name
-        self._create_stable_3D()
+        self.route_pdb = ''
+        self.route_sdf = ''
+        if self.molecule.GetNumAtoms() > 1:
+            self._find_stable_3D()
+        else:
+            AllChem.EmbedMolecule(self.molecule)
         self.openff_mol = self._convert_to_openff_mol()
 
-    def _create_stable_3D(self, num_conformers=50, max_iterations=1000):
-        """Turn the molecule into 3D of lowest energy conformer"""
-        conf_ids = ac.EmbedMultipleConfs(
-            self.molec, numConfs=num_conformers, randomSeed=42
+    def _find_stable_3D(self, num_conformers=50, max_iterations=1000):
+        """Find the lowest energy conformer"""
+        conf_ids = AllChem.EmbedMultipleConfs(
+            self.molecule, numConfs=num_conformers, randomSeed=42
         )
         if len(conf_ids) == 0:
             raise RuntimeError(
-                f'Failed to generate conformers for {self.pdb}'
+                f'Failed to generate conformers for {self.mol_name}'
             )
-        props = ac.MMFFGetMoleculeProperties(self.molec)
+        props = AllChem.MMFFGetMoleculeProperties(self.molecule)
         if props is None:
-            raise RuntimeError(f'Failed to obtain properties for {self.pdb}')
+            raise RuntimeError(f'Failed to obtain properties for {self.mol_name}')
         conf_energies = []
         for conf_id in conf_ids:
-            forcefield = ac.MMFFGetMoleculeForceField(
-                self.molec, props, confId=conf_id
+            forcefield = AllChem.MMFFGetMoleculeForceField(
+                self.molecule, props, confId=conf_id
             )
             forcefield.Minimize(maxIts=max_iterations)
             conf_energy = forcefield.CalcEnergy()
             conf_energies.append((conf_id, conf_energy))
         conf_energies.sort(key=lambda x: x[1])
         for conf_id, _ in conf_energies[1:]:
-            self.molec.RemoveConformer(conf_id)
+            self.molecule.RemoveConformer(conf_id)
 
     def _convert_to_openff_mol(self):
         """Convert the rdkit molecule to the OpenFF molecule"""
-        openff_mol = Molecule.from_rdkit(self.molec)
+        openff_mol = Molecule.from_rdkit(self.molecule)
         return openff_mol
 
     def construct_pdb(self):
-        """Construct PDB file for specified molecule"""
-        valid_pattern = r'[a-zA-Z]+\.pdb'
-        if ((re.fullmatch(valid_pattern, self.pdb))):
-            Chem.MolToPDBFile(
-                self.molec, f'data/separate/{self.pdb}')
-            return self._fix_residue_pdb()
-        else:
-            raise RuntimeError(f'No 3D coordinates for {self.pdb}')
+        """Construct PDB file for the specified molecule"""
+        Chem.MolToPDBFile(self.molecule, f'data/separate/{self.mol_name}.pdb')
+        return self._fix_residue_pdb()
 
     def _fix_residue_pdb(self):
         """Replace UNL in PDB file with appropriate ligand ID"""
-        with open(f'data/separate/{self.pdb}', 'r') as f:
+        self.route_pdb = f'data/separate/{self.mol_name}.pdb'
+        with open(self.route_pdb, 'r') as f:
             pdb = f.read()
         new_pdb = pdb.replace('UNL', self.residue.upper())
-        with open(f'data/separate/{self.pdb}', 'w') as f:
+        with open(self.route_pdb, 'w') as f:
             f.write(new_pdb)
-        self.route = f'data/separate/{self.pdb}'
-        return self.route
-
-    def retrieve_xyz(self):
-        """Retrieve the xyz coordinates of the molecule"""
-        conformer = self.molec.GetConformer()
-        xyz_array = conformer.GetPositions()
-        return xyz_array
+        return self.route_pdb
+    
+    def construct_sdf(self):
+        """Construct SDF file for the specified molecule"""
+        self.route_sdf = f'data/separate/{self.mol_name}.sdf'
+        with SDWriter(self.route_sdf) as writer:
+            writer.write(self.molecule)
+        return self.route_sdf

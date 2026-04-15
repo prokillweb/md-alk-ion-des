@@ -1,26 +1,30 @@
 {
   "system_name": "dmpu_dry",
+  "mixture_path": "data/mix/dmpu_dry.pdb",
   "molecules": [
     {
       "smiles": "[Li+]",
-      "pdb": "Li.pdb",
+      "mol_name": "li",
       "number": 100,
       "resname": "LI",
-      "path": ""
+      "pdb_path": "",
+      "sdf_path": ""
     },
     {
       "smiles": "C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F",
-      "pdb": "TFSI.pdb",
+      "mol_name": "tfsi",
       "number": 100,
       "resname": "TFS",
-      "path": ""
+      "pdb_path": "",
+      "sdf_path": ""
     },
     {
       "smiles": "O=C1N(C)CCCN1C",
-      "pdb": "dmpu.pdb",
+      "mol_name": "dmpu",
       "number": 400,
       "resname": "DMP",
-      "path": ""
+      "pdb_path": "",
+      "sdf_path": ""
     }
   ],
   "simulation": {
@@ -33,8 +37,8 @@
     "data_freq": 100
   },
   "output": {
-    "npt_csv": "results/dmpu_dry_npt.csv",
-    "nvt_dcd": "results/dmpu_dry_nvt.dcd",
-    "nvt_npz": "results/dmpu_dry_stress.npz"
+    "npt_csv": "results/dmpu/dmpu_dry_npt.csv",
+    "nvt_dcd": "results/dmpu/dmpu_dry_nvt.dcd",
+    "nvt_npz": "results/dmpu/dmpu_dry_stress.npz"
   }
 }

@@ -1,26 +1,30 @@
 {
   "system_name": "fnma_dry",
+  "mixture_path": "data/mix/fnma_dry.pdb",
   "molecules": [
     {
       "smiles": "[Li+]",
-      "pdb": "Li.pdb",
+      "mol_name": "li",
       "number": 100,
       "resname": "LI",
-      "path": ""
+      "pdb_path": "",
+      "sdf_path": ""
     },
     {
       "smiles": "C(F)(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F",
-      "pdb": "TFSI.pdb",
+      "mol_name": "tfsi",
       "number": 100,
       "resname": "TFS",
-      "path": ""
+      "pdb_path": "",
+      "sdf_path": ""
     },
     {
       "smiles": "CNC(=O)C(F)(F)F",
-      "pdb": "fnma.pdb",
+      "mol_name": "fnma",
       "number": 400,
       "resname": "FNM",
-      "path": ""
+      "pdb_path": "",
+      "sdf_path": ""
     }
   ],
   "simulation": {
@@ -33,8 +37,8 @@
     "data_freq": 100
   },
   "output": {
-    "npt_csv": "results/fnma_dry_npt.csv",
-    "nvt_dcd": "results/fnma_dry_nvt.dcd",
-    "nvt_npz": "results/fnma_dry_stress.npz"
+    "npt_csv": "results/fnma/fnma_dry_npt.csv",
+    "nvt_dcd": "results/fnma/fnma_dry_nvt.dcd",
+    "nvt_npz": "results/fnma/fnma_dry_stress.npz"
   }
 }

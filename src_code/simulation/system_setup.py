@@ -1,28 +1,29 @@
 """The script for initialisation of OpenFF/OpenMM system"""
-from openff.toolkit import ForceField, Topology
+from openff.toolkit import ForceField, Topology, Molecule
 from openff.interchange import Interchange
-from src_code.preparation.molecule_init import Molec
+# from src_code.preparation.molecule_init import MolPreparer
 from src_code.utils.validator import check_schema
 from src_code.utils.units import nm
 from openmm.app import PDBFile
 import numpy as np
+import json
 
 
-def initialise_system(pdb_file: str, components: list,
-                      box_len: float, force_field: str):
+def initialise_system(config_path: str, box_len: float, force_field: str):
     """Construct OpenMM system based on composition, forcefield and box_len(A)"""
-    if check_schema(components, pdb_file, force_field):
+    with open(config_path, "r") as f:
+        data = json.load(f)
+    if check_schema(data["molecules"], data["mixture_path"], force_field):
         uniques = []
-        for comp in components:
-            mol = Molec(
-                comp['smiles'], comp['pdb'], 1, comp['resname']
-            ).openff_mol
-            uniques.append(mol)
+        for mol_data in data["molecules"]:
+            sdf_mol = Molecule.from_file(mol_data["sdf_path"])
+            sdf_mol.name = mol_data["resname"]
+            uniques.append(sdf_mol)
         topology = Topology.from_pdb(
-            pdb_file,
+            data["mixture_path"],
             unique_molecules=uniques
         )
-        mix_pdb = PDBFile(pdb_file)
+        mix_pdb = PDBFile(data["mixture_path"])
         positions_np = mix_pdb.getPositions(asNumpy=True)
         forcefield = ForceField(force_field)
         interchange = Interchange.from_smirnoff(forcefield, topology)

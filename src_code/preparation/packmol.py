@@ -29,7 +29,7 @@ class PackMix:
         if not check_schema(self.mols):
             raise RuntimeError(
                 "Invalid system composition format or missing path."
-            )            
+            )
 
     def write_input(self):
         """Write the input file for packmol.inp"""
@@ -45,10 +45,10 @@ class PackMix:
              * mol["number"]) / (N_A * 1000)
             for mol in self.mols
         ]
-        box_len = (sum(molws) / 500) ** (1/3) * 1e10 * 1.5
+        box_len = ((sum(molws) / 500) ** (1/3) * 1e10)
         for mol in self.mols:
             body = [
-                f'structure {mol["path"]}\n', f'  number {mol["number"]}\n',
+                f'structure {mol["pdb_path"]}\n', f'  number {mol["number"]}\n',
                 f'  inside box 0. 0. 0. {box_len} {box_len} {box_len}\n',
                 'end structure\n',
             ]

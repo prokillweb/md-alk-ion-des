@@ -1,0 +1,1 @@
+The results for the DMA mixture of LiTFSI and N, N-dimethylacetamide (DMA) in a ratio of 1:4.
