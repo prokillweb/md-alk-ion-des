@@ -26,13 +26,13 @@ def check_schema(compos: list, mixture_pdb=None, forcefield=None):
         all_residues = [comp['resname'] for comp in compos]
         residues_unique = len(set(all_residues)) == len(all_residues)
         is_valid_rsd = (isinstance(comp['resname'], str) and
-                        bool(re.fullmatch(r'^[A-Z0-9]{1,3}$',
+                        bool(re.fullmatch(r'^[A-Z0-9]{3}$',
                                           comp['resname']))
                         and residues_unique)
         if not is_valid_rsd:
             raise ValueError(
                 f"[{comp['resname']}] must be uppercase "
-                "alphanumeric max len 3 and all must be unique"
+                "alphanumeric exactly len 3 and all must be unique"
             )
     # filter6: if mixture's pdb is provided, check it as well, if not, ignore
     if (mixture_pdb and not mixture_pdb.endswith(".pdb") and

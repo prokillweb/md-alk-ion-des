@@ -55,17 +55,24 @@ class MolPreparer:
 
     def construct_pdb(self):
         """Construct PDB file for the specified molecule"""
-        Chem.MolToPDBFile(self.molecule, f'data/separate/{self.mol_name}.pdb')
+        Chem.MolToPDBFile(self.molecule, f'data/separate/{self.mol_name}.pdb', flavor=8)
         return self._fix_residue_pdb()
 
     def _fix_residue_pdb(self):
-        """Replace UNL in PDB file with appropriate ligand ID"""
+        """Replace UNL in PDB file with appropriate ligand and trim the charges"""
         self.route_pdb = f'data/separate/{self.mol_name}.pdb'
         with open(self.route_pdb, 'r') as f:
-            pdb = f.read()
-        new_pdb = pdb.replace('UNL', self.residue.upper())
+            lines = f.readlines()
+        clean_lines = []
+        for line in lines:
+            if line.startswith(("ATOM", "HETATM")):
+                processed_line = line.replace('UNL', self.residue.upper())
+                trimmed_line = processed_line[:78].rstrip()
+                clean_lines.append(f"{trimmed_line:<78}\n")
+            else:
+                clean_lines.append(line)
         with open(self.route_pdb, 'w') as f:
-            f.write(new_pdb)
+            f.writelines(clean_lines)
         return self.route_pdb
     
     def construct_sdf(self):
