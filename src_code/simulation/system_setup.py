@@ -1,7 +1,6 @@
 """The script for initialisation of OpenFF/OpenMM system"""
-from openff.toolkit import ForceField, Molecule
+from openff.toolkit import ForceField, Molecule, Topology
 from openff.interchange import Interchange
-from openff.toolkit.topology.topology import Topology
 from src_code.utils.validator import check_schema
 from src_code.utils.units import nm
 from openmm.app import PDBFile
