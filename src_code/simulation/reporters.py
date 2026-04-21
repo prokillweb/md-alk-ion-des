@@ -7,7 +7,7 @@ from openmm import State
 class TqdmReporterNPT(StateDataReporter):
 	"""The progress bar integrated with the NPT run"""
 	def __init__(self, csv_path: str, report_int: int, npt_steps: int, **kwargs):
-		super().__init__(csv_path, report_int, kwargs)
+		super().__init__(csv_path, report_int, **kwargs)
 		self._pbar = tqdm.tqdm(total=npt_steps, desc="NPT Progress", unit="steps")
 		self._last_step = 0
 	
@@ -18,7 +18,7 @@ class TqdmReporterNPT(StateDataReporter):
 		super().report(simulation, state)
 	
 	def __del__(self):
-		if hasattr(self._pbar, '_pbar'):
+		if hasattr(self, '_pbar'):
 			self._pbar.close()
 
 

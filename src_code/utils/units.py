@@ -1,11 +1,8 @@
-"""
-The resource for units used in the MD/QM
-"""
+"""The fundamental constants according to NIST and other useful units for the simulation"""
 from openmm.unit import (
     femto, pico, nano, joule, milli, kilo, second, kelvin, angstrom, gram, bar,
     atmosphere, dalton, pascal, newton, kilojoule_per_mole, ampere, volt, meter
 )
-"""The fundamental constants according to NIST"""
 k_B = 1.380649e-23  # Boltzmann constant [J*K^-1]
 N_A = 6.02214076e23  # Avogadro constant [mol^-1]
 q_e = 1.602176634e-19  # Elementary charge [C]

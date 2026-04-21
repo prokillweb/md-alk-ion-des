@@ -6,8 +6,12 @@ from src_code.utils.units import N_A
 def find_stress_tensor(state, volume: float, masses):
     """
     Calculate the Cauchy stress tensor at the given moment
-    volume: m^3
-    masses: Nx1 array with kg
+    Parameters:
+    state (State): The OpenMM State object containing the current state of the system, including positions, velocities, and forces.
+    volume (float): The volume of the simulation box (in cubic meters).
+    masses (np.ndarray): The masses of the particles in the system (in kg).
+    Returns:
+    np.ndarray: The Cauchy stress tensor of the system at the given moment (in Pascals).
     """
     # The kinetic contribution to the stress tensor:
     # K = (1/V)*sum_N_particles(m_i * (v_i outer v_i))

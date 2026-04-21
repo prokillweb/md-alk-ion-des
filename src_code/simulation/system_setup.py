@@ -9,7 +9,15 @@ import json
 
 
 def initialise_system(config_path: str, box_len: float, force_field: str):
-    """Construct OpenMM system based on composition, forcefield and box_len(A)"""
+    """Construct OpenMM system based on composition, forcefield and box_len(A)
+    Parameters:
+    config_path (str): The path to the JSON configuration file containing the system information.
+    box_len (float): The length of the simulation box (in Angstroms).
+    force_field (str): The path to the force field file (in SMIRNOFF format) to be used for the simulation.
+    Returns:
+    positions_np (np.ndarray): The initial positions of the system particles (in nm).
+    interchange (Interchange): The OpenFF Interchange object containing the system and force field information
+    """
     with open(config_path, "r") as f:
         data = json.load(f)
     if check_schema(data["molecules"], data["mixture_path"], force_field):
