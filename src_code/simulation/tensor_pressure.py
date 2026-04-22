@@ -27,4 +27,3 @@ def find_stress_tensor(state, volume: float, masses):
     kinetic_stress = np.dot(mass_vel.T, vels_m_s) / volume
     potential_stress = -np.dot(pos_m.T, forces_N) / volume
     return kinetic_stress + potential_stress
-

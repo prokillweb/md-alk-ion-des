@@ -105,13 +105,19 @@ def run_nvt(
     sim_nvt.reporters.append(dcd_reporter)
     if calc_stress_tensor and stress_path:
         n_frames = nvt_steps // data_freq
-        npz_stress = np.zeros((n_frames, 3, 3))
+        p_xy = np.zeros(n_frames)
+        p_xz = np.zeros(n_frames)
+        p_yz = np.zeros(n_frames)
+        time_axis = np.zeros(n_frames)
         for frame in range(n_frames):
             sim_nvt.step(data_freq)
             current_state = sim_nvt.context.getState(positions=True, velocities=True, forces=True, enforcePeriodicBox=True)
             current_tensor = find_stress_tensor(current_state, ((mean_len * 1e-9) ** 3), masses)
-            npz_stress[frame] = current_tensor
-        np.savez(stress_path, stress=npz_stress, time=np.arange(n_frames)*data_freq*dt)
+            p_xy[frame] = current_tensor[0, 1]
+            p_xz[frame] = current_tensor[0, 2]
+            p_yz[frame] = current_tensor[1, 2]
+            time_axis[frame] = frame * data_freq * dt
+        np.savez(stress_path, P_xy=p_xy, P_xz=p_xz, P_yz=p_yz, time=time_axis)
     else:
         sim_nvt.step(nvt_steps)
     return sim_nvt
