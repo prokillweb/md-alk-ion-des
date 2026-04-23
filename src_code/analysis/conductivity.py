@@ -1,17 +1,22 @@
-def calc_conductivity(topology_path, source_path, start_frame, end_frame, dt, output_dir, temperature, volume, charge_map, selection_str):
+from src_code.utils.units import q_e, k_B
+
+def calc_ne_conductivity(ion_diffusions: dict, ion_counts: dict, ion_charges: dict, temperature: float, volume: float):
     """
-    Calculates Ionic Conductivity via the Einstein-Helfand (Ionic MSD) method.
-    Source: .dcd file (Trajectory)
+    Calculates the Ionic Conductivity via Nernst-Einstein method
     Parameters:
-    - topology_path: Path to the topology file (e.g., .psf, .prmtop, .pdb)
-    - source_path: Path to the trajectory file (e.g., .dcd)
-    - start_frame: Starting frame index for analysis
-    - end_frame: Ending frame index for analysis
-    - dt: Time interval between frames in picoseconds
-    - output_dir: Directory to save the output results
-    - temperature: Temperature of the system in Kelvin
-    - volume: Volume of the simulation box in cubic meters
-    - charge_map: Dictionary mapping ion names to their respective charges (e.g., {'Li': 1, 'PF6': -1})
-    - selection_str: String specifying the atom selection for conductivity calculation (e.g., 'name Li*' to select all lithium ions)
+    - ion_diffusions: Dictionary of diffusion coefficients for each ion type (in m^2/s)
+    - ion_counts: Dictionary of number of ions for each ion type
+    - ion_charges: Dictionary of charges for each ion type
+    - temperature: Temperature in Kelvin
+    - volume: Volume in m^3
+    Returns:
+    - ne_conductivity: Ionic conductivity in S/m
     """
-    pass
+    ne_sum = 0.0
+    for ion_type in ion_diffusions:
+        D_m2_s_i = ion_diffusions[ion_type]
+        N_i = ion_counts[ion_type]
+        z_i = ion_charges[ion_type]
+        ne_sum += (D_m2_s_i * N_i * (z_i ** 2))
+    ne_conductivity = ((q_e ** 2) / (k_B * volume * temperature)) * ne_sum
+    return ne_conductivity
