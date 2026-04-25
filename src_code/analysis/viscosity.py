@@ -1,24 +1,7 @@
 import numpy as np
 from src_code.utils.units import k_B
 from scipy.integrate import cumulative_trapezoid as cumtpz
-
-
-def autocorr_fft(temp_comp):
-    """Calculates the autocorrelation function of a time series using the Wiener-Khinchin theorem.
-    Parameters:
-    - temp_comp: The stress tensror component time series (e.g., Pxx, Pyy, Pzz, Pxy, Pxz, Pyz)
-    Returns:
-    - acf_norm: Normalized autocorrelation function
-    """
-    N = len(temp_comp)
-    temp_comp_cent = temp_comp - np.mean(temp_comp)
-    n_fft = 2 ** int(np.ceil(np.log2(2 * N - 1)))
-    fft_val = np.fft.fft(temp_comp_cent, n=n_fft)
-    psd = fft_val * np.conj(fft_val) 
-    acf = np.fft.ifft(psd).real
-    acf_norm = acf[:N] / N
-    return acf_norm
-
+from src_code.analysis.fft_autocorr import autocorr_fft
 
 def calc_viscosity(source_path, start_frame, end_frame, dt, temperature, volume, stress_components=None):
     """

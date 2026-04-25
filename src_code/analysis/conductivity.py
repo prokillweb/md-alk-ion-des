@@ -20,3 +20,6 @@ def calc_ne_conductivity(ion_diffusions: dict, ion_counts: dict, ion_charges: di
         ne_sum += (D_m2_s_i * N_i * (z_i ** 2))
     ne_conductivity = ((q_e ** 2) / (k_B * volume * temperature)) * ne_sum
     return ne_conductivity
+
+def calc_gk_conductivity():
+    pass
