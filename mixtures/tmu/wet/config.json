@@ -51,6 +51,7 @@
   "output": {
     "npt_csv": "results/tmu/tmu_wet_npt.csv",
     "nvt_dcd": "results/tmu/tmu_wet_nvt.dcd",
-    "nvt_npz": "results/tmu/tmu_wet_stress.npz"
+    "npz_visco": "results/tmu/tmu_wet_stress.npz",
+    "npz_cond": "results/tmu/tmu_wet_cond.npz"
   }
 }

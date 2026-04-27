@@ -42,6 +42,8 @@
     "output": {
         "npt_csv": "results/dma/dma_dry_npt.csv",
         "nvt_dcd": "results/dma/dma_dry_nvt.dcd",
-        "nvt_npz": "results/dma/dma_dry_stress.npz"
+        "npz_visco": "results/dma/dma_dry_stress.npz",
+        "npz_cond": "results/dma/dma_dry_cond.npz"
+
     }
 }
