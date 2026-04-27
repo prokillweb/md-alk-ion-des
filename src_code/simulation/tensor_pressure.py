@@ -1,9 +1,10 @@
 """The script for the calculation of stress tensor from virial theorem"""
 import numpy as np
 from src_code.utils.units import N_A
+from openmm import State
 
 
-def find_stress_tensor(state, volume: float, masses):
+def find_stress_tensor(state: State, volume: float, masses):
     """
     Calculate the Cauchy stress tensor at the given moment
     Parameters:

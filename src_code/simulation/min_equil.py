@@ -1,10 +1,11 @@
 """The script for the NPT/NVT and equilibration of simulation and system"""
 from openff.interchange import Interchange
-from openmm import LangevinIntegrator, MonteCarloBarostat, Vec3, Platform, System, State
+from openmm import LangevinIntegrator, MonteCarloBarostat, Vec3, Platform, System, State, NonbondedForce
 import numpy as np
 import pandas as pd
-from src_code.utils.units import nm, kg
+from src_code.utils.units import nm, kg, e
 from src_code.simulation.tensor_pressure import find_stress_tensor
+from src_code.simulation.ionic_current import find_ionic_current
 from src_code.simulation.reporters import TqdmReporterNPT, TqdmReporterNVT
 
 
@@ -63,7 +64,8 @@ def run_npt(
 def run_nvt(
     dcd_path: str, csv_path: str, interchange: Interchange, npt_positions,
     masses, data_freq: int, temperature: float, fric: float, dt: float,
-    nvt_steps: float, calc_stress_tensor=False, stress_path=None
+    nvt_steps: float, calc_stress_tensor=False, stress_path=None, 
+    calc_ionic_current=False, ionic_current_path=None
 ):
     """
     Run the NVT simulation for the given system and return the final positions and masses.
@@ -80,6 +82,8 @@ def run_nvt(
     nvt_steps (float): The number of steps for the NVT simulation.
     calc_stress_tensor (bool): Whether to calculate the stress tensor.
     stress_path (str): The path to the NPZ file where the stress tensor will be saved.
+    calc_ionic_current (bool): Whether to calculate the ionic current.
+    ionic_current_path (str): The path to the NPZ file where the ionic current will be saved.
     Returns:
     Simulation: The OpenMM simulation object for the NVT simulation.
     """
@@ -98,26 +102,39 @@ def run_nvt(
     sim_nvt.context.setPeriodicBoxVectors(a, b, c)
     sim_nvt.context.setPositions(npt_positions)
     sim_nvt.context.setVelocitiesToTemperature(temperature)
+    syst : System = sim_nvt.system
     dcd_reporter = TqdmReporterNVT(
             dcd_path,
             data_freq,
     )
     sim_nvt.reporters.append(dcd_reporter)
+    n_frames = nvt_steps // data_freq
+    time_axis = np.zeros(n_frames)
     if calc_stress_tensor and stress_path:
-        n_frames = nvt_steps // data_freq
-        p_xy = np.zeros(n_frames)
-        p_xz = np.zeros(n_frames)
-        p_yz = np.zeros(n_frames)
-        time_axis = np.zeros(n_frames)
-        for frame in range(n_frames):
-            sim_nvt.step(data_freq)
-            current_state = sim_nvt.context.getState(positions=True, velocities=True, forces=True, enforcePeriodicBox=True)
+        p_xy, p_xz, p_yz = np.zeros(n_frames), np.zeros(n_frames), np.zeros(n_frames)
+    if calc_ionic_current and ionic_current_path:
+        nb_forces = [f for f in syst.getForces() if isinstance(f, NonbondedForce)][0]
+        charges_arr = np.array([nb_forces.getParticleParameters(i)[0].value_in_unit(e) 
+                                for i in range(syst.getNumParticles())])
+        j_x, j_y, j_z = np.zeros(n_frames), np.zeros(n_frames), np.zeros(n_frames)
+    for frame in range(n_frames):
+        sim_nvt.step(data_freq)
+        current_state = sim_nvt.context.getState(positions=True, velocities=True, forces=True, enforcePeriodicBox=True)
+        if calc_stress_tensor and stress_path:
             current_tensor = find_stress_tensor(current_state, ((mean_len * 1e-9) ** 3), masses)
             p_xy[frame] = current_tensor[0, 1]
             p_xz[frame] = current_tensor[0, 2]
             p_yz[frame] = current_tensor[1, 2]
-            time_axis[frame] = frame * data_freq * dt
+        if calc_ionic_current and ionic_current_path:
+            current_j = find_ionic_current(current_state, charges_arr)
+            j_x[frame] = current_j[0]
+            j_y[frame] = current_j[1]
+            j_z[frame] = current_j[2]
+        time_axis[frame] = frame * data_freq * dt
+    if calc_stress_tensor and stress_path:
         np.savez(stress_path, P_xy=p_xy, P_xz=p_xz, P_yz=p_yz, time=time_axis)
+    if calc_ionic_current and ionic_current_path:
+        np.savez(ionic_current_path, J_x=j_x, J_y=j_y, J_z=j_z, time=time_axis)
     else:
         sim_nvt.step(nvt_steps)
     return sim_nvt
