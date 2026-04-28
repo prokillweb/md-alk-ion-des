@@ -1,4 +1,7 @@
 from src_code.utils.units import q_e, k_B
+from scipy.integrate import cumulative_trapezoid as cumtpz
+import numpy as np
+from src_code.analysis.fft_autocorr import autocorr_fft
 
 def calc_ne_conductivity(ion_diffusions: dict, ion_counts: dict, ion_charges: dict, temperature: float, volume: float):
     """
@@ -21,5 +24,29 @@ def calc_ne_conductivity(ion_diffusions: dict, ion_counts: dict, ion_charges: di
     ne_conductivity = ((q_e ** 2) / (k_B * volume * temperature)) * ne_sum
     return ne_conductivity
 
-def calc_gk_conductivity():
-    pass
+
+def calc_gk_conductivity(source_path, start_frame, end_frame, dt, temperature, volume, ionic_components):
+    """
+    Calculates Shear Viscosity via Green-Kubo integration.
+    Parameters:
+    - source_path: Path to the trajectory file (e.g., .npz)
+    - start_frame: Starting frame index for analysis
+    - end_frame: Ending frame index for analysis
+    - dt: Time interval between frames in picoseconds
+    - temperature: Temperature of the system in Kelvin
+    - volume: Volume of the simulation box in cubic meters
+    - ionic_components: List of tuples specifying the ionic current components to analyze (e.g., plain list of strings such as ['J_x', 'J_y', 'J_z'])"""
+    if ionic_components is None:
+        ionic_components = ['J_x', 'J_y', 'J_z']
+    curr_data = np.load(source_path)
+    acfs = {}
+    for ionic_data in ionic_components:
+        data_slice = curr_data[ionic_data][start_frame:end_frame]
+        acfs[ionic_data.lower()] = autocorr_fft(data_slice)
+    mean_acf = np.mean(list(acfs.values()), axis=0) * (q_e)
+    dt_s = dt * 1e-12
+    integral = cumtpz(mean_acf, dx=dt_s, initial=0)
+    scaling = 1 / (3 * volume * temperature * k_B)
+    running_cond = scaling * integral
+    return running_cond
+    
