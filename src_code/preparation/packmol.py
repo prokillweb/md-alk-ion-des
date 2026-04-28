@@ -1,4 +1,5 @@
-"""The script for writing, running and saving packmol result"""
+"""This file contains the PackMix class for preparing the molecular system using Packmol based 
+on a given configuration file, as well as utility functions for quick initialization and data retrieval."""
 import re
 import subprocess
 from pathlib import Path
@@ -10,6 +11,7 @@ import json
 
 
 class PackMix:
+    """The class for writing, running and saving packmol result"""
     def __init__(self, config_name: str, tolerance=2.0, output_dir='data/mix'):
         """Initialise primary parameters of file"""
         with open(config_name, "r") as f:

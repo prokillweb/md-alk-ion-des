@@ -1,4 +1,4 @@
-"""The tqdm based reporter for the NPT/NVT run"""
+"""This file contains custom OpenMM reporters that integrate tqdm progress bars for both NPT and NVT simulations."""
 import tqdm
 from openmm.app import DCDReporter, Simulation, StateDataReporter
 from openmm import State

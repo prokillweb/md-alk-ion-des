@@ -10,7 +10,7 @@ from src_code.simulation.reporters import TqdmReporterNPT, TqdmReporterNVT
 
 
 def run_npt(
-    csv_path: str, interchange: Interchange, positions, csv_freq: int, 
+    csv_path: str, interchange: Interchange, positions: np.ndarray, csv_freq: int, 
     temperature: float, pressure: float, fric: float, dt: float,
     npt_steps: float
 ):
@@ -19,7 +19,7 @@ def run_npt(
     Parameters: 
     csv_path (str): The path to the CSV file where the NPT simulation data will be saved.
     interchange (Interchange): The OpenFF Interchange object containing the system and force field information.
-    positions: The initial positions of the system particles (in nm).
+    positions (np.ndarray): The initial positions of the system particles (in nm).
     csv_freq (int): The frequency (in steps) at which the NPT simulation data will be recorded in the CSV file.
     temperature (float): The temperature at which the NPT simulation will be run (in Kelvin).
     pressure (float): The pressure at which the NPT simulation will be run (in bar).
@@ -62,8 +62,8 @@ def run_npt(
 
 
 def run_nvt(
-    dcd_path: str, csv_path: str, interchange: Interchange, npt_positions,
-    masses, data_freq: int, temperature: float, fric: float, dt: float,
+    dcd_path: str, csv_path: str, interchange: Interchange, npt_positions: np.ndarray,
+    masses: np.ndarray, data_freq: int, temperature: float, fric: float, dt: float,
     nvt_steps: float, calc_stress_tensor=False, stress_path=None, 
     calc_ionic_current=False, ionic_current_path=None
 ):
@@ -73,8 +73,8 @@ def run_nvt(
     dcd_path (str): The path to the DCD file where the NVT simulation trajectory will be saved.
     csv_path (str): The path to the CSV file where the NVT simulation data will be saved.
     interchange (Interchange): The OpenFF Interchange object containing the system and force field information.
-    npt_positions: The positions of the system particles after the NPT simulation (in nm).
-    masses: The masses of the particles in the system (in kg).
+    npt_positions (np.ndarray): The positions of the system particles after the NPT simulation (in nm).
+    masses (np.ndarray): The masses of the particles in the system (in kg).
     data_freq (int): The frequency (in steps) at which the NVT simulation data will be recorded in the CSV file.
     temperature (float): The temperature at which the NVT simulation will be run (in Kelvin).
     fric (float): The friction coefficient for the Langevin integrator (in 1/ps).

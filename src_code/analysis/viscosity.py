@@ -14,6 +14,8 @@ def calc_viscosity(source_path, start_frame, end_frame, dt, temperature, volume,
     - temperature: Temperature of the system in Kelvin
     - volume: Volume of the simulation box in cubic meters
     - stress_components: List of tuples specifying the stress tensor components to analyze (e.g., plain list of strings such as ['Pxx', 'Pyy', 'Pzz', 'Pxy', 'Pxz', 'Pyz'])
+    Returns:
+    - running_visco: The running viscosity as a function of time (in Pascal-seconds
     """
     if stress_components is None:
         stress_components = ["P_xy", "P_yz", "P_xz"]

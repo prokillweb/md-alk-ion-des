@@ -1,3 +1,4 @@
+"""This file contains the MolPreparer class for preparing the molecule, including 3D conformer generation and file construction."""
 from rdkit import Chem
 from rdkit.Chem import AllChem, SDWriter
 import re
@@ -5,7 +6,7 @@ from openff.toolkit import Molecule
 
 
 class MolPreparer:
-    """Creates the 3D compound using SMILES string"""
+    """The class for preparing the molecule, including 3D conformer generation and file construction"""
     def __init__(self, smiles: str, mol_name: str, number: int, res_name='UNL'):
         """Initialise the molecule'"""
         valid_name = r'[a-zA-Z]+'

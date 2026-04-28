@@ -3,17 +3,17 @@ from scipy.integrate import cumulative_trapezoid as cumtpz
 import numpy as np
 from src_code.analysis.fft_autocorr import autocorr_fft
 
-def calc_ne_conductivity(ion_diffusions: dict, ion_counts: dict, ion_charges: dict, temperature: float, volume: float):
+def calc_ne_conductivity(ion_diffusions: dict, ion_counts: dict, ion_charges: dict, temperature: float, volume: float) -> float:
     """
     Calculates the Ionic Conductivity via Nernst-Einstein method
     Parameters:
-    - ion_diffusions: Dictionary of diffusion coefficients for each ion type (in m^2/s)
-    - ion_counts: Dictionary of number of ions for each ion type
-    - ion_charges: Dictionary of charges for each ion type
-    - temperature: Temperature in Kelvin
-    - volume: Volume in m^3
+    - ion_diffusions(dict): Dictionary of diffusion coefficients for each ion type (in m^2/s)
+    - ion_counts(dict): Dictionary of number of ions for each ion type
+    - ion_charges(dict): Dictionary of charges for each ion type
+    - temperature(float): Temperature in Kelvin
+    - volume(float): Volume in m^3
     Returns:
-    - ne_conductivity: Ionic conductivity in S/m
+    - ne_conductivity(float): Ionic conductivity in S/m
     """
     ne_sum = 0.0
     for ion_type in ion_diffusions:
@@ -25,7 +25,10 @@ def calc_ne_conductivity(ion_diffusions: dict, ion_counts: dict, ion_charges: di
     return ne_conductivity
 
 
-def calc_gk_conductivity(source_path, start_frame, end_frame, dt, temperature, volume, ionic_components):
+def calc_gk_conductivity(
+    source_path: str, start_frame: int, end_frame: int, dt: float, 
+    temperature: float, volume: float, ionic_components: list
+):
     """
     Calculates Shear Viscosity via Green-Kubo integration.
     Parameters:
@@ -35,7 +38,10 @@ def calc_gk_conductivity(source_path, start_frame, end_frame, dt, temperature, v
     - dt: Time interval between frames in picoseconds
     - temperature: Temperature of the system in Kelvin
     - volume: Volume of the simulation box in cubic meters
-    - ionic_components: List of tuples specifying the ionic current components to analyze (e.g., plain list of strings such as ['J_x', 'J_y', 'J_z'])"""
+    - ionic_components: List of tuples specifying the ionic current components to analyze (e.g., plain list of strings such as ['J_x', 'J_y', 'J_z'])
+    Returns:
+    - running_cond: The running conductivity as a function of time (in Siemens per meter)
+    """
     if ionic_components is None:
         ionic_components = ['J_x', 'J_y', 'J_z']
     curr_data = np.load(source_path)

@@ -3,9 +3,9 @@ import numpy as np
 from openmm import State
 
 
-def find_ionic_current(state: State, charges):
-	# write me the docstrings here
-	"""Calculate the ionic current at the given moment
+def find_ionic_current(state: State, charges: np.ndarray) -> np.ndarray:
+	"""
+	Calculate the ionic current at the given moment
 	Parameters:
 	state (State): The OpenMM State object containing the current state of the system, including positions, velocities, and forces.
 	charges (np.ndarray): The charges of the particles in the system (in proton charges).

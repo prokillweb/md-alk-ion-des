@@ -24,7 +24,7 @@ def quick_init_pack(config_file: str) -> float:
 	packer.run_packmol()
 	return box_len_guess
 
-def retr_sim_and_out_data(config_path: str):
+def retr_sim_and_out_data(config_path: str) -> tuple:
 	"""	Retrieve the simulation and output data from a given JSON configuration file.
 	Parameters:
 	config_path (str): The path to the JSON configuration file containing the simulation and output data.

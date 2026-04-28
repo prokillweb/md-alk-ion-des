@@ -1,4 +1,4 @@
-"""The fundamental constants according to NIST and other useful units for the simulation"""
+"""The units and constants for molecular simulations."""
 from openmm.unit import (
     femto, pico, nano, joule, milli, kilo, second, kelvin, angstrom, gram, bar,
     atmosphere, dalton, pascal, newton, kilojoule_per_mole, ampere, volt, meter, 

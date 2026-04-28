@@ -4,8 +4,7 @@ from rdkit import Chem
 
 
 def check_schema(compos: list, mixture_pdb=None, forcefield=None):
-    """Validate the composition format, mixture pdb and forcefield
-    for simulation and packing"""
+    """Validate the input schema for the molecular simulation setup."""
     required_keys = {'pdb_path', 'smiles', 'sdf_path', 'number', 'resname', 'mol_name'}
     for index, comp in enumerate(compos):
         # filter1: all 4-5 keys exist in all dicts ?
@@ -18,7 +17,7 @@ def check_schema(compos: list, mixture_pdb=None, forcefield=None):
         # filter3: SMILES valid ?
         if (not isinstance(comp['smiles'], str) or
            not Chem.MolFromSmiles(comp['smiles'])):
-            raise ValueError(f"[{comp['mol_name']}] invalid SMILES")
+            raise ValueError(f"[{comp['mol_name']}] invalid SMILES string")
         # filter4: path exists ?
         if not Path(comp['pdb_path']).is_file() or not Path(comp['sdf_path']).is_file():
             raise FileNotFoundError(f"[{comp['mol_name']}] path not found")
@@ -31,8 +30,7 @@ def check_schema(compos: list, mixture_pdb=None, forcefield=None):
                         and residues_unique)
         if not is_valid_rsd:
             raise ValueError(
-                f"[{comp['resname']}] must be uppercase "
-                "alphanumeric exactly len 3 and all must be unique"
+                f"[{comp['mol_name']}] invalid or non-unique residue name"
             )
     # filter6: if mixture's pdb is provided, check it as well, if not, ignore
     if (mixture_pdb and not mixture_pdb.endswith(".pdb") and
@@ -41,5 +39,5 @@ def check_schema(compos: list, mixture_pdb=None, forcefield=None):
     # filter7: if forcefield is provided as well, check it
     if (forcefield and not forcefield.endswith(".offxml") and
             not Path(forcefield).is_file()):
-        raise FileNotFoundError("Forcefield not found")
+        raise FileNotFoundError("Forcefield file not found")
     return True
