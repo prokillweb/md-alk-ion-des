@@ -3,7 +3,10 @@ from scipy.integrate import cumulative_trapezoid as cumtpz
 import numpy as np
 from src_code.analysis.fft_autocorr import autocorr_fft
 
-def calc_ne_conductivity(ion_diffusions: dict, ion_counts: dict, ion_charges: dict, temperature: float, volume: float) -> float:
+def calc_ne_conductivity(
+        ion_diffusions: dict, ion_counts: dict, ion_charges: dict, 
+        temperature: float, volume: float
+) -> float:
     """
     Calculates the Ionic Conductivity via Nernst-Einstein method
     Parameters:
@@ -23,7 +26,6 @@ def calc_ne_conductivity(ion_diffusions: dict, ion_counts: dict, ion_charges: di
         ne_sum += (D_m2_s_i * N_i * (z_i ** 2))
     ne_conductivity = ((q_e ** 2) / (k_B * volume * temperature)) * ne_sum
     return ne_conductivity
-
 
 def calc_gk_conductivity(
     source_path: str, start_frame: int, end_frame: int, dt: float, 
@@ -49,10 +51,26 @@ def calc_gk_conductivity(
     for ionic_data in ionic_components:
         data_slice = curr_data[ionic_data][start_frame:end_frame]
         acfs[ionic_data.lower()] = autocorr_fft(data_slice)
-    mean_acf = np.mean(list(acfs.values()), axis=0) * (q_e)
+    mean_acf = np.mean(list(acfs.values()), axis=0) * (q_e ** 2)
     dt_s = dt * 1e-12
     integral = cumtpz(mean_acf, dx=dt_s, initial=0)
     scaling = 1 / (3 * volume * temperature * k_B)
     running_cond = scaling * integral
     return running_cond
     
+def calc_haven_ratio(sigma_ne: float, sigma_gk: float) -> float:
+    """
+    Calculates Haven's ratio as the ratio of Nernst-Einstein conductivity to Green-Kubo conductivity.
+    Parameters:
+    - sigma_ne (float): Nernst-Einstein conductivity in S/m
+    - sigma_gk (float): Green-Kubo conductivity in S/m
+    Returns:
+    - haven_ratio (float): The Haven ratio (dimensionless)
+    Interpretation:
+    - haven_ratio = 1: Ideal behaviour, no ion-ion correlations
+    - haven_ratio > 1: Ions tend to move in clusters and decrease conductivity
+    """
+    if sigma_gk == 0:
+        raise ValueError("Green-Kubo conductivity cannot be zero.")
+    haven_ratio = sigma_ne / sigma_gk
+    return haven_ratio
