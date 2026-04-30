@@ -6,9 +6,9 @@ def quick_init_pack(config_file: str) -> float:
 	"""
 	Quickly initialise a molecular system using  MolPreparer and PackMix based on a given configuration file.
 	Parameters:
-	config_file (str): The path to the JSON configuration file containing molecule information and packing parameters.
+	- config_file (str): The path to the JSON configuration file containing molecule information and packing parameters.
 	Returns:
-	float: The estimated box length for the packed system.
+	- float: The estimated box length for the packed system.
 	"""
 	with open(config_file, "r") as f:
 		data = json.load(f)
@@ -27,9 +27,9 @@ def quick_init_pack(config_file: str) -> float:
 def retr_sim_and_out_data(config_path: str) -> tuple:
 	"""	Retrieve the simulation and output data from a given JSON configuration file.
 	Parameters:
-	config_path (str): The path to the JSON configuration file containing the simulation and output data.
+	- config_path (str): The path to the JSON configuration file containing the simulation and output data.
 	Returns:
-	tuple: A tuple containing the simulation data and output data as dictionaries.
+	- tuple: A tuple containing the simulation data and output data as dictionaries.
 	"""
 	with open(config_path, "r") as f:
 		data = json.load(f)
