@@ -2,14 +2,17 @@
 import MDAnalysis as mda
 from MDAnalysis.analysis.rdf import InterRDF
 from src_code.utils.plot_and_vol import plot_data
+from scipy.integrate import cumulative_trapezoid as cumtrapz
 import math
 
-def calc_rdf(
+def calc_rdf_and_cn(
 	topology_path: str, source_path: str, 
 	temperature: float, volume_nm3: float, 
-	residue_selections: list, plot_rdf=False
+	residue_selections: list, plot_rdf=False,
+	find_coord_num=False
 ):
-	"""Calculate the radial distribution function (RDF) between two sets of residues in a molecular dynamics simulation.
+	"""
+	Calculate the radial distribution function (RDF) and coordination number (CN) between two sets of residues in a molecular dynamics simulation.
 	Parameters:
 	- topology_path (str): The path to the topology file.
 	- source_path (str): The path to the trajectory file.
@@ -17,6 +20,7 @@ def calc_rdf(
 	- volume_nm3 (float): The volume of the simulation box (in nm^3).
 	- residue_selections (list): A list containing the names of the two residue types for which to calculate the RDF.
 	- plot_rdf (bool): Whether to plot the RDF.
+	- find_coord_num (bool): Whether to calculate the coordination number of 1st shell.
 	Returns:
 	- tuple: A tuple containing the radial distances and the RDF values.
 	"""
@@ -28,9 +32,15 @@ def calc_rdf(
 	inter_rdf.run()
 	r = inter_rdf.results.bins
 	g_r = inter_rdf.results.rdf
+	coord_num = None
+	if find_coord_num:
+		volume_A3 = volume_nm3 * 1e3 # convert nm^3 to A^3
+		rho = (len(select_2)) / volume_A3
+		dr = r[1] - r[0]
+		coord_num = cumtrapz((4*math.pi * (r ** 2) * rho * g_r), dx=dr, initial=0)
 	if plot_rdf:
 		plot_data(
 			r, g_r, 'distance r', 'RDF g(r)', 
 			'The radial distrubution function g(r)'
 		)
-	return r, g_r
+	return r, g_r, coord_num
