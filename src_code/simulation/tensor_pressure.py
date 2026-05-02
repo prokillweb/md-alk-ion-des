@@ -4,13 +4,17 @@ from src_code.utils.units import N_A
 from openmm import State
 
 
-def find_stress_tensor(state: State, volume: float, masses: np.ndarray) -> np.ndarray:
+def find_stress_tensor(
+    state: State, pos_unwrapped_nm: np.ndarray, 
+    volume_m3: float, masses_kg: np.ndarray
+) -> np.ndarray:
     """
     Calculate the Cauchy stress tensor at the given moment
     Parameters:
     - state (State): The OpenMM State object containing the current state of the system, including positions, velocities, and forces.
-    - volume (float): The volume of the simulation box (in cubic meters).
-    - masses (np.ndarray): The masses of the particles in the system (in kg).
+    - pos_unwrapped_nm (np.ndarray): The unwrapped positions of the particles in the system (in nanometers).
+    - volume_m3 (float): The volume of the simulation box (in cubic meters).
+    - masses_kg (np.ndarray): The masses of the particles in the system (in kg).
     Returns:
     - np.ndarray: The Cauchy stress tensor of the system at the given moment (in Pascals).
     """
@@ -22,9 +26,9 @@ def find_stress_tensor(state: State, volume: float, masses: np.ndarray) -> np.nd
     # W = (-1/V)*sum_N_particles((r_i outer F_i))
     # r_i is Nx3 vector, outer means outer product.
     vels_m_s = state.getVelocities(asNumpy=True) * 1e3
-    pos_m = state.getPositions(asNumpy=True) * 1e-9
+    pos_m = (pos_unwrapped_nm - np.mean(pos_unwrapped_nm, axis=0)) * 1e-9
     forces_N = state.getForces(asNumpy=True) * (1e12 / N_A)
-    mass_vel = masses[:, None] * vels_m_s
-    kinetic_stress = np.dot(mass_vel.T, vels_m_s) / volume
-    potential_stress = -np.dot(pos_m.T, forces_N) / volume
+    mass_vel = masses_kg[:, None] * vels_m_s
+    kinetic_stress = np.dot(mass_vel.T, vels_m_s) / volume_m3
+    potential_stress = np.dot(pos_m.T, forces_N) / volume_m3
     return kinetic_stress + potential_stress

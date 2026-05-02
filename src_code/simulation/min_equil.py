@@ -106,6 +106,9 @@ def run_nvt(
             data_freq,
     )
     sim_nvt.reporters.append(dcd_reporter)
+    last_state: State = sim_nvt.context.getState(positions=True)
+    prev_pos_nm = last_state.getPositions(asNumpy=True)
+    offset = np.zeros_like(prev_pos_nm)
     n_frames = nvt_steps // data_freq
     time_axis = np.zeros(n_frames)
     if calc_stress_tensor and stress_path:
@@ -117,9 +120,14 @@ def run_nvt(
         j_x, j_y, j_z = np.zeros(n_frames), np.zeros(n_frames), np.zeros(n_frames)
     for frame in range(n_frames):
         sim_nvt.step(data_freq)
-        current_state = sim_nvt.context.getState(positions=True, velocities=True, forces=True, enforcePeriodicBox=True)
+        current_state: State = sim_nvt.context.getState(positions=True, velocities=True, forces=True, enforcePeriodicBox=True)
         if calc_stress_tensor and stress_path:
-            current_tensor = find_stress_tensor(current_state, ((mean_len * 1e-9) ** 3), masses)
+            curr_pos_nm = current_state.getPositions(asNumpy=True)
+            delta_pos = curr_pos_nm - prev_pos_nm
+            offset = offset - (np.round(delta_pos / mean_len) * mean_len)
+            pos_unwrap_nm = curr_pos_nm + offset
+            current_tensor = find_stress_tensor(current_state, pos_unwrap_nm,((mean_len * 1e-9) ** 3), masses)
+            prev_pos_nm = curr_pos_nm
             p_xy[frame] = current_tensor[0, 1]
             p_xz[frame] = current_tensor[0, 2]
             p_yz[frame] = current_tensor[1, 2]
