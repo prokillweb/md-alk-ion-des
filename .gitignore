@@ -6,6 +6,7 @@ conda/
 .conda/
 reline-env/
 __pycache__/
+.pytest_cache/
 .vscode/
 *.dcd
 *.pyc

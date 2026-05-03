@@ -8,7 +8,7 @@
             "number": 100,
             "resname": "LIT",
             "pdb_path": "",
-            "sdf_path": "", 
+            "sdf_path": "",
             "charge": 1
         },
         {
@@ -44,6 +44,5 @@
         "nvt_dcd": "results/dma/dma_dry_nvt.dcd",
         "npz_visco": "results/dma/dma_dry_stress.npz",
         "npz_cond": "results/dma/dma_dry_cond.npz"
-
     }
 }

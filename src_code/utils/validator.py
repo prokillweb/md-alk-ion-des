@@ -5,39 +5,60 @@ from rdkit import Chem
 
 def check_schema(compos: list, mixture_pdb=None, forcefield=None):
     """Validate the input schema for the molecular simulation setup."""
-    required_keys = {'pdb_path', 'smiles', 'sdf_path', 'number', 'resname', 'mol_name'}
+    # filter1: check if empty
+    if not compos:
+        raise ValueError("The composition can not be empty")    
+    required_keys = {'pdb_path', 'smiles', 'sdf_path', 'number', 'resname', 'mol_name', "charge"}
     for index, comp in enumerate(compos):
-        # filter1: all 4-5 keys exist in all dicts ?
+        # filter2: all 4-5 keys exist in all dicts ?
         missing = required_keys - set(comp.keys())
         if missing:
-            raise KeyError(f"Comp {index} missing: {missing}")
-        # filter2: number of molecules int > 0 ?
+            raise KeyError(f"The component at index {index} is missing required keys: {missing}")
+        # filter3: number of molecules int > 0 ?
         if not isinstance(comp['number'], int) or comp['number'] <= 0:
-            raise ValueError(f"[{comp['mol_name']}] number must be int > 0")
-        # filter3: SMILES valid ?
-        if (not isinstance(comp['smiles'], str) or
-           not Chem.MolFromSmiles(comp['smiles'])):
-            raise ValueError(f"[{comp['mol_name']}] invalid SMILES string")
-        # filter4: path exists ?
-        if not Path(comp['pdb_path']).is_file() or not Path(comp['sdf_path']).is_file():
-            raise FileNotFoundError(f"[{comp['mol_name']}] path not found")
-        # filter5: residue name valid and all residue names unique?
-        all_residues = [comp['resname'] for comp in compos]
-        residues_unique = len(set(all_residues)) == len(all_residues)
-        is_valid_rsd = (isinstance(comp['resname'], str) and
+            raise ValueError(f"[{comp['mol_name']}]: 'number' must be a positive integer")
+        # filter4: SMILES is string ?
+        if not isinstance(comp["smiles"], str):
+            raise ValueError(f"[{comp['mol_name']}] SMILES is not a string")
+        # filter5: SMILES chemically valid?
+        mol = Chem.MolFromSmiles(comp['smiles'])
+        if mol is None:
+            raise ValueError(f"[{comp['mol_name']}]: Invalid or malformed SMILES string")
+        # filter6: path exists ?
+        for path_key in ['pdb_path', 'sdf_path']:
+            if not Path(comp[path_key]).is_file():
+                raise FileNotFoundError(f"[{comp['mol_name']}]: File not found at {comp[path_key]}")
+        # filter7: residue name uppercase and length 3?
+        if not (isinstance(comp['resname'], str) and
                         bool(re.fullmatch(r'^[A-Z0-9]{3}$',
-                                          comp['resname']))
-                        and residues_unique)
-        if not is_valid_rsd:
+                                          comp['resname']))):
+            raise ValueError(f"[{comp['mol_name']}] invalid residue name")
+        # filter8: charge is an integer?
+        if not isinstance(comp["charge"], int):
+            raise ValueError(f"[{comp['mol_name']}] must have an integer charge")
+        # filter9: charge consistent with SMILES?
+        charge_smiles = Chem.GetFormalCharge(mol)
+        if charge_smiles != comp["charge"]:
             raise ValueError(
-                f"[{comp['mol_name']}] invalid or non-unique residue name"
+                f"[{comp['mol_name']}] charge mismatch: "
+                f"SMILES={charge_smiles}, provided={comp['charge']}"
             )
-    # filter6: if mixture's pdb is provided, check it as well, if not, ignore
-    if (mixture_pdb and not mixture_pdb.endswith(".pdb") and
-            not Path(mixture_pdb).is_file()):
-        raise FileNotFoundError("Mixture PDB not found")
-    # filter7: if forcefield is provided as well, check it
-    if (forcefield and not forcefield.endswith(".offxml") and
-            not Path(forcefield).is_file()):
-        raise FileNotFoundError("Forcefield file not found")
+    # filter10: whole system is neutral?
+    total_charge = sum(comp['charge'] * comp['number'] for comp in compos)
+    if total_charge != 0:
+        raise ValueError(f"System is not neutral: total charge={total_charge}")
+    # filter11: all residue names unique?
+    all_residues = [comp['resname'] for comp in compos]
+    if not len(set(all_residues)) == len(all_residues):
+        raise ValueError(
+            "Non-unique residue name"
+        )
+    # filter12: if mixture pdb is provided, check it as well, if not, ignore
+    if mixture_pdb:
+        if not mixture_pdb.endswith(".pdb") or not Path(mixture_pdb).is_file():
+            raise FileNotFoundError("Mixture PDB not found or invalid")
+    # filter13: if forcefield is provided as well, check it
+    if forcefield:
+        if not forcefield.endswith(".offxml") or not Path(forcefield).is_file():
+            raise FileNotFoundError("Forcefield file not found or invalid")
     return True
