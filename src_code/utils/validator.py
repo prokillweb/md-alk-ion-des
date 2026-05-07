@@ -59,6 +59,6 @@ def check_schema(compos: list, mixture_pdb=None, forcefield=None):
             raise FileNotFoundError("Mixture PDB not found or invalid")
     # filter13: if forcefield is provided as well, check it
     if forcefield:
-        if not forcefield.endswith(".offxml") or not Path(forcefield).is_file():
+        if not forcefield.endswith(".offxml"):
             raise FileNotFoundError("Forcefield file not found or invalid")
     return True

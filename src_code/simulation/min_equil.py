@@ -2,7 +2,7 @@
 from openff.interchange import Interchange
 from openmm import LangevinIntegrator, MonteCarloBarostat, Vec3, Platform, System, State, NonbondedForce
 import numpy as np
-from src_code.utils.units import nm, kg, e
+from src_code.utils.units import nm, amu, e
 from src_code.simulation.tensor_pressure import find_stress_tensor
 from src_code.simulation.ionic_current import find_ionic_current
 from src_code.simulation.reporters import TqdmReporterNPT, TqdmReporterNVT
@@ -33,18 +33,18 @@ def run_npt(
     plat = Platform.getPlatformByName('CUDA')
     propers = {'Precision': 'mixed'}
     integrator_npt = LangevinIntegrator(temperature, fric, dt)
-    sim_npt = interchange.to_openmm_simulation(integrator_npt, platform=plat,
-                                               properties=propers)
+    sim_npt = interchange.to_openmm_simulation(integrator_npt, platform=plat, properties=propers)
+    sim_npt.context.setPositions(positions)
     syst : System = sim_npt.system
     barostat = MonteCarloBarostat(pressure, temperature)
     syst.addForce(barostat)
     sim_npt.context.reinitialize(preserveState=True)
-    sim_npt.context.setPositions(positions)
     sim_npt.minimizeEnergy()
     sim_npt.context.setVelocitiesToTemperature(temperature)
     state_reporter = TqdmReporterNPT(
         csv_path,
         csv_freq,
+        npt_steps,
         step=True,
         potentialEnergy=True,
         temperature=True,
@@ -53,7 +53,7 @@ def run_npt(
     sim_npt.reporters.append(state_reporter)
     sim_npt.step(npt_steps)
     masses = np.array(
-        [syst.getParticleMass(i).value_in_unit(kg)
+        [syst.getParticleMass(i) * amu
          for i in range(syst.getNumParticles())]
     )
     final_state : State = sim_npt.context.getState(positions=True, velocities=True, forces=True)
@@ -104,6 +104,7 @@ def run_nvt(
     dcd_reporter = TqdmReporterNVT(
             dcd_path,
             data_freq,
+            nvt_steps
     )
     sim_nvt.reporters.append(dcd_reporter)
     last_state: State = sim_nvt.context.getState(positions=True)

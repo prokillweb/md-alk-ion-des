@@ -29,9 +29,9 @@ def initialise_system(config_path: str, box_len: float, force_field: str) -> tup
             sdf_mol.name = mol_data["resname"]
             uniques.append(sdf_mol)
         mix_pdb = PDBFile(data["mixture_path"])
-        topology : Topology = Topology.from_openmm(mix_pdb.topology, uniques)
-        positions_np = topology.get_positions().magnitude
+        positions_np = np.array(mix_pdb.getPositions())
+        topology_ff : Topology = Topology.from_openmm(mix_pdb.topology, uniques)
         forcefield = ForceField(force_field)
-        interchange = Interchange.from_smirnoff(forcefield, topology)
+        interchange = Interchange.from_smirnoff(forcefield, topology_ff)
         interchange.box = np.eye(3) * (box_len / 10) * nm
         return positions_np, interchange

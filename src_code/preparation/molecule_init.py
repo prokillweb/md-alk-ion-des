@@ -15,6 +15,7 @@ class MolPreparer:
         self.smiles = smiles
         self.molecule = Chem.MolFromSmiles(smiles)
         self.molecule = Chem.AddHs(self.molecule)
+        Chem.SanitizeMol(self.molecule)
         self.number = number
         self.residue = res_name
         self.route_pdb = ''
@@ -48,7 +49,7 @@ class MolPreparer:
         conf_energies.sort(key=lambda x: x[1])
         for conf_id, _ in conf_energies[1:]:
             self.molecule.RemoveConformer(conf_id)
-
+    
     def _convert_to_openff_mol(self):
         """Convert the rdkit molecule to the OpenFF molecule"""
         openff_mol = Molecule.from_rdkit(self.molecule)

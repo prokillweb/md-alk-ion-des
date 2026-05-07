@@ -34,20 +34,20 @@ class PackMix:
             )
 
     def write_input(self):
-        """Write the input file for packmol.inp"""
+        """Write the input file for packmol"""
         input_file = open(f'{self.final_path}.inp', 'w')
         intro = [
             f'tolerance {self.tolerance}\n', '\n', 'filetype pdb\n', '\n',
             f'output {self.final_path}.pdb\n', '\n'
         ]
         input_file.writelines(intro)
-        #  Initially guessed density: 500 kg m^3 + buffer quotient for pack
+        #  Initially guessed density: 500 kg m^3 + 35% buffer for packing
         molws = [
             (dscr.MolWt(Chem.MolFromSmiles(mol["smiles"]))
              * mol["number"]) / (N_A * 1000)
             for mol in self.mols
         ]
-        box_len = ((sum(molws) / 500) ** (1/3) * 1e10)
+        box_len = ((sum(molws) / 500) ** (1/3) * 1e10) * 1.35
         for mol in self.mols:
             body = [
                 f'structure {mol["pdb_path"]}\n', f'  number {mol["number"]}\n',

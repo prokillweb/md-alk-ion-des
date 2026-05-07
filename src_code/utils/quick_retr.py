@@ -18,7 +18,7 @@ def quick_init_pack(config_file: str) -> float:
 		mol["sdf_path"] = m.construct_sdf()
 	with open(config_file, "w") as f:
 		json.dump(data, f, indent=4)
-	packer = PackMix(config_file)
+	packer = PackMix(config_file, tolerance=3.0)
 	packer.validate_system()
 	box_len_guess = packer.write_input()
 	packer.run_packmol()
