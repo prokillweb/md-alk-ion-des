@@ -76,14 +76,7 @@ where:
 - $\sigma_{xy}, \sigma_{xz}, \sigma_{yz}, \sigma_{yx}, \sigma_{zx}, \sigma_{zy}$ are the **shear stress components**
 
 ### The kinetic contribution
-$$
-\boldsymbol{\sigma}_{\mathrm{kinetic}}
-=
-\frac{1}{V}
-\sum_i
-m_i \,
-\mathbf{v}_i \otimes \mathbf{v}_i
-$$
+$$\boldsymbol{\sigma}_{\mathrm{kinetic}} = \frac{1}{V}\sum_{i=1}^{N} m_i \,\mathbf{v}_i \otimes \mathbf{v}_i$$
 
 where:
 
@@ -92,13 +85,7 @@ where:
 - $\mathbf{v}_i$ is the velocity of particle $i$
 
 ### The virial contribution
-$$
-\boldsymbol{\sigma}_{\mathrm{virial}}
-=
-\frac{1}{V}
-\sum_i
-\mathbf{r}_i \otimes \mathbf{F}_i
-$$
+$$\boldsymbol{\sigma}_{\mathrm{virial}} = \frac{1}{V}\sum_{i=1}^{N}\mathbf{r}_i \otimes \mathbf{F}_i$$
 
 where:
 
@@ -108,29 +95,14 @@ where:
 ### Use case
 Calculation of viscosity using the Green-Kubo method.
 ## The mean squared displacement and self-diffusion coefficient
-$$
-\mathrm{MSD}(t)
-=
-\left\langle
-\frac{1}{N}
-\sum_{i=1}^{N}
-\left|
-\mathbf{r}_i(t)-\mathbf{r}_i(t_0)
-\right|^2
-\right\rangle
-$$
+$$\mathrm{MSD}(t) = \left\langle\frac{1}{N}\sum_{i=1}^{N}\left|\mathbf{r}_i(t)-\mathbf{r}_i(t_0)\right|^2\right\rangle$$
 
 where:
 - $N$ is the number of particles to be averaged
 - $\mathbf{r}_i(t)$ is the position vector of particle $i$ at time $t$
 - $\mathbf{r}_i(t_0)$ is the position vector of particle $i$ at $t_0$
 
-$$
-D = \frac{1}{2d}
-\lim_{t \to \infty}
-\frac{d}{dt}
-\mathrm{MSD}(t)
-$$
+$$D = \frac{1}{2d}\lim_{t \to \infty}\frac{d}{dt}\mathrm{MSD}(t)$$
 
 where:
 - $D$ is the self-diffusion coefficient
@@ -140,13 +112,7 @@ where:
 Calculation of self-diffusion coefficients for Nernst-Einstein ionic conductivity.
 ## The ionic conductivity
 ### Nernst-Einstein conductivity
-$$
-\sigma_{\mathrm{NE}}
-=
-\frac{e^2}{V k_B T}
-\sum_i
-z_i^2 D_i N_i
-$$
+$$\sigma_{\mathrm{NE}} = \frac{e^2}{V k_B T}\sum_{i=1}^{N} z_i^2 D_i N_i$$
 
 where:
 - $e$ is the elementary charge
@@ -157,14 +123,13 @@ where:
 - $D_i$ is the self-diffusion coefficient of ion species $i$
 - $N_i$ is the number of ions of species $i$ in the system
 ### Green-Kubo conductivity
-$$
-\sigma_{\mathrm{GK}}
-=
-\frac{1}{3 V k_B T}
-\int_0^\infty
-\left\langle
-\mathbf{J}(t) \cdot \mathbf{J}(0)
-\right\rangle
-dt
-$$
-	
+$$\sigma_{\mathrm{GK}} = \frac{1}{3 V k_B T}\int_0^\infty\left\langle\mathbf{J}(t) \cdot \mathbf{J}(0)\right\rangle dt$$
+where:
+- $\mathbf{J}(t)$ is the total ionic current at time $t$, defined as:
+$$\mathbf{J}(t) = \sum_{i=1}^{N} q_i \mathbf{v}_i(t)$$
+where:
+- $q_i$ is the charge of ion species $i$ (in Coulombs)
+- $\mathbf{v}_i(t)$ is the velocity of ion $i$ at time $t$
+### Use case
+Calculation of ionic conductivity using both Nernst-Einstein and Green-Kubo methods for comparison
+

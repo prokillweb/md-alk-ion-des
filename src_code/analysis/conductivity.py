@@ -35,7 +35,7 @@ def calc_gk_conductivity(
     temperature: float, volume: float, ionic_components: list
 ):
     """
-    Calculates Shear Viscosity via Green-Kubo integration.
+    Calculates Ionic current via Green-Kubo integration.
     Parameters:
     - source_path: Path to the trajectory file (e.g., .npz)
     - start_frame: Starting frame index for analysis
@@ -56,9 +56,9 @@ def calc_gk_conductivity(
     for ionic_data in ionic_components:
         data_slice = curr_data[ionic_data][start_frame:end_frame]
         acfs[ionic_data.lower()] = autocorr_fft(data_slice)
-    mean_acf = np.mean(list(acfs.values()), axis=0) * (q_e ** 2)
+    total_acf = np.sum(list(acfs.values()), axis=0) * (q_e ** 2)
     dt_s = dt * 1e-12
-    integral = cumtpz(mean_acf, dx=dt_s, initial=0)
+    integral = cumtpz(total_acf, dx=dt_s, initial=0)
     scaling = 1 / (3 * volume * temperature * k_B)
     running_cond = scaling * integral
     return running_cond
