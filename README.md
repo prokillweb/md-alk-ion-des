@@ -136,5 +136,35 @@ where:
 - $D$ is the self-diffusion coefficient
 - $d$ is the dimensionality of the system (e.g., $d=3$ for a three-dimensional system)
 
+### Use case
+Calculation of self-diffusion coefficients for Nernst-Einstein ionic conductivity.
+## The ionic conductivity
+### Nernst-Einstein conductivity
+$$
+\sigma_{\mathrm{NE}}
+=
+\frac{e^2}{V k_B T}
+\sum_i
+z_i^2 D_i N_i
+$$
 
-
+where:
+- $e$ is the elementary charge
+- $V$ is the system volume
+- $k_B$ is the Boltzmann constant
+- $T$ is the temperature
+- $z_i$ is the charge number of ion species $i$ (in proton charges)
+- $D_i$ is the self-diffusion coefficient of ion species $i$
+- $N_i$ is the number of ions of species $i$ in the system
+### Green-Kubo conductivity
+$$
+\sigma_{\mathrm{GK}}
+=
+\frac{1}{3 V k_B T}
+\int_0^\infty
+\left\langle
+\mathbf{J}(t) \cdot \mathbf{J}(0)
+\right\rangle
+dt
+$$
+	

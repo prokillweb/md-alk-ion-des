@@ -3,14 +3,16 @@ from scipy.integrate import cumulative_trapezoid as cumtpz
 import numpy as np
 from src_code.analysis.fft_autocorr import autocorr_fft
 
+
 def calc_ne_conductivity(
-        ion_diffusions: dict, ion_counts: dict, ion_charges: dict, 
-        temperature: float, volume: float
+    ion_diffusions: dict, ion_counts: dict, ion_charges: dict,
+    temperature: float, volume: float
 ) -> float:
     """
     Calculates the Ionic Conductivity via Nernst-Einstein method
     Parameters:
-    - ion_diffusions(dict): Dictionary of diffusion coefficients for each ion type (in m^2/s)
+    - ion_diffusions(dict): Dictionary of diffusion coefficients
+    for each ion type (in m^2/s)
     - ion_counts(dict): Dictionary of number of ions for each ion type
     - ion_charges(dict): Dictionary of charges for each ion type
     - temperature(float): Temperature in Kelvin
@@ -27,8 +29,9 @@ def calc_ne_conductivity(
     ne_conductivity = ((q_e ** 2) / (k_B * volume * temperature)) * ne_sum
     return ne_conductivity
 
+
 def calc_gk_conductivity(
-    source_path: str, start_frame: int, end_frame: int, dt: float, 
+    source_path: str, start_frame: int, end_frame: int, dt: float,
     temperature: float, volume: float, ionic_components: list
 ):
     """
@@ -40,9 +43,11 @@ def calc_gk_conductivity(
     - dt: Time interval between frames in picoseconds
     - temperature: Temperature of the system in Kelvin
     - volume: Volume of the simulation box in cubic meters
-    - ionic_components: List of tuples specifying the ionic current components to analyze (e.g., plain list of strings such as ['J_x', 'J_y', 'J_z'])
+    - ionic_components: List of tuples specifying the ionic current components
+    to analyze (e.g., plain list of strings such as ['J_x', 'J_y', 'J_z'])
     Returns:
-    - running_cond: The running conductivity as a function of time (in Siemens per meter)
+    - running_cond: The running conductivity as a function of time
+    (in Siemens per meter)
     """
     if ionic_components is None:
         ionic_components = ['J_x', 'J_y', 'J_z']
@@ -57,10 +62,12 @@ def calc_gk_conductivity(
     scaling = 1 / (3 * volume * temperature * k_B)
     running_cond = scaling * integral
     return running_cond
-    
+
+
 def calc_haven_ratio(sigma_ne: float, sigma_gk: float) -> float:
     """
-    Calculates Haven's ratio as the ratio of Nernst-Einstein conductivity to Green-Kubo conductivity.
+    Calculates Haven's ratio as the ratio of Nernst-Einstein conductivity
+    to Green-Kubo conductivity.
     Parameters:
     - sigma_ne (float): Nernst-Einstein conductivity in S/m
     - sigma_gk (float): Green-Kubo conductivity in S/m

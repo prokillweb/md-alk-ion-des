@@ -1,5 +1,6 @@
-"""This file contains the PackMix class for preparing the molecular system using Packmol based 
-on a given configuration file, as well as utility functions for quick initialization and data retrieval."""
+"""This file contains the PackMix class for preparing the molecular system
+using Packmol based on a given configuration file, as well as utility
+functions for quick initialization and data retrieval."""
 import re
 import subprocess
 from pathlib import Path
@@ -43,8 +44,10 @@ class PackMix:
         input_file.writelines(intro)
         #  Initially guessed density: 500 kg m^3 + 35% buffer for packing
         molws = [
-            (dscr.MolWt(Chem.MolFromSmiles(mol["smiles"]))
-             * mol["number"]) / (N_A * 1000)
+            (
+                dscr.MolWt(Chem.MolFromSmiles(mol["smiles"]))
+                * mol["number"]
+            ) / (N_A * 1000)
             for mol in self.mols
         ]
         box_len = ((sum(molws) / 500) ** (1/3) * 1e10) * 1.35

@@ -3,7 +3,11 @@ from src_code.utils.units import k_B
 from scipy.integrate import cumulative_trapezoid as cumtpz
 from src_code.analysis.fft_autocorr import autocorr_fft
 
-def calc_viscosity(source_path, start_frame, end_frame, dt, temperature, volume, stress_components=None):
+
+def calc_viscosity(
+    source_path, start_frame, end_frame, dt, temperature,
+    volume, stress_components=None
+):
     """
     Calculates Shear Viscosity via Green-Kubo integration.
     Parameters:
@@ -13,9 +17,11 @@ def calc_viscosity(source_path, start_frame, end_frame, dt, temperature, volume,
     - dt: Time interval between frames in picoseconds
     - temperature: Temperature of the system in Kelvin
     - volume: Volume of the simulation box in cubic meters
-    - stress_components: List of tuples specifying the stress tensor components to analyze (e.g., plain list of strings such as ['Pxx', 'Pyy', 'Pzz', 'Pxy', 'Pxz', 'Pyz'])
+    - stress_components: List of tuples specifying the stress tensor components
+    to analyze (e.g., plain list of strings such as ['Pxy', 'Pxz', 'Pyz'])
     Returns:
-    - running_visco: The running viscosity as a function of time (in Pascal-seconds
+    - running_visco: The running viscosity as a function
+    of time (in Pascal*seconds)
     """
     if stress_components is None:
         stress_components = ["P_xy", "P_yz", "P_xz"]

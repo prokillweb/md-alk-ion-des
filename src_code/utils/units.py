@@ -1,8 +1,8 @@
 """The units and constants for molecular simulations."""
 from openmm.unit import (
-    femto, pico, nano, joule, milli, kilo, second, kelvin, angstrom, gram, bar,
-    atmosphere, dalton, pascal, newton, kilojoule_per_mole, ampere, volt, meter, 
-	elementary_charge
+    femto, pico, nano, joule, milli, kilo, second, kelvin, angstrom,
+    gram, bar, atmosphere, dalton, pascal, newton, kilojoule_per_mole,
+    ampere, volt, meter, elementary_charge
 )
 k_B = 1.380649e-23  # Boltzmann constant [J*K^-1]
 N_A = 6.02214076e23  # Avogadro constant [mol^-1]

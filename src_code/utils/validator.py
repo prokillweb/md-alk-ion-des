@@ -7,35 +7,45 @@ def check_schema(compos: list, mixture_pdb=None, forcefield=None):
     """Validate the input schema for the molecular simulation setup."""
     # filter1: check if empty
     if not compos:
-        raise ValueError("The composition can not be empty")    
-    required_keys = {'pdb_path', 'smiles', 'sdf_path', 'number', 'resname', 'mol_name', "charge"}
+        raise ValueError("The composition can not be empty")
+    required_keys = {'pdb_path', 'smiles', 'sdf_path', 'number',
+                     'resname', 'mol_name', "charge"}
     for index, comp in enumerate(compos):
         # filter2: all 4-5 keys exist in all dicts ?
         missing = required_keys - set(comp.keys())
         if missing:
-            raise KeyError(f"The component at index {index} is missing required keys: {missing}")
+            raise KeyError(
+                f"The component at index {index} is missing keys: {missing}"
+            )
         # filter3: number of molecules int > 0 ?
         if not isinstance(comp['number'], int) or comp['number'] <= 0:
-            raise ValueError(f"[{comp['mol_name']}]: 'number' must be a positive integer")
+            raise ValueError(
+                f"[{comp['mol_name']}]: 'number' must be a positive integer"
+            )
         # filter4: SMILES is string ?
         if not isinstance(comp["smiles"], str):
             raise ValueError(f"[{comp['mol_name']}] SMILES is not a string")
         # filter5: SMILES chemically valid?
         mol = Chem.MolFromSmiles(comp['smiles'])
         if mol is None:
-            raise ValueError(f"[{comp['mol_name']}]: Invalid or malformed SMILES string")
+            raise ValueError(
+                f"[{comp['mol_name']}]: Invalid or malformed SMILES string"
+            )
         # filter6: path exists ?
         for path_key in ['pdb_path', 'sdf_path']:
             if not Path(comp[path_key]).is_file():
-                raise FileNotFoundError(f"[{comp['mol_name']}]: File not found at {comp[path_key]}")
+                raise FileNotFoundError(
+                    f"[{comp['mol_name']}]: File not found at {comp[path_key]}"
+                )
         # filter7: residue name uppercase and length 3?
         if not (isinstance(comp['resname'], str) and
-                        bool(re.fullmatch(r'^[A-Z0-9]{3}$',
-                                          comp['resname']))):
+                bool(re.fullmatch(r'^[A-Z0-9]{3}$', comp['resname']))):
             raise ValueError(f"[{comp['mol_name']}] invalid residue name")
         # filter8: charge is an integer?
         if not isinstance(comp["charge"], int):
-            raise ValueError(f"[{comp['mol_name']}] must have an integer charge")
+            raise ValueError(
+                f"[{comp['mol_name']}] must have an integer charge"
+            )
         # filter9: charge consistent with SMILES?
         charge_smiles = Chem.GetFormalCharge(mol)
         if charge_smiles != comp["charge"]:

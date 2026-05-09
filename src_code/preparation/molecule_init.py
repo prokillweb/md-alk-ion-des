@@ -1,4 +1,5 @@
-"""This file contains the MolPreparer class for preparing the molecule, including 3D conformer generation and file construction."""
+"""This file contains the MolPreparer class for preparing the molecule,
+including 3D conformer generation and file construction."""
 from rdkit import Chem
 from rdkit.Chem import AllChem, SDWriter
 import re
@@ -6,8 +7,11 @@ from openff.toolkit import Molecule
 
 
 class MolPreparer:
-    """The class for preparing the molecule, including 3D conformer generation and file construction"""
-    def __init__(self, smiles: str, mol_name: str, number: int, res_name='UNL'):
+    """The class for preparing the molecule, including 3D conformer
+    generation and file construction"""
+    def __init__(
+        self, smiles: str, mol_name: str, number: int, res_name='UNL'
+    ):
         """Initialise the molecule'"""
         valid_name = r'[a-zA-Z]+'
         if (re.fullmatch(valid_name, mol_name)):
@@ -37,7 +41,9 @@ class MolPreparer:
             )
         props = AllChem.MMFFGetMoleculeProperties(self.molecule)
         if props is None:
-            raise RuntimeError(f'Failed to obtain properties for {self.mol_name}')
+            raise RuntimeError(
+                f'Failed to obtain properties for {self.mol_name}'
+            )
         conf_energies = []
         for conf_id in conf_ids:
             forcefield = AllChem.MMFFGetMoleculeForceField(
@@ -49,7 +55,7 @@ class MolPreparer:
         conf_energies.sort(key=lambda x: x[1])
         for conf_id, _ in conf_energies[1:]:
             self.molecule.RemoveConformer(conf_id)
-    
+           
     def _convert_to_openff_mol(self):
         """Convert the rdkit molecule to the OpenFF molecule"""
         openff_mol = Molecule.from_rdkit(self.molecule)
@@ -57,11 +63,15 @@ class MolPreparer:
 
     def construct_pdb(self):
         """Construct PDB file for the specified molecule"""
-        Chem.MolToPDBFile(self.molecule, f'data/separate/{self.mol_name}.pdb', flavor=8)
+        Chem.MolToPDBFile(
+            self.molecule,
+            f'data/separate/{self.mol_name}.pdb', flavor=8
+        )
         return self._fix_residue_pdb()
 
     def _fix_residue_pdb(self):
-        """Replace UNL in PDB file with appropriate ligand and trim the charges"""
+        """Replace UNL in PDB file with appropriate
+        ligand and trim the charges"""
         self.route_pdb = f'data/separate/{self.mol_name}.pdb'
         with open(self.route_pdb, 'r') as f:
             lines = f.readlines()
@@ -76,7 +86,7 @@ class MolPreparer:
         with open(self.route_pdb, 'w') as f:
             f.writelines(clean_lines)
         return self.route_pdb
-    
+  
     def construct_sdf(self):
         """Construct SDF file for the specified molecule"""
         self.route_sdf = f'data/separate/{self.mol_name}.sdf'
