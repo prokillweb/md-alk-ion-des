@@ -1,7 +1,7 @@
-## What is this project about?
-This project investigates the properties of Deep Eutectic Solvents (DES) as the electrolytes for the Li ion batteries using Molecular Dynamics (MD) along with GPU acceleration.
+# What is this project about?
+This project investigates the properties of Deep Eutectic Solvents (DES) as electrolytes for lithium-ion batteries using Molecular Dynamics (MD) simulations with GPU acceleration.
 
-## Systems studied
+# Systems studied
 
  | DES | Composition |
  | --- | ----------- |
@@ -15,7 +15,7 @@ Each system is studied in two states:
 - wet/ - Hydrated (~5-10% water)
 
 Furthermore, each system has its own default JSON configuration file.
-## The project structure
+# The project structure
 ```
 ├── data/    # The PDB and SDF
 │   ├── separate/    # PDB and SDF of individual molecules
@@ -50,9 +50,17 @@ Furthermore, each system has its own default JSON configuration file.
 ├── LICENCE    # MIT Licence
 └── README.md
 ```
-
-## The theoretical overview
-### Cauchy stress tensor
+# File formats
+## Input files
+- `config.json` ── System configuration and simulation parameters
+- `*.pdb` ── Molecular Structure (PDB format, for mixture)
+- `*.sdf` ── Molecular Structure (SDF format, for explicit bond orders)
+## Output files
+- `*.csv` ── Thermodynamic data from NPT simulations (potential energy, temperature, volume)
+- `*.dcd` ── Trajectory files (Atom coordinates at each frame)
+- `*.npz` ── Stress tensor / Ionic current density at each frame
+# The theoretical overview
+## The stress tensor
 $$
 \boldsymbol{\sigma} =
 \begin{bmatrix}
@@ -67,7 +75,7 @@ where:
 - $\sigma_{xx}, \sigma_{yy}, \sigma_{zz}$ are the **normal stress components**
 - $\sigma_{xy}, \sigma_{xz}, \sigma_{yz}, \sigma_{yx}, \sigma_{zx}, \sigma_{zy}$ are the **shear stress components**
 
-#### The kinetic contribution
+### The kinetic contribution
 $$
 \boldsymbol{\sigma}_{\mathrm{kinetic}}
 =
@@ -83,7 +91,7 @@ where:
 - $m_i$ is the mass of particle $i$
 - $\mathbf{v}_i$ is the velocity of particle $i$
 
-#### The virial contribution
+### The virial contribution
 $$
 \boldsymbol{\sigma}_{\mathrm{virial}}
 =
@@ -97,5 +105,36 @@ where:
 - $\mathbf{r}_i$ is the position vector of particle $i$
 - $\mathbf{F}_i$ is the net force acting on particle $i$
 
-#### Use case
+### Use case
 Calculation of viscosity using the Green-Kubo method.
+## The mean squared displacement and self-diffusion coefficient
+$$
+\mathrm{MSD}(t)
+=
+\left\langle
+\frac{1}{N}
+\sum_{i=1}^{N}
+\left|
+\mathbf{r}_i(t)-\mathbf{r}_i(t_0)
+\right|^2
+\right\rangle
+$$
+
+where:
+- $N$ is the number of particles to be averaged
+- $\mathbf{r}_i(t)$ is the position vector of particle $i$ at time $t$
+- $\mathbf{r}_i(t_0)$ is the position vector of particle $i$ at $t_0$
+
+$$
+D = \frac{1}{2d}
+\lim_{t \to \infty}
+\frac{d}{dt}
+\mathrm{MSD}(t)
+$$
+
+where:
+- $D$ is the self-diffusion coefficient
+- $d$ is the dimensionality of the system (e.g., $d=3$ for a three-dimensional system)
+
+
+
