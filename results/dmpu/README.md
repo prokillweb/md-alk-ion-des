@@ -1,1 +1,1 @@
-The results for DMPU mixture of LiTFSI and N, N-dimethylpropyleneurea (DMPU) in a ratio of 1:4.
+The results for DMPU mixture of LiTFSI/NaTFSI and N, N-dimethylpropyleneurea (DMPU) in a ratio of 1:4.

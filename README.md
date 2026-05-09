@@ -1,14 +1,14 @@
 # What is this project about?
-This project investigates the properties of Deep Eutectic Solvents (DES) as electrolytes for lithium-ion batteries using Molecular Dynamics (MD) simulations with GPU acceleration.
+This project investigates the properties of Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using Molecular Dynamics (MD) simulations with GPU acceleration.
 
 # Systems studied
 
- | DES | Composition |
- | --- | ----------- |
- | DMA | LiTFSI : N,N-Dimethylacetamide = 1:4 |
- | DMPU | LiTFSI : N,N′-Dimethylpropyleneurea = 1:4 |
- | FNMA | LiTFSI : N-methyl trifluoroacetamide = 1:4 |
- | TMU | LiTFSI : N,N,N′,N′-tetramethylurea = 1:4 |
+ | DES | Li ion compositions | Na ion compositions |
+ | --- | ----------- | ---------- |
+ | DMA | LiTFSI : N,N-Dimethylacetamide = 1:4 | NaTFSI : N,N-Dimethylacetamide = 1:4 |
+ | DMPU | LiTFSI : N,N′-Dimethylpropyleneurea = 1:4 | NaTFSI : N,N′-Dimethylpropyleneurea = 1:4 |
+ | FNMA | LiTFSI : N-methyl trifluoroacetamide = 1:4 | NaTFSI : N-methyl trifluoroacetamide = 1:4 |
+ | TMU | LiTFSI : N,N,N′,N′-tetramethylurea = 1:4 |	 NaTFSI : N,N,N′,N′-tetramethylurea = 1:4 |
 
 Each system is studied in two states: 
 - dry/ - Anhydrous (0% water content)
@@ -40,15 +40,23 @@ Furthermore, each system has its own default JSON configuration file.
 │       └── wet/    # Hydrated
 ├── tests/    # Unit tests (pytest)
 ├── results/    # Output data (CSV, DCD, NPZ, plots)
-│   ├── dma/              
+│   ├── dma/ 
+│   │   ├── dry/   
+│   │   └── wet/                
 │   ├── dmpu/
+│   │   ├── dry/   
+│   │   └── wet/   
 │   ├── fnma/ 
+│   │   ├── dry/    
+│   │   └── wet/    
 │   └── tmu/ 
+│   │   ├── dry/   
+│   │   └── wet/    
 ├── environment.yml    # Conda/Micromamba 
 ├── requirements.txt    # pip
 ├── .gitignore
 ├── LICENCE    # MIT Licence
-└── README.md
+└── README.md   
 ```
 # File formats
 ## Input files
@@ -110,7 +118,7 @@ where:
 
 ### Use case
 Calculation of self-diffusion coefficients for Nernst-Einstein ionic conductivity.
-## The ionic conductivity
+## The ionic conductivity and Haven ratio
 ### Nernst-Einstein conductivity
 $$\sigma_{\mathrm{NE}} = \frac{e^2}{V k_B T}\sum_{i=1}^{N} z_i^2 D_i N_i$$
 
@@ -122,14 +130,37 @@ where:
 - $z_i$ is the charge number of ion species $i$ (in proton charges)
 - $D_i$ is the self-diffusion coefficient of ion species $i$
 - $N_i$ is the number of ions of species $i$ in the system
+
 ### Green-Kubo conductivity
 $$\sigma_{\mathrm{GK}} = \frac{1}{3 V k_B T}\int_0^\infty\left\langle\mathbf{J}(t) \cdot \mathbf{J}(0)\right\rangle dt$$
+
 where:
 - $\mathbf{J}(t)$ is the total ionic current at time $t$, defined as:
+
 $$\mathbf{J}(t) = \sum_{i=1}^{N} q_i \mathbf{v}_i(t)$$
+
 where:
 - $q_i$ is the charge of ion species $i$ (in Coulombs)
 - $\mathbf{v}_i(t)$ is the velocity of ion $i$ at time $t$
+
+### Haven ratio
+$$H_r = \frac{\sigma_{\mathrm{NE}}}{\sigma_{\mathrm{GK}}}$$
+
+where:
+- $\sigma_{\mathrm{GK}}$ is the ionic conductivity calculated using the Green-Kubo method
+- $\sigma_{\mathrm{NE}}$ is the ionic conductivity calculated using the Nernst-Einstein method
+
 ### Use case
 Calculation of ionic conductivity using both Nernst-Einstein and Green-Kubo methods for comparison
+## The viscosity
+### Green-Kubo viscosity
+$$\eta = \frac{V}{k_B T}\int_0^\infty\left\langle P_{\alpha\beta}(t) P_{\alpha\beta}(0)\right\rangle dt$$
 
+where:
+- $V$ is the system volume
+- $k_B$ is the Boltzmann constant
+- $T$ is the temperature
+- $P_{\alpha\beta}(t)$ is the off-diagonal component of the stress tensor at time $t$ (e.g., $P_{xy}(t)$, $P_{xz}(t)$, or $P_{yz}(t)$)
+
+### Use case
+Calculation of viscosity using the Green-Kubo method by integrating the autocorrelation function of the off-diagonal stress tensor components.
