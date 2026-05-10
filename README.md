@@ -50,8 +50,8 @@ Furthermore, each system has its own default JSON configuration file.
 │   │   ├── dry/    
 │   │   └── wet/    
 │   └── tmu/ 
-│   │   ├── dry/   
-│   │   └── wet/    
+│       ├── dry/   
+│       └── wet/    
 ├── environment.yml    # Conda/Micromamba 
 ├── requirements.txt    # pip
 ├── .gitignore
@@ -164,3 +164,13 @@ where:
 
 ### Use case
 Calculation of viscosity using the Green-Kubo method by integrating the autocorrelation function of the off-diagonal stress tensor components.
+
+## The Coordination number
+$$\mathrm{CN} = \int_0^{r_c} 4\pi r^2 g(r) \rho dr$$
+
+where:
+- $r_c$ is the distance of the first minimum in the radial distribution function $g(r)$
+- $g(r)$ is the radial distribution function, which describes how particle density varies as a function of distance from a reference particle
+- $\rho$ is the number density of particles in the system (defined as $N/V$, where $N$ is the number of particles and $V$ is the system volume)
+### Use case
+Calculation of the coordination number for lithium and sodium ions with respect to solvent molecules to understand solvation structure and ion pairing in the DES electrolytes.
