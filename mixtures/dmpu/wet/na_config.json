@@ -53,5 +53,9 @@
         "nvt_dcd": "results/dmpu/wet/na_nvt.dcd",
         "npz_visco": "results/dmpu/wet/na_stress.npz",
         "npz_cond": "results/dmpu/wet/na_cond.npz"
+    },
+    "preparation": {
+        "guess_vol_nm3": 0,
+        "equil_vol_nm3": 0
     }
 }

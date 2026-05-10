@@ -53,5 +53,9 @@
         "nvt_dcd": "results/fnma/wet/li_nvt.dcd",
         "npz_visco": "results/fnma/wet/li_stress.npz",
         "npz_cond": "results/fnma/wet/li_cond.npz"
+    },
+    "preparation": {
+        "guess_vol_nm3": 0,
+        "equil_vol_nm3": 0
     }
 }

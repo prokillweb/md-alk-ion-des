@@ -44,5 +44,9 @@
         "nvt_dcd": "results/dma/dry/na_nvt.dcd",
         "npz_visco": "results/dma/dry/na_stress.npz",
         "npz_cond": "results/dma/dry/na_cond.npz"
+    },
+    "preparation": {
+        "guess_vol_nm3": 0,
+        "equil_vol_nm3": 0
     }
 }

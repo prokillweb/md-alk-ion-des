@@ -9,7 +9,7 @@ import json
 
 
 def initialise_system(
-    config_path: str, box_len: float, force_field: str
+    config_path: str, force_field: str
 ) -> tuple[np.ndarray, Interchange]:
     """
     Initialise the OpenMM system based on the given configuration file,
@@ -17,7 +17,6 @@ def initialise_system(
     Parameters:
     - config_path (str): The path to the JSON configuration file
     containing molecule information and mixture path.
-    - box_len (float): The length of the simulation box (in nanometers).
     - force_field (str): The path to the force field file (in OFFXML format).
     Returns:
     - tuple[np.ndarray, Interchange]: A tuple containing the positions
@@ -38,5 +37,6 @@ def initialise_system(
         topology_ff: Topology = Topology.from_openmm(mix_pdb.topology, uniques)
         forcefield = ForceField(force_field)
         interchange = Interchange.from_smirnoff(forcefield, topology_ff)
-        interchange.box = np.eye(3) * (box_len / 10) * nm
+        box_len_nm = data["preparation"]["guess_vol_nm3"] ** (1/3)
+        interchange.box = np.eye(3) * box_len_nm * nm
         return positions_np, interchange

@@ -5,7 +5,7 @@ from openmm import (
     Platform, System, State, NonbondedForce
 )
 import numpy as np
-from src_code.utils.units import nm, amu, e
+from src_code.utils.units import nm, amu, q_e
 from src_code.simulation.tensor_pressure import find_stress_tensor
 from src_code.simulation.ionic_current import find_ionic_current
 from src_code.simulation.reporters import TqdmReporterNPT, TqdmReporterNVT
@@ -15,7 +15,7 @@ from src_code.utils.plot_and_vol import calc_vol_nm3
 def run_npt(
     csv_path: str, interchange: Interchange, positions: np.ndarray,
     csv_freq: int, temperature: float, pressure: float, fric: float,
-    dt: float, npt_steps: float
+    dt: float, npt_steps: float, config_path: str
 ):
     """
     Run the NPT simulation for the given system and return the
@@ -37,6 +37,8 @@ def run_npt(
     the Langevin integrator (in 1/ps).
     - dt (float): The time step for the Langevin integrator (in ps).
     - npt_steps (float): The total number of steps for the NPT simulation.
+    - config_path (str): The path to the JSON configuration file where
+    the equilibration volume will be saved.
     Returns:
     - masses (np.ndarray): The masses of the particles in the system (in kg).
     - final_positions (np.ndarray): The final positions of the
@@ -74,14 +76,14 @@ def run_npt(
         positions=True, velocities=True, forces=True
     )
     final_positions = final_state.getPositions(asNumpy=True)
-    return masses, final_positions
+    return masses, final_positions, config_path
 
 
 def run_nvt(
     dcd_path: str, csv_path: str, interchange: Interchange,
     npt_positions: np.ndarray, masses: np.ndarray, data_freq: int,
     temperature: float, fric: float, dt: float, nvt_steps: float,
-    calc_stress_tensor=False, stress_path=None,
+    config_path: str, calc_stress_tensor=False, stress_path=None,
     calc_ionic_current=False, ionic_current_path=None
 ):
     """
@@ -104,6 +106,8 @@ def run_nvt(
     Langevin integrator (in 1/ps).
     - dt (float): The time step for the Langevin integrator (in ps).
     - nvt_steps (float): The number of steps for the NVT simulation.
+    - config_path (str): The path to the JSON configuration file where
+    the equilibration volume will be saved.
     - calc_stress_tensor (bool): Whether to calculate the stress tensor.
     - stress_path (str): The path to the NPZ file where the
     stress tensor will be saved.
@@ -113,7 +117,7 @@ def run_nvt(
     Returns:
     - Simulation: The OpenMM simulation object for the NVT simulation.
     """
-    mean_len = calc_vol_nm3(csv_path) ** (1/3)  # this is in nm
+    mean_len = calc_vol_nm3(csv_path, config_path) ** (1/3)  # this is in nm
     a = Vec3(mean_len, 0, 0) * nm
     b = Vec3(0, mean_len, 0) * nm
     c = Vec3(0, 0, mean_len) * nm
@@ -145,7 +149,7 @@ def run_nvt(
         nb_forces = [f for f in syst.getForces()
                      if isinstance(f, NonbondedForce)][0]
         charges_arr = np.array([
-            nb_forces.getParticleParameters(i)[0].value_in_unit(e)
+            nb_forces.getParticleParameters(i)[0] * q_e
             for i in range(syst.getNumParticles())
         ])
         j_x, j_y, j_z = np.zeros(n_frames), np.zeros(n_frames),

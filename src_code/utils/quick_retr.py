@@ -3,7 +3,7 @@ from src_code.preparation.packmol import PackMix
 import json
 
 
-def quick_init_pack(config_file: str) -> float:
+def quick_init_pack(config_file: str) -> str:
     """
     Quickly initialise a molecular system using  MolPreparer and
     PackMix based on a given configuration file.
@@ -11,7 +11,8 @@ def quick_init_pack(config_file: str) -> float:
     - config_file (str): The path to the JSON configuration file
     containing molecule information and packing parameters.
     Returns:
-    - float: The estimated box length for the packed system.
+    - config_file (str): The path to the JSON configuration
+    file after processing.
     """
     with open(config_file, "r") as f:
         data = json.load(f)
@@ -27,7 +28,12 @@ def quick_init_pack(config_file: str) -> float:
     packer.validate_system()
     box_len_guess = packer.write_input()
     packer.run_packmol()
-    return box_len_guess
+    with open(config_file, "r") as f:
+        data = json.load(f)
+    data["preparation"]["guess_vol_nm3"] = (box_len_guess / 10) ** 3
+    with open(config_file, "w") as f:
+        json.dump(data, f, indent=4)
+    return config_file
 
 
 def retr_sim_and_out_data(config_path: str) -> tuple:
