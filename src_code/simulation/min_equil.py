@@ -9,7 +9,7 @@ from src_code.utils.units import nm, amu, q_e
 from src_code.simulation.tensor_pressure import find_stress_tensor
 from src_code.simulation.ionic_current import find_ionic_current
 from src_code.simulation.reporters import TqdmReporterNPT, TqdmReporterNVT
-from src_code.utils.plot_and_vol import calc_vol_nm3
+from src_code.utils.find_vol import calc_vol_nm3
 
 
 def run_npt(
