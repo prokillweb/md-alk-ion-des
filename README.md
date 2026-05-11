@@ -1,6 +1,24 @@
 # What is this project about?
 This project investigates the properties of Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using Molecular Dynamics (MD) simulations with GPU acceleration.
 
+# The pipeline
+## 1. Preparation
+Create molecular structures for the DES components and ions, and pack them into a simulation box using Packmol.
+## 2. Simulation
+Run MD simulations in both NPT (constant pressure and temperature) and NVT (constant volume and temperature) ensembles to equilibrate the system and collect trajectory data and stress tensor/ionic current data optionally.
+## 3. Analysis
+Calculate various properties from the NPT/NVT simulations, including:
+   - Stress tensor components for viscosity calculations
+   - Mean squared displacement (MSD) for self-diffusion coefficients
+   - Ionic current density for conductivity calculations
+   - Radial distribution functions (RDF) for coordination number analysis
+## 4. Graphing
+Generate plots to visualise the results, such as:
+   - MSD vs. time for diffusion analysis
+   - Stress tensor autocorrelation functions for viscosity analysis
+   - Ionic current autocorrelation functions for conductivity analysis
+   - RDF plots for coordination number analysis
+
 # Systems studied
 
  | DES | Li ion compositions | Na ion compositions |
@@ -24,6 +42,7 @@ Furthermore, each system has its own default JSON configuration file.
 │   ├── preparation/    # Create & pack molecules
 │   ├── simulation/    # MD simulations (NPT/NVT)
 │   ├── analysis/    # Calculate properties 
+│   ├── graphing/    # Plotting functions
 │   └── utils/    # Validation, units, plots
 ├── mixtures/    # System configurations
 │   ├── dma/
@@ -52,8 +71,8 @@ Furthermore, each system has its own default JSON configuration file.
 │   └── tmu/ 
 │       ├── dry/   
 │       └── wet/    
-├── environment.yml    # Conda/Micromamba 
-├── requirements.txt    # pip
+├── environment.yml    # Conda/Micromamba environment
+├── requirements.txt    # Pip dependencies
 ├── .gitignore
 ├── LICENCE    # MIT Licence
 └── README.md   
@@ -174,3 +193,8 @@ where:
 - $\rho$ is the number density of particles in the system (defined as $N/V$, where $N$ is the number of particles and $V$ is the system volume)
 ### Use case
 Calculation of the coordination number for lithium and sodium ions with respect to solvent molecules to understand solvation structure and ion pairing in the DES electrolytes.
+
+
+# Licence
+This project is licensed under the MIT Licence. See the [LICENCE](LICENCE) file for details.
+
