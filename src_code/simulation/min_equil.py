@@ -114,8 +114,6 @@ def run_nvt(
     - calc_ionic_current (bool): Whether to calculate the ionic current.
     - ionic_current_path (str): The path to the NPZ file where the
     ionic current will be saved.
-    Returns:
-    - Simulation: The OpenMM simulation object for the NVT simulation.
     """
     mean_len = calc_vol_nm3(csv_path, config_path) ** (1/3)  # this is in nm
     a = Vec3(mean_len, 0, 0) * nm
@@ -185,4 +183,3 @@ def run_nvt(
         np.savez(ionic_current_path, J_x=j_x, J_y=j_y, J_z=j_z, time=time_axis)
     else:
         sim_nvt.step(nvt_steps)
-    return sim_nvt
