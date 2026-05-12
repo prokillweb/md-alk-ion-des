@@ -5,6 +5,23 @@ This project investigates the properties of Deep Eutectic Solvents (DES) as elec
 This project is currently under active development.
 APIs, file formats, and workflows are subject to change.
 
+# Installation
+This project requires WSL2 (for Windows users) and Micromamba/Conda for environment management.
+1. Clone the repository:
+```bash
+git clone https://github.com/prokillweb/md-alk-ion-des.git
+cd md-alk-ion-des
+```
+2. Create and activate the environment using Micromamba:
+```bash
+micromamba env create -f environment.yml
+micromamba activate md-env
+```
+# Quick start
+To run a simulation for a specific system (e.g., anhydrous DMA with lithium ions), use the following command:
+```bash
+python main.py --config mixtures/dma/dry/config.json --npt_steps 100000 --nvt_steps 100000
+```
 # The pipeline
 
 ## 1. Preparation
@@ -281,6 +298,7 @@ where:
 
 ## The Wiener-Khinchin theorem
 The Wiener-Khinchin theorem states that the power spectral density (PSD) of a stationary random process is the Fourier transform of its autocorrelation function. Mathematically, this can be expressed as:
+
 $$S(f) = \int_{-\infty}^{\infty} R(\tau) e^{i 2 \pi f \tau} d\tau$$
 
 where:
@@ -288,6 +306,7 @@ where:
 - $R(\tau)$ is the autocorrelation function at time lag $\tau$
 
  Moreover, the power spectral density can be calculated as the squared magnitude of the Fourier transform of the original time series data. Mathematically, this can be expressed as:
+
 $$S(f) = |\mathcal{F}\{x(t)\}|^2$$
 
 where:
@@ -295,6 +314,7 @@ where:
 - $\mathcal{F}\{x(t)\}$ is the Fourier transform of $x(t)$
 
 This allows one to compute the autocorrelation function by performing an inverse Fourier transform on the power spectral density, which can be efficiently calculated using Fast Fourier Transform (FFT) algorithms. Mathematically, this can be expressed as:
+
 $$R(\tau) = \mathcal{F}^{-1}\{S(f)\}$$
 
 where:
