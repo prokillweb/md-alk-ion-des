@@ -12,8 +12,8 @@ def initialise_system(
     config_path: str, force_field: str
 ) -> tuple[np.ndarray, Interchange]:
     """
-    Initialise the OpenMM system based on the given configuration file,
-    box length, and force field.
+    Initialise the OpenMM system based on the given
+    configuration file and force field.
     Parameters:
     - config_path (str): The path to the JSON configuration file
     containing molecule information and mixture path.

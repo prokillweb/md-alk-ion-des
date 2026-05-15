@@ -11,7 +11,7 @@ e_0 = 8.8541878188e-12  # Permittivity of free space [F*m^-1]
 h = 6.62607015e-34  # Planck constant[J*s]
 c = 2.99792458e8  # Speed of light in vacuum [m*s^-1]
 m_e = 9.1093837139e-31  # Mass of electron [kg]
-amu = 1.60053906892e-27  # The atomic mass unit [kg]
+amu = 1.66053906892e-27  # The atomic mass unit [kg]
 # Time
 s = second
 fs = femto * second
