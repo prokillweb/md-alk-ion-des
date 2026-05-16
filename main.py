@@ -1,9 +1,11 @@
 from argparse import ArgumentParser
-import json
-import sys
 from src_code.utils.quick_retr import quick_init_pack, retr_sim_and_out_data
 from src_code.simulation.system_setup import initialise_system
 from src_code.simulation.min_equil import run_npt, run_nvt
+import json
+import logging
+import sys
+from pathlib import Path
 
 
 data_args = [
@@ -33,10 +35,10 @@ def main():
     parser = ArgumentParser(
         description="The unified interface for running the programme."
     )
-    parser_prep = subparsers = parser.add_subparsers(
+    subparsers = parser.add_subparsers(
         dest="command", help="The subcommand help", required=True
     )
-    subparsers.add_parser(
+    parser_prep = subparsers.add_parser(
         "prepare", help="The command for preparation of molecules"
     )
     parser_prep.add_argument(
@@ -66,49 +68,95 @@ def main():
     )
     for flag, val_type, val_key, help_text in data_args:
         parser_sim.add_argument(flag, type=val_type, help=help_text)
+    parser_sim.add_argument(
+        "--stress", action="store_true",
+        help="Calculate and save stress tensor."
+    )
+    parser_sim.add_argument(
+        "--ion_cond", action="store_true",
+        help="Calculate and save ionic current."
+    )
     for flag, help_text in an_plot_args:
         parser_an.add_argument(flag, action="store_true", help=help_text)
         parser_plot.add_argument(flag, action="store_true", help=help_text)
     args = parser.parse_args()
-    try:
+    origin_path = Path(args.config)
+    if origin_path.is_file():
         with open(args.config, "r") as f:
             config_data = json.load(f)
-    except FileNotFoundError:
-        print(f"CRITICAL ERROR: Config file {args.config} not found")
+    else:
+        print(f"CRITICAL: Config file {args.config} not found")
         sys.exit(1)
+    syst_name = config_data["system_name"]
+    dir_path = Path(*origin_path.parts[1:3])
+    active_log = str(Path("results") / dir_path / f"{syst_name}.log")
+    active_json = str(Path("results") / dir_path / "active.json")
+    logging.basicConfig(
+        filename=active_log,
+        filemode="a",
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+    )
+
+    def downgrade_openff_msg(record: logging.LogRecord):
+        msg = record.getMessage()
+        if "applied to topology atom index" in msg:
+            record.levelno = logging.DEBUG
+            record.levelname = "DEBUG"
+        return True
+    logging.getLogger().addFilter(downgrade_openff_msg)
+    logger = logging.getLogger(__name__)
     if args.command == "prepare":
-        print("Creating molecules...")
-        config = quick_init_pack(args.config)
-        print("Retrieve the data...")
-        data_sim, data_out_path = retr_sim_and_out_data(config)
+        logger.info("Creating molecules...")
+        quick_init_pack(args.config, active_json)
     elif args.command == "simulate":
-        print("Initialisation...")
+        try:
+            with open(active_json, "r") as f:
+                active_data = json.load(f)
+                for mol in active_data["molecules"]:
+                    if (not Path(mol["pdb_path"]).is_file() or not
+                            Path(mol["sdf_path"]).is_file()):
+                        logger.critical("Individual PDB or SDF not found")
+        except FileNotFoundError:
+            logger.critical("Active JSON not found, run 'prepare' stage")
+            sys.exit(1)
+        logger.info("Retrieving the data...")
+        data_sim, data_out_path = retr_sim_and_out_data(active_json)
+        logger.info("Initialising system...")
         pos, intge = initialise_system(
-            config,
+            active_json,
             force_field="openff-2.3.0.offxml"
         )
         for flag, val_type, val_key, help_text in data_args:
             attr_name = flag.lstrip("-")
             user_val = getattr(args, attr_name)
             if user_val is None:
-                setattr(args, attr_name, config_data["simulation"][val_key])
+                setattr(args, attr_name, active_data["simulation"][val_key])
             else:
-                config_data["simulation"][val_key] = user_val
-        print("Start NPT...")
+                active_data["simulation"][val_key] = user_val
+                with open(active_json, "w") as f:
+                    json.dump(active_data, f, indent=4)
+        logger.info("Starting NPT...")
         masses, npt_pos, new_config = run_npt(
             data_out_path["npt_csv"], intge, pos, data_sim["data_freq"],
             data_sim["temperature_K"], data_sim["pressure_bar"],
             data_sim["friction_inv_ps"], data_sim["dt_ps"],
-            data_sim["npt_steps"], config
+            data_sim["npt_steps"], active_json
         )
-        print("Start NVT...")
+        logger.info("Starting NVT...")
         run_nvt(
             data_out_path["nvt_dcd"], data_out_path["npt_csv"],
             intge, npt_pos, masses, data_sim["data_freq"],
             data_sim["temperature_K"], data_sim["friction_inv_ps"],
-            data_sim["dt_ps"], data_sim["nvt_steps"], new_config
+            data_sim["dt_ps"], data_sim["nvt_steps"], new_config,
+            calc_stress_tensor=args.stress,
+            stress_path=data_out_path["npz_visco"],
+            calc_ionic_current=args.ion_cond,
+            ionic_current_path=data_out_path["npz_cond"]
         )
     elif args.command == "analyse":
+        # TODO: Implement the analysis functions
+        # and replace the print statements
         if args.rdf:
             print("calculate")
         if args.visco:
@@ -128,6 +176,8 @@ def main():
         if args.haven:
             print("calculate")
     elif args.command == "plot":
+        # TODO: Implement the plotting functions
+        # and replace the print statements
         if args.rdf:
             print("plot")
         if args.visco:
