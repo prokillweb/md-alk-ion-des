@@ -7,8 +7,8 @@
             "mol_name": "li",
             "number": 100,
             "resname": "LIT",
-            "pdb_path": "data/separate/li.pdb",
-            "sdf_path": "data/separate/li.sdf",
+            "pdb_path": "",
+            "sdf_path": "",
             "charge": 1
         },
         {
@@ -16,8 +16,8 @@
             "mol_name": "tfsi",
             "number": 100,
             "resname": "TFS",
-            "pdb_path": "data/separate/tfsi.pdb",
-            "sdf_path": "data/separate/tfsi.sdf",
+            "pdb_path": "",
+            "sdf_path": "",
             "charge": -1
         },
         {
@@ -25,8 +25,8 @@
             "mol_name": "dma",
             "number": 400,
             "resname": "DMA",
-            "pdb_path": "data/separate/dma.pdb",
-            "sdf_path": "data/separate/dma.sdf",
+            "pdb_path": "",
+            "sdf_path": "",
             "charge": 0
         }
     ],
@@ -46,7 +46,7 @@
         "npz_cond": "results/dma/dry/li_cond.npz"
     },
     "preparation": {
-        "guess_vol_nm3": 51.93353537621415,
+        "guess_vol_nm3": 0,
         "equil_vol_nm3": 0
     }
 }

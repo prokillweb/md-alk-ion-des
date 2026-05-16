@@ -27,14 +27,14 @@ class PackMix:
             raise RuntimeError("Invalid name, use only letters and digits.")
         self.final_path = self.path / self.name
 
-    def validate_system(self):
+    def validate_system(self) -> None:
         """Determine whether composition is valid"""
         if not check_schema(self.mols):
             raise RuntimeError(
                 "Invalid system composition format or missing path."
             )
 
-    def write_input(self):
+    def write_input(self) -> float:
         """Write the input file for packmol"""
         input_file = open(f'{self.final_path}.inp', 'w')
         intro = [
@@ -62,7 +62,7 @@ class PackMix:
         input_file.close()
         return box_len
 
-    def run_packmol(self):
+    def run_packmol(self) -> None:
         """Run packmol and save the output mixture pdb file"""
         inp_file = f'{self.final_path}.inp'
         command = ['packmol']

@@ -5,10 +5,10 @@ from openmm import (
     Platform, System, State, NonbondedForce
 )
 import numpy as np
-from src_code.utils.units import nm, amu, q_e
 from src_code.simulation.tensor_pressure import find_stress_tensor
 from src_code.simulation.ionic_current import find_ionic_current
 from src_code.simulation.reporters import TqdmReporterNPT, TqdmReporterNVT
+from src_code.utils.units import N_A, nm, amu, q_e
 from src_code.utils.find_vol import calc_vol_nm3
 
 
@@ -69,12 +69,10 @@ def run_npt(
     sim_npt.reporters.append(state_reporter)
     sim_npt.step(npt_steps)
     masses = np.array(
-        [syst.getParticleMass(i) * amu
+        [syst.getParticleMass(i)
          for i in range(syst.getNumParticles())]
-    )
-    final_state: State = sim_npt.context.getState(
-        positions=True, velocities=True, forces=True
-    )
+    ) * amu
+    final_state: State = sim_npt.context.getState(positions=True)
     final_positions = final_state.getPositions(asNumpy=True)
     return masses, final_positions, config_path
 
@@ -122,9 +120,9 @@ def run_nvt(
     plat = Platform.getPlatformByName('CUDA')
     propers = {'Precision': 'mixed'}
     integrator_nvt = LangevinIntegrator(temperature, fric, dt)
-    sim_nvt = interchange.to_openmm_simulation(integrator_nvt, platform=plat,
-                                               properties=propers)
-    sim_nvt.context.reinitialize(preserveState=True)
+    sim_nvt = interchange.to_openmm_simulation(
+        integrator_nvt, platform=plat, properties=propers
+    )
     sim_nvt.context.setPeriodicBoxVectors(a, b, c)
     sim_nvt.context.setPositions(npt_positions)
     sim_nvt.context.setVelocitiesToTemperature(temperature)
@@ -138,41 +136,45 @@ def run_nvt(
     last_state: State = sim_nvt.context.getState(positions=True)
     prev_pos_nm = last_state.getPositions(asNumpy=True)
     offset = np.zeros_like(prev_pos_nm)
-    n_frames = nvt_steps // data_freq
+    n_frames = int(nvt_steps // data_freq)
     time_axis = np.zeros(n_frames)
     if calc_stress_tensor and stress_path:
-        p_xy, p_xz, p_yz = np.zeros(n_frames), np.zeros(n_frames),
-        np.zeros(n_frames)
+        p_xy = np.zeros(n_frames)
+        p_xz = np.zeros(n_frames)
+        p_yz = np.zeros(n_frames)
     if calc_ionic_current and ionic_current_path:
         nb_forces = [f for f in syst.getForces()
                      if isinstance(f, NonbondedForce)][0]
         charges_arr = np.array([
-            nb_forces.getParticleParameters(i)[0] * q_e
+            nb_forces.getParticleParameters(i)[0]
             for i in range(syst.getNumParticles())
-        ])
-        j_x, j_y, j_z = np.zeros(n_frames), np.zeros(n_frames),
-        np.zeros(n_frames)
+        ]) * q_e
+        j_x = np.zeros(n_frames)
+        j_y = np.zeros(n_frames)
+        j_z = np.zeros(n_frames)
     for frame in range(n_frames):
         sim_nvt.step(data_freq)
         current_state: State = sim_nvt.context.getState(
             positions=True, velocities=True, forces=True,
             enforcePeriodicBox=True
         )
+        vels_m_s = current_state.getVelocities(asNumpy=True) * 1e3
         if calc_stress_tensor and stress_path:
+            forces_N = current_state.getForces(asNumpy=True) * (1e12 / N_A)
             curr_pos_nm = current_state.getPositions(asNumpy=True)
             delta_pos = curr_pos_nm - prev_pos_nm
             offset = offset - (np.round(delta_pos / mean_len) * mean_len)
             pos_unwrap_nm = curr_pos_nm + offset
             vol = (mean_len * 1e-9) ** 3
             current_tensor = find_stress_tensor(
-                current_state, pos_unwrap_nm, vol, masses
+                vels_m_s, forces_N, pos_unwrap_nm, vol, masses
             )
             prev_pos_nm = curr_pos_nm
             p_xy[frame] = current_tensor[0, 1]
             p_xz[frame] = current_tensor[0, 2]
             p_yz[frame] = current_tensor[1, 2]
         if calc_ionic_current and ionic_current_path:
-            current_j = find_ionic_current(current_state, charges_arr)
+            current_j = find_ionic_current(vels_m_s, charges_arr)
             j_x[frame] = current_j[0]
             j_y[frame] = current_j[1]
             j_z[frame] = current_j[2]
@@ -181,5 +183,3 @@ def run_nvt(
         np.savez(stress_path, P_xy=p_xy, P_xz=p_xz, P_yz=p_yz, time=time_axis)
     if calc_ionic_current and ionic_current_path:
         np.savez(ionic_current_path, J_x=j_x, J_y=j_y, J_z=j_z, time=time_axis)
-    else:
-        sim_nvt.step(nvt_steps)

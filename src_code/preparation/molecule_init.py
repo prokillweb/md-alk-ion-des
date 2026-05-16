@@ -30,7 +30,7 @@ class MolPreparer:
             AllChem.EmbedMolecule(self.molecule)
         self.openff_mol = self._convert_to_openff_mol()
 
-    def _find_stable_3D(self, num_conformers=50, max_iterations=1000):
+    def _find_stable_3D(self, num_conformers=50, max_iterations=1000) -> None:
         """Find the lowest energy conformer"""
         conf_ids = AllChem.EmbedMultipleConfs(
             self.molecule, numConfs=num_conformers, randomSeed=42
@@ -55,13 +55,13 @@ class MolPreparer:
         conf_energies.sort(key=lambda x: x[1])
         for conf_id, _ in conf_energies[1:]:
             self.molecule.RemoveConformer(conf_id)
-           
+
     def _convert_to_openff_mol(self):
         """Convert the rdkit molecule to the OpenFF molecule"""
         openff_mol = Molecule.from_rdkit(self.molecule)
         return openff_mol
 
-    def construct_pdb(self):
+    def construct_pdb(self) -> str:
         """Construct PDB file for the specified molecule"""
         Chem.MolToPDBFile(
             self.molecule,
@@ -69,7 +69,7 @@ class MolPreparer:
         )
         return self._fix_residue_pdb()
 
-    def _fix_residue_pdb(self):
+    def _fix_residue_pdb(self) -> str:
         """Replace UNL in PDB file with appropriate
         ligand and trim the charges"""
         self.route_pdb = f'data/separate/{self.mol_name}.pdb'
@@ -86,8 +86,8 @@ class MolPreparer:
         with open(self.route_pdb, 'w') as f:
             f.writelines(clean_lines)
         return self.route_pdb
-  
-    def construct_sdf(self):
+
+    def construct_sdf(self) -> str:
         """Construct SDF file for the specified molecule"""
         self.route_sdf = f'data/separate/{self.mol_name}.sdf'
         with SDWriter(self.route_sdf) as writer:

@@ -28,8 +28,9 @@ def initialise_system(
     if check_schema(data["molecules"], data["mixture_path"], force_field):
         uniques = []
         for mol_data in data["molecules"]:
-            sdf_mol = Molecule.from_file(mol_data["sdf_path"],
-                                         allow_undefined_stereo=True)
+            sdf_mol = Molecule.from_file(
+                mol_data["sdf_path"], allow_undefined_stereo=True
+            )
             sdf_mol.name = mol_data["resname"]
             uniques.append(sdf_mol)
         mix_pdb = PDBFile(data["mixture_path"])
