@@ -2,24 +2,30 @@ from src_code.utils.units import q_e, k_B
 from scipy.integrate import cumulative_trapezoid as cumtpz
 import numpy as np
 from src_code.analysis.fft_autocorr import autocorr_fft
+import json
 
 
 def calc_ne_conductivity(
-    ion_diffusions: dict, ion_counts: dict, ion_charges: dict,
-    temperature: float, volume: float
+    config_path: str, ion_diffusions: dict,
+    ion_counts: dict, ion_charges: dict,
 ) -> float:
     """
-    Calculates the Ionic Conductivity via Nernst-Einstein method
+    Calculate the Ionic Conductivity via Nernst-Einstein method
     Parameters:
+    - config_path(str): Path to the JSON configuration
+    file containing simulation details.
     - ion_diffusions(dict): Dictionary of diffusion coefficients
     for each ion type (in m^2/s)
     - ion_counts(dict): Dictionary of number of ions for each ion type
-    - ion_charges(dict): Dictionary of charges for each ion type
-    - temperature(float): Temperature in Kelvin
-    - volume(float): Volume in m^3
+    - ion_charges(dict): Dictionary of charges for each
+    ion type (in proton charges)
     Returns:
     - ne_conductivity(float): Ionic conductivity in S/m
     """
+    with open(config_path, "r") as f:
+        config_data = json.load(f)
+    temperature = config_data["simulation"]["temperature_K"]
+    volume = config_data["preparation"]["equil_vol_nm3"] * 1e-27
     ne_sum = 0.0
     for ion_type in ion_diffusions:
         D_m2_s_i = ion_diffusions[ion_type]
@@ -31,33 +37,32 @@ def calc_ne_conductivity(
 
 
 def calc_gk_conductivity(
-    source_path: str, start_frame: int, end_frame: int, dt: float,
-    temperature: float, volume: float, ionic_components: list
+    config_path: str, ionic_components: list,
+    start_frame: int, end_frame: int,
 ):
     """
-    Calculates Ionic current via Green-Kubo integration.
+    Calculate Ionic current via Green-Kubo integration.
     Parameters:
-    - source_path: Path to the trajectory file (e.g., .npz)
-    - start_frame: Starting frame index for analysis
-    - end_frame: Ending frame index for analysis
-    - dt: Time interval between frames in picoseconds
-    - temperature: Temperature of the system in Kelvin
-    - volume: Volume of the simulation box in cubic meters
-    - ionic_components: List of tuples specifying the ionic current components
-    to analyze (e.g., plain list of strings such as ['J_x', 'J_y', 'J_z'])
+    - config_path(str) Path to the JSON configuration file
+    - ionic_components(list): List of strings specifying the
+    ionic current components to analyse (e.g. ['J_x', 'J_y', 'J_z'])
+    - start_frame(int): Starting frame index for analysis
+    - end_frame(int): Ending frame index for analysis
     Returns:
-    - running_cond: The running conductivity as a function of time
-    (in Siemens per meter)
+    - running_cond: The running conductivity
+    (in S/m)
     """
-    if ionic_components is None:
-        ionic_components = ['J_x', 'J_y', 'J_z']
-    curr_data = np.load(source_path)
+    with open(config_path, "r") as f:
+        config_data = json.load(f)
+    temperature = config_data["simulation"]["temperature_K"]
+    volume = config_data["preparation"]["equil_vol_nm3"] * 1e-27
+    curr_data = np.load(config_data["output"]["npz_cond"])
+    dt_s = (curr_data["time"][1] - curr_data["time"][0]) * 1e-12
     acfs = {}
     for ionic_data in ionic_components:
         data_slice = curr_data[ionic_data][start_frame:end_frame]
         acfs[ionic_data.lower()] = autocorr_fft(data_slice)
-    total_acf = np.sum(list(acfs.values()), axis=0) * (q_e ** 2)
-    dt_s = dt * 1e-12
+    total_acf = np.sum(list(acfs.values()), axis=0)
     integral = cumtpz(total_acf, dx=dt_s, initial=0)
     scaling = 1 / (3 * volume * temperature * k_B)
     running_cond = scaling * integral
@@ -66,7 +71,7 @@ def calc_gk_conductivity(
 
 def calc_haven_ratio(sigma_ne: float, sigma_gk: float) -> float:
     """
-    Calculates Haven's ratio as the ratio of Nernst-Einstein conductivity
+    Calculate Haven's ratio as the ratio of Nernst-Einstein conductivity
     to Green-Kubo conductivity.
     Parameters:
     - sigma_ne (float): Nernst-Einstein conductivity in S/m

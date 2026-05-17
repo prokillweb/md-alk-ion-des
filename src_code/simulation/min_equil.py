@@ -73,7 +73,7 @@ def run_npt(
          for i in range(syst.getNumParticles())]
     ) * amu
     final_state: State = sim_npt.context.getState(positions=True)
-    final_positions = final_state.getPositions(asNumpy=True)
+    final_positions = np.array(final_state.getPositions(asNumpy=True))
     return masses, final_positions, config_path
 
 
@@ -134,7 +134,7 @@ def run_nvt(
     )
     sim_nvt.reporters.append(dcd_reporter)
     last_state: State = sim_nvt.context.getState(positions=True)
-    prev_pos_nm = last_state.getPositions(asNumpy=True)
+    prev_pos_nm = np.array(last_state.getPositions(asNumpy=True))
     offset = np.zeros_like(prev_pos_nm)
     n_frames = int(nvt_steps // data_freq)
     time_axis = np.zeros(n_frames)
@@ -158,10 +158,10 @@ def run_nvt(
             positions=True, velocities=True, forces=True,
             enforcePeriodicBox=True
         )
-        vels_m_s = current_state.getVelocities(asNumpy=True) * 1e3
+        vels_m_s = np.array(current_state.getVelocities(asNumpy=True)) * 1e3
         if calc_stress_tensor and stress_path:
-            forces_N = current_state.getForces(asNumpy=True) * (1e12 / N_A)
-            curr_pos_nm = current_state.getPositions(asNumpy=True)
+            forces_N = np.array(current_state.getForces(asNumpy=True)) * (1e12 / N_A)
+            curr_pos_nm = np.array(current_state.getPositions(asNumpy=True))
             delta_pos = curr_pos_nm - prev_pos_nm
             offset = offset - (np.round(delta_pos / mean_len) * mean_len)
             pos_unwrap_nm = curr_pos_nm + offset

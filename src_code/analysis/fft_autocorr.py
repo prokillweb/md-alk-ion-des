@@ -2,12 +2,13 @@ import numpy as np
 
 
 def autocorr_fft(arr_comp: np.ndarray) -> np.ndarray:
-    """Calculates the autocorrelation function of a time series
+    """
+    Calculate the autocorrelation function (ACF) of a time series
     using the Wiener-Khinchin theorem.
     Parameters:
     - arr_comp(np.ndarray): The array component of the time series
     Returns:
-    - acf_norm(np.ndarray): Normalized autocorrelation function
+    - acf_norm(np.ndarray): Normalised autocorrelation function
     """
     N = len(arr_comp)
     arr_comp_cent = arr_comp - np.mean(arr_comp)

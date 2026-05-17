@@ -2,37 +2,37 @@ import numpy as np
 from src_code.utils.units import k_B
 from scipy.integrate import cumulative_trapezoid as cumtpz
 from src_code.analysis.fft_autocorr import autocorr_fft
+import json
 
 
-def calc_viscosity(
-    source_path, start_frame, end_frame, dt, temperature,
-    volume, stress_components=None
+def calc_gk_viscosity(
+    config_path: str, stress_components: list, start_frame: int, end_frame: int
 ):
     """
-    Calculates Shear Viscosity via Green-Kubo integration.
+    Calculate shear viscosity via Green-Kubo integration.
     Parameters:
-    - source_path: Path to the trajectory file (e.g., .npz)
-    - start_frame: Starting frame index for analysis
-    - end_frame: Ending frame index for analysis
-    - dt: Time interval between frames in picoseconds
-    - temperature: Temperature of the system in Kelvin
-    - volume: Volume of the simulation box in cubic meters
-    - stress_components: List of tuples specifying the stress tensor components
-    to analyze (e.g., plain list of strings such as ['Pxy', 'Pxz', 'Pyz'])
+    - config_path (str): Path to the JSON configuration
+    file containing simulation details.
+    - stress_components (list): List of strings specifying the
+    stress tensor components to analyze (e.g., ['P_xy', 'P_xz', 'P_yz'])
+    - start_frame (int): Starting frame index for analysis
+    - end_frame (int): Ending frame index for analysis
     Returns:
-    - running_visco: The running viscosity as a function
-    of time (in Pascal*seconds)
+    - running_visco: The running viscosity
+    (in Pascal*seconds)
     """
-    if stress_components is None:
-        stress_components = ["P_xy", "P_yz", "P_xz"]
-    stress_data = np.load(source_path)
+    with open(config_path, "r") as f:
+        config_data = json.load(f)
+    volume_m3 = config_data["preparation"]["equil_vol_nm3"] * 1e-27
+    temperature = config_data["simulation"]["temperature_K"]
+    stress_data = np.load(config_data["output"]["npz_visco"])
+    dt_s = (stress_data["time"][1] - stress_data["time"][0]) * 1e-12
     acfs = {}
     for comp in stress_components:
         data_slice = stress_data[comp][start_frame:end_frame]
         acfs[comp.lower()] = autocorr_fft(data_slice)
     mean_acf = np.mean(list(acfs.values()), axis=0)
-    dt_s = dt * 1e-12
     integral = cumtpz(mean_acf, dx=dt_s, initial=0)
-    scaling = volume / (k_B * temperature)
+    scaling = volume_m3 / (k_B * temperature)
     running_visco = scaling * integral
     return running_visco
