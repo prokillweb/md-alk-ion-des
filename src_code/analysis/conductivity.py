@@ -61,7 +61,7 @@ def calc_gk_conductivity(
     acfs = {}
     for ionic_data in ionic_components:
         data_slice = curr_data[ionic_data][start_frame:end_frame]
-        acfs[ionic_data.lower()] = autocorr_fft(data_slice)
+        acfs[ionic_data.lower()] = autocorr_fft(data_slice)[0]
     total_acf = np.sum(list(acfs.values()), axis=0)
     integral = cumtpz(total_acf, dx=dt_s, initial=0)
     scaling = 1 / (3 * volume * temperature * k_B)

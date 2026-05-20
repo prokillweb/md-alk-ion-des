@@ -1,10 +1,10 @@
 """This script contains functions to analyse RDF data."""
-import MDAnalysis as mda
-from MDAnalysis.analysis.rdf import InterRDF
-from scipy.integrate import cumulative_trapezoid as cumtrapz
 import json
 import numpy as np
+import MDAnalysis as mda
+from MDAnalysis.analysis.rdf import InterRDF
 from MDAnalysis.core.groups import AtomGroup
+from scipy.integrate import cumulative_trapezoid as cumtrapz
 
 
 def calc_rdf_and_cn(
@@ -47,5 +47,5 @@ def calc_rdf_and_cn(
             (4 * np.pi * (r ** 2) * rho * g_r), x=r,
             initial=0
         )
-        return r, g_r, coord_num
-    return r, g_r
+        return g_r, r, coord_num
+    return g_r, r

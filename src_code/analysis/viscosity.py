@@ -30,7 +30,7 @@ def calc_gk_viscosity(
     acfs = {}
     for comp in stress_components:
         data_slice = stress_data[comp][start_frame:end_frame]
-        acfs[comp.lower()] = autocorr_fft(data_slice)
+        acfs[comp.lower()] = autocorr_fft(data_slice)[0]
     mean_acf = np.mean(list(acfs.values()), axis=0)
     integral = cumtpz(mean_acf, dx=dt_s, initial=0)
     scaling = volume_m3 / (k_B * temperature)

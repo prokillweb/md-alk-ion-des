@@ -1,10 +1,10 @@
+import json
+import logging
+import sys
 from argparse import ArgumentParser
 from src_code.utils.quick_retr import quick_init_pack, retr_sim_and_out_data
 from src_code.simulation.system_setup import initialise_system
 from src_code.simulation.min_equil import run_npt, run_nvt
-import json
-import logging
-import sys
 from pathlib import Path
 
 
@@ -58,6 +58,14 @@ def main():
     parser_an.add_argument(
         "--config", type=str, required=True,
         help="The path to the config file (required)."
+    )
+    parser_an.add_argument(
+        "--acf", action="store_true",
+        help="Calculate and save the autocorrelation function."
+    )
+    parser_an.add_argument(
+        "--cn", action="store_true",
+        help="Calculate and save the coordination number."
     )
     parser_plot = subparsers.add_parser(
         "plot", help="The command for plotting"
@@ -154,48 +162,15 @@ def main():
             calc_ionic_current=args.ion_cond,
             ionic_current_path=data_out_path["npz_cond"]
         )
+        logger.info("Simulation completed.")
     elif args.command == "analyse":
         # TODO: Implement the analysis functions
         # and replace the print statements
-        if args.rdf:
-            print("calculate")
-        if args.visco:
-            print("calculate")
-        if args.ion_cond_ne:
-            print("calculate")
-        if args.ion_cond_gk:
-            print("calculate")
-        if args.diffus:
-            print("calculate")
-        if args.trfnum_ne:
-            print("calculate")
-        if args.trfnum_gk:
-            print("calculate")
-        if args.msd:
-            print("calculate")
-        if args.haven:
-            print("calculate")
+        pass
     elif args.command == "plot":
         # TODO: Implement the plotting functions
         # and replace the print statements
-        if args.rdf:
-            print("plot")
-        if args.visco:
-            print("plot")
-        if args.ion_cond_ne:
-            print("plot")
-        if args.ion_cond_gk:
-            print("plot")
-        if args.diffus:
-            print("plot")
-        if args.trfnum_ne:
-            print("plot")
-        if args.trfnum_gk:
-            print("plot")
-        if args.msd:
-            print("plot")
-        if args.haven:
-            print("plot")
+        pass
 
 
 if __name__ == "__main__":
