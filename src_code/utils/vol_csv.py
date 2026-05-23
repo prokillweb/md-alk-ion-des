@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 import json
+from pathlib import Path
 
 
 def calc_vol_nm3(csv_path: str, config_path: str):
@@ -22,3 +23,19 @@ def calc_vol_nm3(csv_path: str, config_path: str):
     with open(config_path, "w") as f:
         json.dump(config_data, f, indent=4)
     return mean_vol_nm3
+
+
+def append_to_csv(csv_path: str, data):
+    """
+    Append data to a CSV file.
+    Parameters:
+    - csv_path (str): The path to the CSV file.
+    - data: The data to append (can be a list, dict, or DataFrame).
+    """
+    if not Path(csv_path).is_file():
+        pd.DataFrame(data).to_csv(csv_path, index=False)
+    else:
+        df_existing = pd.read_csv(csv_path)
+        df_new = pd.DataFrame(data)
+        df_combined = pd.concat([df_existing, df_new], ignore_index=True)
+        df_combined.to_csv(csv_path, index=False)

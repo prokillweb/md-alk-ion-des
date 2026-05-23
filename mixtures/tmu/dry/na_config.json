@@ -43,7 +43,8 @@
         "npt_csv": "results/tmu/dry/na_npt.csv",
         "nvt_dcd": "results/tmu/dry/na_nvt.dcd",
         "npz_visco": "results/tmu/dry/na_stress.npz",
-        "npz_cond": "results/tmu/dry/na_cond.npz"
+        "npz_cond": "results/tmu/dry/na_cond.npz",
+        "analysis_csv": "results/tmu/dry/analysis.csv"
     },
     "preparation": {
         "guess_vol_nm3": 0,
