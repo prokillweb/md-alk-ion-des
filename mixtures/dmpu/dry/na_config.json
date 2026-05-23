@@ -44,7 +44,8 @@
         "nvt_dcd": "results/dmpu/dry/na_nvt.dcd",
         "npz_visco": "results/dmpu/dry/na_stress.npz",
         "npz_cond": "results/dmpu/dry/na_cond.npz",
-        "analysis_csv": "results/dmpu/dry/analysis.csv"
+        "analysis_csv": "results/dmpu/dry/na_analysis.csv",
+        "analysis_npz": "results/dmpu/dry/na_analysis.npz"
     },
     "preparation": {
         "guess_vol_nm3": 0,

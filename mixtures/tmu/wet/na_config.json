@@ -53,7 +53,8 @@
         "nvt_dcd": "results/tmu/wet/na_nvt.dcd",
         "npz_visco": "results/tmu/wet/na_stress.npz",
         "npz_cond": "results/tmu/wet/na_cond.npz",
-        "analysis_csv": "results/tmu/wet/analysis.csv"
+        "analysis_csv": "results/tmu/wet/na_analysis.csv",
+        "analysis_npz": "results/tmu/wet/na_analysis.npz"
     },
     "preparation": {
         "guess_vol_nm3": 0,
