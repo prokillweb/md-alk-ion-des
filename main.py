@@ -31,12 +31,82 @@ an_plot_args = [
 all_des = ["dma", "dmpu", "fnma", "tmu"]
 
 
+def exectute_prepare(config_path: str, active_json: str, logger):
+    logger.info("Creating molecules...")
+    quick_init_pack(config_path, active_json)
+
+
+def exectute_simulate(config_path: str, active_json: str, logger, args):
+    try:
+        with open(active_json, "r") as f:
+            active_data = json.load(f)
+            for mol in active_data["molecules"]:
+                if (not Path(mol["pdb_path"]).is_file() or not
+                        Path(mol["sdf_path"]).is_file()):
+                    logger.critical("Individual PDB or SDF not found")
+    except FileNotFoundError:
+        logger.critical("Active JSON not found, run 'prepare' stage")
+        sys.exit(1)
+    logger.info("Retrieving the data...")
+    data_sim, data_out_path = retr_sim_and_out_data(active_json)
+    logger.info("Initialising system...")
+    pos, intge = initialise_system(
+        active_json,
+        force_field="openff-2.3.0.offxml"
+    )
+    for flag, val_type, val_key, help_text in data_args:
+        attr_name = flag.lstrip("-")
+        user_val = getattr(args, attr_name)
+        if user_val is None:
+            setattr(args, attr_name, active_data["simulation"][val_key])
+        else:
+            active_data["simulation"][val_key] = user_val
+            with open(active_json, "w") as f:
+                json.dump(active_data, f, indent=4)
+    logger.info("Starting NPT...")
+    masses, npt_pos, new_config = run_npt(
+        data_out_path["npt_csv"], intge, pos, data_sim["data_freq"],
+        data_sim["temperature_K"], data_sim["pressure_bar"],
+        data_sim["friction_inv_ps"], data_sim["dt_ps"],
+        data_sim["npt_steps"], active_json
+    )
+    logger.info("Starting NVT...")
+    run_nvt(
+        data_out_path["nvt_dcd"], data_out_path["npt_csv"],
+        intge, npt_pos, masses, data_sim["data_freq"],
+        data_sim["temperature_K"], data_sim["friction_inv_ps"],
+        data_sim["dt_ps"], data_sim["nvt_steps"], new_config,
+        calc_stress_tensor=args.stress,
+        stress_path=data_out_path["npz_visco"],
+        calc_ionic_current=args.ion_cond,
+        ionic_current_path=data_out_path["npz_cond"]
+    )
+    logger.info("Simulation completed.")
+
+
+def exectute_analyse(config_path: str, active_json: str, logger, args):
+    # coming soon: implement the analysis functions 
+    pass
+
+
+def exectute_plot(config_path: str, active_json: str, logger, args):
+    # coming soon: implement the plotting functions
+    pass
+
+
 def main():
     parser = ArgumentParser(
         description="The unified interface for running the programme."
     )
     subparsers = parser.add_subparsers(
         dest="command", help="The subcommand help", required=True
+    )
+    parser_all = subparsers.add_parser(
+        "run_all", help="Run the full pipeline sequentially"
+    )
+    parser_all.add_argument(
+        "--config", type=str, required=True,
+        help="The path to the config file (required)."
     )
     parser_prep = subparsers.add_parser(
         "prepare", help="The command for preparation of molecules"
@@ -67,6 +137,14 @@ def main():
         "--cn", action="store_true",
         help="Calculate and save the coordination number."
     )
+    parser_all.add_argument(
+        "--acf", action="store_true",
+        help="Calculate and save the autocorrelation function."
+    )
+    parser_all.add_argument(
+        "--cn", action="store_true",
+        help="Calculate and save the coordination number."
+    )
     parser_plot = subparsers.add_parser(
         "plot", help="The command for plotting"
     )
@@ -76,6 +154,7 @@ def main():
     )
     for flag, val_type, val_key, help_text in data_args:
         parser_sim.add_argument(flag, type=val_type, help=help_text)
+        parser_all.add_argument(flag, type=val_type, help=help_text)
     parser_sim.add_argument(
         "--stress", action="store_true",
         help="Calculate and save stress tensor."
@@ -84,9 +163,18 @@ def main():
         "--ion_cond", action="store_true",
         help="Calculate and save ionic current."
     )
+    parser_all.add_argument(
+        "--stress", action="store_true",
+        help="Calculate and save stress tensor."
+    )
+    parser_all.add_argument(
+        "--ion_cond", action="store_true",
+        help="Calculate and save ionic current."
+    )
     for flag, help_text in an_plot_args:
         parser_an.add_argument(flag, action="store_true", help=help_text)
         parser_plot.add_argument(flag, action="store_true", help=help_text)
+        parser_all.add_argument(flag, action="store_true", help=help_text)
     args = parser.parse_args()
     origin_path = Path(args.config)
     if origin_path.is_file():
@@ -115,62 +203,24 @@ def main():
     logging.getLogger().addFilter(downgrade_openff_msg)
     logger = logging.getLogger(__name__)
     if args.command == "prepare":
-        logger.info("Creating molecules...")
-        quick_init_pack(args.config, active_json)
+        exectute_prepare(args.config, active_json, logger)
     elif args.command == "simulate":
-        try:
-            with open(active_json, "r") as f:
-                active_data = json.load(f)
-                for mol in active_data["molecules"]:
-                    if (not Path(mol["pdb_path"]).is_file() or not
-                            Path(mol["sdf_path"]).is_file()):
-                        logger.critical("Individual PDB or SDF not found")
-        except FileNotFoundError:
-            logger.critical("Active JSON not found, run 'prepare' stage")
-            sys.exit(1)
-        logger.info("Retrieving the data...")
-        data_sim, data_out_path = retr_sim_and_out_data(active_json)
-        logger.info("Initialising system...")
-        pos, intge = initialise_system(
-            active_json,
-            force_field="openff-2.3.0.offxml"
-        )
-        for flag, val_type, val_key, help_text in data_args:
-            attr_name = flag.lstrip("-")
-            user_val = getattr(args, attr_name)
-            if user_val is None:
-                setattr(args, attr_name, active_data["simulation"][val_key])
-            else:
-                active_data["simulation"][val_key] = user_val
-                with open(active_json, "w") as f:
-                    json.dump(active_data, f, indent=4)
-        logger.info("Starting NPT...")
-        masses, npt_pos, new_config = run_npt(
-            data_out_path["npt_csv"], intge, pos, data_sim["data_freq"],
-            data_sim["temperature_K"], data_sim["pressure_bar"],
-            data_sim["friction_inv_ps"], data_sim["dt_ps"],
-            data_sim["npt_steps"], active_json
-        )
-        logger.info("Starting NVT...")
-        run_nvt(
-            data_out_path["nvt_dcd"], data_out_path["npt_csv"],
-            intge, npt_pos, masses, data_sim["data_freq"],
-            data_sim["temperature_K"], data_sim["friction_inv_ps"],
-            data_sim["dt_ps"], data_sim["nvt_steps"], new_config,
-            calc_stress_tensor=args.stress,
-            stress_path=data_out_path["npz_visco"],
-            calc_ionic_current=args.ion_cond,
-            ionic_current_path=data_out_path["npz_cond"]
-        )
-        logger.info("Simulation completed.")
+        exectute_simulate(args.config, active_json, logger, args)
     elif args.command == "analyse":
         # TODO: Implement the analysis functions
         # and replace the print statements
-        pass
+        exectute_analyse(args.config, active_json, logger, args)
     elif args.command == "plot":
         # TODO: Implement the plotting functions
         # and replace the print statements
-        pass
+        exectute_plot(args.config, active_json, logger, args)
+    elif args.command == "run_all":
+        logger.info("--- Running the full pipeline sequentially ---")
+        exectute_prepare(args.config, active_json, logger)
+        exectute_simulate(args.config, active_json, logger, args)
+        exectute_analyse(args.config, active_json, logger, args)
+        exectute_plot(args.config, active_json, logger, args)
+        logger.info("--- Full pipeline completed ---")
 
 
 if __name__ == "__main__":
