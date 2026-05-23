@@ -1,4 +1,4 @@
-# What is this project about?
+# About this project
 This project investigates the properties of Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using Molecular Dynamics (MD) simulations with GPU acceleration.
 
 # Project status
@@ -18,10 +18,28 @@ micromamba env create -f environment.yml
 micromamba activate md-env
 ```
 # Quick start
-To run a simulation for a specific system (e.g., anhydrous DMA with lithium ions), use the following command:
+To run the full pipeline step-by-step for a specific system, use the following commands:
+
 ```bash
-python main.py --config mixtures/dma/dry/config.json --npt_steps 100000 --nvt_steps 100000
+# Preparation step
+python main.py prepare --config mixtures/dma/dry/config.json
 ```
+
+```bash
+# Simulation step
+python main.py simulate --config mixtures/dma/dry/config.json
+```
+
+```bash
+# Analysis step
+python main.py analyse --config mixtures/dma/dry/config.json
+```
+
+```bash
+# Plotting step
+python main.py plot --config mixtures/dma/dry/config.json
+```
+
 # The pipeline
 
 ## 1. Preparation
@@ -55,7 +73,7 @@ Generate plots to visualise the results, such as:
 
 Each system is studied in two states: 
 - dry/ - Anhydrous (0% water content)
-- wet/ - Hydrated (~5-10% water)
+- wet/ - Hydrated (x% water content)
 
 Furthermore, each system has its own default JSON configuration file.
 
@@ -101,6 +119,7 @@ Furthermore, each system has its own default JSON configuration file.
 ├── requirements.txt    # Pip dependencies
 ├── .gitignore
 ├── LICENCE    # MIT Licence
+├── theory.md    # Theoretical background and equations
 └── README.md   
 ```
 
@@ -157,7 +176,7 @@ Each system contains a JSON configuration file defining:
 - `*.sdf` ── Molecular Structure (SDF format, for explicit bond orders)
 
 ## Output files
-- `*.csv` ── Thermodynamic data from NPT simulations (potential energy, temperature, volume)
+- `*.csv` ── Thermodynamic data from NPT simulations (potential energy, temperature, volume) and the analysis results (diffusion, conductivity, viscosity, etc.)
 - `*.dcd` ── Trajectory files (Atom coordinates at each frame)
 - `*.npz` ── Stress tensor / Ionic current density at each frame
 - `*.png` ── Plots (MSD, RDF, etc.)
