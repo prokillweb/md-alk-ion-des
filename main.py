@@ -1,7 +1,8 @@
 import json
 import logging
+from logging import Logger
 import sys
-from argparse import ArgumentParser
+from argparse import ArgumentParser, Namespace
 from src_code.utils.quick_retr import quick_init_pack, retr_sim_and_out_data
 from src_code.simulation.system_setup import initialise_system
 from src_code.simulation.min_equil import run_npt, run_nvt
@@ -31,12 +32,32 @@ an_plot_args = [
 all_des = ["dma", "dmpu", "fnma", "tmu"]
 
 
-def exectute_prepare(config_path: str, active_json: str, logger):
+def execute_prepare(
+    config_path: str, active_json: str, logger: Logger
+) -> None:
+    """
+    The preparation stage for creating molecules and setting up the system.
+    Parameters:
+    - config_path: The path to the configuration file.
+    - active_json: The path to the active JSON file which is used in pipeline
+    - logger: The logger for logging messages.
+    """
     logger.info("Creating molecules...")
     quick_init_pack(config_path, active_json)
 
 
-def exectute_simulate(config_path: str, active_json: str, logger, args):
+def execute_simulate(
+    config_path: str, active_json: str, logger: Logger, args: Namespace
+) -> None:
+    """
+    The simulation stage for running NPT and NVT simulations.
+    Parameters:
+    - config_path: The path to the configuration file.
+    - active_json: The path to the active JSON file which is used in pipeline
+    - logger: The logger for logging messages.
+    - args: The CLI arguments containing user
+    overrides for simulation parameters.
+    """
     try:
         with open(active_json, "r") as f:
             active_data = json.load(f)
@@ -84,12 +105,16 @@ def exectute_simulate(config_path: str, active_json: str, logger, args):
     logger.info("Simulation completed.")
 
 
-def exectute_analyse(config_path: str, active_json: str, logger, args):
-    # coming soon: implement the analysis functions 
+def execute_analyse(
+    config_path: str, active_json: str, logger: Logger, args: Namespace
+) -> None:
+    # coming soon: implement the analysis functions
     pass
 
 
-def exectute_plot(config_path: str, active_json: str, logger, args):
+def execute_plot(
+    config_path: str, active_json: str, logger: Logger, args: Namespace
+) -> None:
     # coming soon: implement the plotting functions
     pass
 
@@ -203,23 +228,23 @@ def main():
     logging.getLogger().addFilter(downgrade_openff_msg)
     logger = logging.getLogger(__name__)
     if args.command == "prepare":
-        exectute_prepare(args.config, active_json, logger)
+        execute_prepare(args.config, active_json, logger)
     elif args.command == "simulate":
-        exectute_simulate(args.config, active_json, logger, args)
+        execute_simulate(args.config, active_json, logger, args)
     elif args.command == "analyse":
         # TODO: Implement the analysis functions
         # and replace the print statements
-        exectute_analyse(args.config, active_json, logger, args)
+        execute_analyse(args.config, active_json, logger, args)
     elif args.command == "plot":
         # TODO: Implement the plotting functions
         # and replace the print statements
-        exectute_plot(args.config, active_json, logger, args)
+        execute_plot(args.config, active_json, logger, args)
     elif args.command == "run_all":
         logger.info("--- Running the full pipeline sequentially ---")
-        exectute_prepare(args.config, active_json, logger)
-        exectute_simulate(args.config, active_json, logger, args)
-        exectute_analyse(args.config, active_json, logger, args)
-        exectute_plot(args.config, active_json, logger, args)
+        execute_prepare(args.config, active_json, logger)
+        execute_simulate(args.config, active_json, logger, args)
+        execute_analyse(args.config, active_json, logger, args)
+        execute_plot(args.config, active_json, logger, args)
         logger.info("--- Full pipeline completed ---")
 
 

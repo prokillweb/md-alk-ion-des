@@ -5,6 +5,12 @@ This project investigates the properties of Deep Eutectic Solvents (DES) as elec
 This project is currently under active development.
 APIs, file formats, and workflows are subject to change.
 
+# Prerequisites
+- WSL2 (for Windows users)
+- Micromamba/Conda for environment management
+- Packmol for structure preparation
+- Python libraries: OpenMM, OpenFF, NumPy, Pandas, Matplotlib, etc. (see `environment.yml` and `requirements.txt` for full list)
+
 # Installation
 This project requires WSL2 (for Windows users) and Micromamba/Conda for environment management.
 1. Clone the repository:
@@ -18,26 +24,32 @@ micromamba env create -f environment.yml
 micromamba activate md-env
 ```
 # Quick start
-To run the full pipeline step-by-step for a specific system, use the following commands:
+Note: The following example is for the anhydrous DMA-LiTFSI system. You can replace the configuration file with the corresponding one for other systems (e.g., `dma/wet/na_config.json` for the hydrated DMA-NaTFSI system).
+To run the full pipeline for all systems, use the following command:
+
+```bash
+python main.py run_all --config mixtures/dma/dry/li_config.json
+```
+Instead of `run_all`, you can also run each step separately using `prepare`, `simulate`, `analyse`, and `plot` commands.
 
 ```bash
 # Preparation step
-python main.py prepare --config mixtures/dma/dry/config.json
+python main.py prepare --config mixtures/dma/dry/li_config.json
 ```
 
 ```bash
 # Simulation step
-python main.py simulate --config mixtures/dma/dry/config.json
+python main.py simulate --config mixtures/dma/dry/li_config.json
 ```
 
 ```bash
 # Analysis step
-python main.py analyse --config mixtures/dma/dry/config.json
+python main.py analyse --config mixtures/dma/dry/li_config.json
 ```
 
 ```bash
 # Plotting step
-python main.py plot --config mixtures/dma/dry/config.json
+python main.py plot --config mixtures/dma/dry/li_config.json
 ```
 
 # The pipeline
@@ -193,4 +205,3 @@ Each system contains a JSON configuration file defining:
 
 # Licence
 This project is licensed under the MIT Licence. See the [LICENCE](LICENCE) file for details.
-

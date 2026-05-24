@@ -53,8 +53,9 @@
         "nvt_dcd": "results/fnma/wet/na_nvt.dcd",
         "npz_visco": "results/fnma/wet/na_stress.npz",
         "npz_cond": "results/fnma/wet/na_cond.npz",
-        "analysis_csv": "results/fnma/wet/na_analysis.csv",
-        "analysis_npz": "results/fnma/wet/na_analysis.npz"
+        "npz_msd": "results/fnma/wet/na_msd.npz",
+        "npz_rdf": "results/fnma/wet/na_rdf.csv",
+        "npz_acf": "results/fnma/wet/na_acf.npz"
     },
     "preparation": {
         "guess_vol_nm3": 0,
