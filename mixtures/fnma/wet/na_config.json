@@ -51,11 +51,15 @@
     "output": {
         "npt_csv": "results/fnma/wet/na_npt.csv",
         "nvt_dcd": "results/fnma/wet/na_nvt.dcd",
-        "npz_visco": "results/fnma/wet/na_stress.npz",
-        "npz_cond": "results/fnma/wet/na_cond.npz",
         "npz_msd": "results/fnma/wet/na_msd.npz",
-        "npz_rdf": "results/fnma/wet/na_rdf.csv",
-        "npz_acf": "results/fnma/wet/na_acf.npz"
+        "npz_rdf": "results/fnma/wet/na_rdf.npz",
+        "npz_stress_raw": "results/fnma/wet/na_stress.npz",
+        "npz_curr_raw": "results/fnma/wet/na_curr.npz",
+        "npz_visco": "results/fnma/wet/na_visco.npz",
+        "npz_conduc": "results/fnma/wet/na_conduc.npz",
+        "npz_acf_visco": "results/fnma/wet/na_acf_visco.npz",
+        "npz_acf_conduc": "results/fnma/wet/na_acf_conduc.npz",
+        "an_csv": "results/fnma/wet/na_analysis.csv"
     },
     "preparation": {
         "guess_vol_nm3": 0,
