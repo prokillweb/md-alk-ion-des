@@ -1,17 +1,48 @@
-# About this project
+# IonDES
+
+The molecular dynamics workflow for investigating Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using OpenMM/OpenFF and GPU-acceleration.
+
+## Table of contents
+
+- [About](#about)
+- [Features](#features)
+- [Project status](#project-status)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [The pipeline](#the-pipeline)
+- [Systems studied](#systems-studied)
+- [Project structure](#project-structure)
+- [Configuration files](#configuration-files)
+- [File formats](#file-formats)
+- [Simulation methodology](#simulation-methodology)
+- [Licence](#licence)
+
+## About
 This project investigates the properties of Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using Molecular Dynamics (MD) simulations with GPU acceleration.
 
-# Project status
+## Features
+
+- GPU-accelerated MD simulations using CUDA
+- Support for Li⁺ and Na⁺ DES electrolyte systems
+- Automated preparation/simulation/analysis/graphing pipeline
+- NPT and NVT ensembles
+- RDF, MSD, conductivity, and viscosity analysis
+- JSON-based configurable systems
+- OpenMM/OpenFF integration
+
+## Project status
 This project is currently under active development.
 APIs, file formats, and workflows are subject to change.
 
-# Prerequisites
+## Prerequisites
+
 - WSL2 (for Windows users)
 - Micromamba/Conda for environment management
 - Packmol for structure preparation
 - Python libraries: OpenMM, OpenFF, NumPy, Pandas, Matplotlib, etc. (see `environment.yml` and `requirements.txt` for full list)
 
-# Installation
+## Installation
 This project requires WSL2 (for Windows users) and Micromamba/Conda for environment management.
 1. Clone the repository:
 ```bash
@@ -23,13 +54,14 @@ cd md-alk-ion-des
 micromamba env create -f environment.yml
 micromamba activate md-env
 ```
-# Quick start
+## Quick start
 Note: The following example is for the anhydrous DMA-LiTFSI system. You can replace the configuration file with the corresponding one for other systems (e.g., `dma/wet/na_config.json` for the hydrated DMA-NaTFSI system).
 To run the full pipeline for all systems, use the following command:
 
 ```bash
 python main.py run_all --config mixtures/dma/dry/li_config.json
 ```
+
 Instead of `run_all`, you can also run each step separately using `prepare`, `simulate`, `analyse`, and `plot` commands.
 
 ```bash
@@ -52,29 +84,36 @@ python main.py analyse --config mixtures/dma/dry/li_config.json
 python main.py plot --config mixtures/dma/dry/li_config.json
 ```
 
-# The pipeline
+Furthermore, if you want to run the same system with different parameters (e.g., temperature), you might also use the `sweep` command which is equivalent to the `simulate`, `analyse`, and `plot` stages called sequentially while skipping `prepare` stage for efficiency.
 
-## 1. Preparation
+```bash
+# Skip preparation and run simulation, analysis, and plotting at once
+python main.py sweep --config mixtures/dma/dry/li_config.json
+```
+
+## The pipeline
+
+### 1. Preparation
 Create molecular structures for the DES components and ions, and pack them into a simulation box using Packmol.
 
-## 2. Simulation
-Run MD simulations in both NPT (constant pressure and temperature) and NVT (constant volume and temperature) ensembles to equilibrate the system and collect trajectory data and stress tensor/ionic current data optionally.
+### 2. Simulation
+Run MD simulations in both NPT (constant pressure and temperature) and NVT (constant volume and temperature) ensembles to equilibrate the system and collect trajectory, stress tensor, and ionic current data optionally
 
-## 3. Analysis
+### 3. Analysis
 Calculate various properties from the NPT/NVT simulations, including:
    - Stress tensor components for viscosity calculations
    - Mean squared displacement (MSD) for self-diffusion coefficients
    - Ionic current density for conductivity calculations
    - Radial distribution functions (RDF) for coordination number analysis
 
-## 4. Plotting
+### 4. Plotting
 Generate plots to visualise the results, such as:
    - MSD vs. time for diffusion analysis
    - Stress tensor autocorrelation functions for viscosity analysis
    - Ionic current autocorrelation functions for conductivity analysis
    - RDF plots for coordination number analysis
 
-# Systems studied
+## Systems studied
 
  | DES | Li ion compositions | Na ion compositions |
  | --- | ----------- | ---------- |
@@ -89,7 +128,7 @@ Each system is studied in two states:
 
 Furthermore, each system has its own default JSON configuration file.
 
-# Project structure
+## Project structure
 ```
 ├── data/    # The PDB and SDF
 │   ├── separate/    # PDB and SDF of individual molecules
@@ -135,7 +174,7 @@ Furthermore, each system has its own default JSON configuration file.
 └── README.md   
 ```
 
-# Configuration files
+## Configuration files
 
 Each system contains a JSON configuration file defining:
 - molecular composition,
@@ -143,7 +182,7 @@ Each system contains a JSON configuration file defining:
 - output paths,
 - preparation settings.
 
-## Example
+### Example
 
 ```json
 {
@@ -180,20 +219,20 @@ Each system contains a JSON configuration file defining:
 }
 ```
 
-# File formats
+## File formats
 
-## Input files
+### Input files
 - `config.json` ── System configuration and simulation parameters
 - `*.pdb` ── Molecular Structure (PDB format, for mixture)
 - `*.sdf` ── Molecular Structure (SDF format, for explicit bond orders)
 
-## Output files
+### Output files
 - `*.csv` ── Thermodynamic data from NPT simulations (potential energy, temperature, volume) and the analysis results (diffusion, conductivity, viscosity, etc.)
 - `*.dcd` ── Trajectory files (Atom coordinates at each frame)
 - `*.npz` ── Stress tensor / Ionic current density at each frame
 - `*.png` ── Plots (MSD, RDF, etc.)
 
-# Simulation methodology
+## Simulation methodology
 
 - Molecular dynamics simulations are performed using OpenMM/OpenFF.
 - Periodic boundary conditions (PBC) are applied 
@@ -203,5 +242,5 @@ Each system contains a JSON configuration file defining:
 - NVT simulation is subsequently performed at the equilibrated volume to collect trajectory, stress tensor, and ionic current data for transport-property analysis.
 - GPU acceleration is supported through CUDA.
 
-# Licence
+## Licence
 This project is licensed under the MIT Licence. See the [LICENCE](LICENCE) file for details.
