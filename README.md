@@ -1,61 +1,69 @@
-# IonDES
+# IonDES 🧪
+
+[English](README.md) | [Qazaqşa](README.qz.md)
 
 The molecular dynamics workflow for investigating Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using OpenMM/OpenFF and GPU-acceleration.
 
 ## Table of contents
 
-- [About](#about)
-- [Features](#features)
-- [Project status](#project-status)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Quick start](#quick-start)
-- [The pipeline](#the-pipeline)
-- [Systems studied](#systems-studied)
-- [Project structure](#project-structure)
-- [Configuration files](#configuration-files)
-- [File formats](#file-formats)
-- [Simulation methodology](#simulation-methodology)
-- [Licence](#licence)
+- 🧬 [About](#about)
+- ✨ [Features](#features)
+- 🚧 [Project status](#project-status)
+- 🛠️ [Prerequisites](#prerequisites)
+- 📥 [Installation](#installation)
+- 🚀 [Quick start](#quick-start)
+- 🔄 [The pipeline](#the-pipeline)
+- 🔬 [Systems studied](#systems-studied)
+- 📁 [Project structure](#project-structure)
+- ⚙️ [Configuration files](#configuration-files)
+- 📄 [File formats](#file-formats)
+- 🧠 [Simulation methodology](#simulation-methodology)
+- ⚖️ [Licence](#licence)
 
-## About
+## 🧬 About
 This project investigates the properties of Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using Molecular Dynamics (MD) simulations with GPU acceleration.
 
-## Features
+## ✨ Features
 
 - GPU-accelerated MD simulations using CUDA
 - Support for Li⁺ and Na⁺ DES electrolyte systems
-- Automated preparation/simulation/analysis/graphing pipeline
+- Automated preparation → simulation → analysis → plotting workflow
 - NPT and NVT ensembles
 - RDF, MSD, conductivity, and viscosity analysis
 - JSON-based configurable systems
 - OpenMM/OpenFF integration
 
-## Project status
+## 🚧 Project status
 This project is currently under active development.
 APIs, file formats, and workflows are subject to change.
 
-## Prerequisites
+## 🛠️ Prerequisites
 
 - WSL2 (for Windows users)
 - Micromamba/Conda for environment management
 - Packmol for structure preparation
 - Python libraries: OpenMM, OpenFF, NumPy, Pandas, Matplotlib, etc. (see `environment.yml` and `requirements.txt` for full list)
 
-## Installation
+## 📥 Installation
+
 This project requires WSL2 (for Windows users) and Micromamba/Conda for environment management.
 1. Clone the repository:
+
 ```bash
 git clone https://github.com/prokillweb/md-alk-ion-des.git
 cd md-alk-ion-des
 ```
+
 2. Create and activate the environment using Micromamba:
+
 ```bash
 micromamba env create -f environment.yml
 micromamba activate md-env
 ```
-## Quick start
+## 🚀 Quick start
+
 Note: The following example is for the anhydrous DMA-LiTFSI system. You can replace the configuration file with the corresponding one for other systems (e.g., `dma/wet/na_config.json` for the hydrated DMA-NaTFSI system).
+
 To run the full pipeline for all systems, use the following command:
 
 ```bash
@@ -91,44 +99,44 @@ Furthermore, if you want to run the same system with different parameters (e.g.,
 python main.py sweep --config mixtures/dma/dry/li_config.json
 ```
 
-## The pipeline
+## 🔄 The pipeline
 
-### 1. Preparation
+### 🧩 1. Preparation
 Create molecular structures for the DES components and ions, and pack them into a simulation box using Packmol.
 
-### 2. Simulation
+### ⚡ 2. Simulation 
 Run MD simulations in both NPT (constant pressure and temperature) and NVT (constant volume and temperature) ensembles to equilibrate the system and collect trajectory, stress tensor, and ionic current data optionally
 
-### 3. Analysis
+### 📊 3. Analysis 
 Calculate various properties from the NPT/NVT simulations, including:
    - Stress tensor components for viscosity calculations
    - Mean squared displacement (MSD) for self-diffusion coefficients
-   - Ionic current density for conductivity calculations
+   - Ionic current for conductivity calculations
    - Radial distribution functions (RDF) for coordination number analysis
 
-### 4. Plotting
+### 📈 4. Plotting 
 Generate plots to visualise the results, such as:
    - MSD vs. time for diffusion analysis
    - Stress tensor autocorrelation functions for viscosity analysis
    - Ionic current autocorrelation functions for conductivity analysis
    - RDF plots for coordination number analysis
 
-## Systems studied
+## 🔬 Systems studied
 
- | DES | Li ion compositions | Na ion compositions |
+ | DES | $Li^+$ ion compositions | $Na^+$ ion compositions |
  | --- | ----------- | ---------- |
- | DMA | LiTFSI : N,N-Dimethylacetamide = 1:4 | NaTFSI : N,N-Dimethylacetamide = 1:4 |
- | DMPU | LiTFSI : N,N′-Dimethylpropyleneurea = 1:4 | NaTFSI : N,N′-Dimethylpropyleneurea = 1:4 |
- | FNMA | LiTFSI : N-methyl trifluoroacetamide = 1:4 | NaTFSI : N-methyl trifluoroacetamide = 1:4 |
- | TMU | LiTFSI : N,N,N′,N′-tetramethylurea = 1:4 |	 NaTFSI : N,N,N′,N′-tetramethylurea = 1:4 |
+ | DMA | $LiTFSI$ : $N,N-Dimethylacetamide$ = 1:4 | $NaTFSI$ : $N,N-Dimethylacetamide$ = 1:4 |
+ | DMPU | $LiTFSI$ : $N,N′-Dimethylpropyleneurea$ = 1:4 | $NaTFSI$ : $N,N′-Dimethylpropyleneurea$ = 1:4 |
+ | FNMA | $LiTFSI$ : $N-methyl trifluoroacetamide$ | $NaTFSI$ : $N-methyl trifluoroacetamide$ = 1:4 |
+ | TMU | $LiTFSI$ : $N,N,N′,N′-tetramethylurea$ = 1:4 |	$NaTFSI$ : $N,N,N′,N′-tetramethylurea$ = 1:4 |
 
 Each system is studied in two states: 
-- dry/ - Anhydrous (0% water content)
-- wet/ - Hydrated (x% water content)
+- `dry/` - Anhydrous (0% water content)
+- `wet/` - Hydrated (x% water content)
 
 Furthermore, each system has its own default JSON configuration file.
 
-## Project structure
+## 📁 Project structure
 ```
 ├── data/    # The PDB and SDF
 │   ├── separate/    # PDB and SDF of individual molecules
@@ -170,11 +178,13 @@ Furthermore, each system has its own default JSON configuration file.
 ├── requirements.txt    # Pip dependencies
 ├── .gitignore
 ├── LICENCE    # MIT Licence
-├── theory.md    # Theoretical background and equations
-└── README.md   
+├── theory.md    # Theoretical background and equations (english)
+├── README.md    # README (english)
+├── theory.qz.md    # Theoretical background and equations (kazakh)
+└── README.qz.md    # README (kazakh)
 ```
 
-## Configuration files
+## ⚙️ Configuration files
 
 Each system contains a JSON configuration file defining:
 - molecular composition,
@@ -219,7 +229,7 @@ Each system contains a JSON configuration file defining:
 }
 ```
 
-## File formats
+## 📄 File formats
 
 ### Input files
 - `config.json` ── System configuration and simulation parameters
@@ -232,15 +242,15 @@ Each system contains a JSON configuration file defining:
 - `*.npz` ── Stress tensor / Ionic current density at each frame
 - `*.png` ── Plots (MSD, RDF, etc.)
 
-## Simulation methodology
+## 🧠 Simulation methodology
 
 - Molecular dynamics simulations are performed using OpenMM/OpenFF.
 - Periodic boundary conditions (PBC) are applied 
-- NPT simulation uses a LangevinIntegrator together with a MonteCarloBarostat for density equilibration.
-- NVT simulation uses a LangevinIntegrator for production data collection.
+- NPT simulation uses a `LangevinIntegrator` together with a `MonteCarloBarostat` for density equilibration.
+- NVT simulation uses a `LangevinIntegrator` for production data collection.
 - NPT simulation is used to equilibrate the system density and obtain the equilibrium simulation volume.
 - NVT simulation is subsequently performed at the equilibrated volume to collect trajectory, stress tensor, and ionic current data for transport-property analysis.
 - GPU acceleration is supported through CUDA.
 
-## Licence
+## ⚖️ Licence
 This project is licensed under the MIT Licence. See the [LICENCE](LICENCE) file for details.

@@ -1,5 +1,7 @@
 # The theoretical overview
 
+[English](theory.md) | [Qazaqşa](theory.qz.md)
+
 ## Stress tensor
 
 $$
