@@ -6,6 +6,14 @@ from argparse import ArgumentParser, Namespace
 from src_code.utils.quick_retr import quick_init_pack, retr_sim_and_out_data
 from src_code.simulation.system_setup import initialise_system
 from src_code.simulation.min_equil import run_npt, run_nvt
+from src_code.analysis.diffusion import calc_diffusion, calc_msd
+from src_code.analysis.conductivity import (
+    calc_gk_conductivity, calc_haven_ratio, calc_ne_conductivity
+)
+from src_code.analysis.viscosity import calc_gk_viscosity
+from src_code.analysis.rdf import calc_rdf_and_cn
+from src_code.analysis.transf_num import transf_number_ne, transf_number_gk
+from src_code.analysis.fft_autocorr import autocorr_fft
 from pathlib import Path
 
 
@@ -94,6 +102,7 @@ def execute_simulate(
         data_sim["pressure_bar"], data_sim["friction_inv_ps"],
         data_sim["dt_ps"], data_sim["npt_steps"]
     )
+    logger.info("NPT completed...")
     logger.info("Starting NVT...")
     run_nvt(
         data_out_path["nvt_dcd"], data_out_path["npt_csv"],
@@ -105,7 +114,7 @@ def execute_simulate(
         calc_ionic_current=args.ion_cond,
         ionic_current_path=data_out_path["npz_curr_raw"]
     )
-    logger.info("Simulation completed.")
+    logger.info("NVT completed...")
 
 
 def execute_analyse(
@@ -120,7 +129,44 @@ def execute_analyse(
     - args: The CLI arguments containing flags to obtain desired properties
     """
     # coming soon: implement the analysis functions
-    pass
+    cfg = active_json
+    if args.msd or args.diffus:
+        if not args.select:
+            logger.error("--msd/--diffus requires --select <resname>")
+            sys.exit(1)
+        logger.info(f"Calculating MSD for {args.select}")
+        calc_msd(cfg, args.select)
+    if args.diffus:
+        logger.info(f"Calculating self-diffusion coefficient of {args.select}")
+        result = calc_diffusion(cfg, args.select, args.start_frac, args.end_frac)
+        logger.info(f"D = {result['D_m2_s']:.4e} m2/s, R2 = {result['R2']:.4f}")
+    if args.rdf:
+        if not args.rdf_pair:
+            logger.error("--rdf requires --rdf_pair <SEL1> <SEL2>")
+            sys.exit(1)
+        logger.info(f"Calculating RDF for {args.rdf_pair}")
+        calc_rdf_and_cn(cfg, args.rdf_pair, find_coord_num=args.cn)
+    if args.haven:
+        logger.info("Calculating Haven ratio")
+        ne_data = 1
+        gk_data = 1
+        calc_haven_ratio(cfg, ne_data, gk_data)
+    if args.visco_gk:
+        logger.info("Calculating GK viscosity")
+        calc_gk_viscosity(
+            cfg,
+            stress_components=["P_xy", "P_xz", "P_yz"],
+            start_frame=args.start_frame,
+            end_frame=args.end_frame
+        )
+    if args.ion_cond_gk:
+        logger.info("Calculating GK conductivity")
+        calc_gk_conductivity(
+            cfg,
+            ionic_components=["J_x", "J_y", "J_z"],
+            start_frame=args.start_frame,
+            end_frame=args.end_frame
+        )
 
 
 def execute_plot(
@@ -179,6 +225,34 @@ def add_an_plot_args(parsers: list) -> None:
                 parser.add_argument(flag, action="store_true", help=help_text)
 
 
+def add_detail_an_args(parsers: list) -> None:
+    for parser in parsers:
+        parser.add_argument(
+            "--select", type=str, default=None,
+            help="Residue name for diffusion selection (e.g. LIT, TFS)"
+        )
+        parser.add_argument(
+            "--start_frac", type=float, default=0.1,
+            help="Fraction of MSD lag times to start linear fit"
+        )
+        parser.add_argument(
+            "--end_frac", type=float, default=0.9,
+            help="Fraction of MSD lag times to end linear fit"
+        )
+        parser.add_argument(
+            "--start_frame", type=int,
+            help="The start frame index"
+        )
+        parser.add_argument(
+            "--end_frame", type=int,
+            help="The end frame index"
+        )
+        parser.add_argument(
+            "--rdf_pair", type=str, nargs=2, default=None,
+            help="Two residue names for RDF pair, (e.g. --rdf_pair LIT TFS)"
+        )
+
+
 def main():
     base_parser = ArgumentParser(add_help=False)
     base_parser.add_argument(
@@ -204,6 +278,7 @@ def main():
     }
     add_simulation_args([p["simulate"], p["sweep"], p["run_all"]])
     add_an_plot_args([p["analyse"], p["plot"], p["run_all"], p["sweep"]])
+    add_detail_an_args([p["analyse"], p["sweep"], p["run_all"]])
     args = parser.parse_args()
     origin_path = Path(args.config)
     if origin_path.is_file():
@@ -232,31 +307,35 @@ def main():
     logging.getLogger().addFilter(downgrade_openff_msg)
     logger = logging.getLogger(__name__)
     if args.command == "prepare":
+        logger.info(f"{'=' * 5} Starting preparation {'=' * 5}")
         execute_prepare(args.config, active_json, logger)
+        logger.info(f"{'=' * 5} Preparation completed {'=' * 5}")
     elif args.command == "simulate":
+        logger.info(f"{'=' * 5} Starting simulation {'=' * 5}")
         execute_simulate(args.config, active_json, logger, args)
+        logger.info(f"{'=' * 5} Simulation completed {'=' * 5}")
     elif args.command == "analyse":
-        # TODO: Implement the analysis functions
-        # and replace the print statements
+        logger.info(f"{'=' * 5} Starting analysis {'=' * 5}")
         execute_analyse(args.config, active_json, logger, args)
+        logger.info(f"{'=' * 5} Analysis completed {'=' * 5}")
     elif args.command == "plot":
-        # TODO: Implement the plotting functions
-        # and replace the print statements
+        logger.info(f"{'=' * 5} Starting plotting {'=' * 5}")
         execute_plot(args.config, active_json, logger, args)
+        logger.info(f"{'=' * 5} Plotting completed {'=' * 5}")
     elif args.command == "sweep":
-        logger.info("--- Running simulation, analysis and plotting ---")
+        logger.info(f"{'=' * 5} Starting sweep {'=' * 5}")
         execute_simulate(args.config, active_json, logger, args)
         execute_analyse(args.config, active_json, logger, args)
         execute_plot(args.config, active_json, logger, args)
-        logger.info("--- Sweep completed ---")
+        logger.info(f"{'=' * 5} Sweep completed {'=' * 5}")
     elif args.command == "run_all":
-        logger.info("--- Running the full pipeline sequentially ---")
+        logger.info(f"{'=' * 5} Starting full pipeline {'=' * 5}")
         execute_prepare(args.config, active_json, logger)
         execute_simulate(args.config, active_json, logger, args)
         execute_analyse(args.config, active_json, logger, args)
         execute_plot(args.config, active_json, logger, args)
-        logger.info("--- Full pipeline completed ---")
+        logger.info(f"{'=' * 5} Full pipeline completed {'=' * 5}")
 
 
 if __name__ == "__main__":
-    main() 
+    main()
