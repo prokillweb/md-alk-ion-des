@@ -9,13 +9,25 @@ from src_code.simulation.tensor_pressure import find_stress_tensor
 from src_code.simulation.ionic_current import find_ionic_current
 from src_code.simulation.reporters import TqdmReporterNPT, TqdmReporterNVT
 from src_code.utils.units import N_A, nm, amu, q_e
-from src_code.utils.find_vol import calc_vol_nm3
+from src_code.utils.vol_csv import calc_vol_nm3
+
+
+def get_platform():
+    try:
+        platform = Platform.getPlatformByName("CUDA")
+        properties = {'Precision': 'mixed'}
+        print("Using CUDA platform")
+    except Exception:
+        platform = Platform.getPlatformByName("CPU")
+        properties = None
+        print("CUDA unavailable, using CPU platform")
+    return platform, properties
 
 
 def run_npt(
     csv_path: str, interchange: Interchange, positions: np.ndarray,
     csv_freq: int, temperature: float, pressure: float, fric: float,
-    dt: float, npt_steps: float, config_path: str
+    dt: float, npt_steps: float
 ):
     """
     Run the NPT simulation for the given system and return the
@@ -37,18 +49,15 @@ def run_npt(
     the Langevin integrator (in 1/ps).
     - dt (float): The time step for the Langevin integrator (in ps).
     - npt_steps (float): The total number of steps for the NPT simulation.
-    - config_path (str): The path to the JSON configuration file where
-    the equilibration volume will be saved.
     Returns:
     - masses (np.ndarray): The masses of the particles in the system (in kg).
     - final_positions (np.ndarray): The final positions of the
     system particles after the NPT simulation (in nm).
     """
-    plat = Platform.getPlatformByName('CUDA')
-    propers = {'Precision': 'mixed'}
+    plat, propers = get_platform()
     integrator_npt = LangevinIntegrator(temperature, fric, dt)
     sim_npt = interchange.to_openmm_simulation(
-        integrator_npt, platform=plat, properties=propers
+        integrator_npt, platform=plat, platformProperties=propers
     )
     sim_npt.context.setPositions(positions)
     syst: System = sim_npt.system
@@ -74,7 +83,7 @@ def run_npt(
     ) * amu
     final_state: State = sim_npt.context.getState(positions=True)
     final_positions = np.array(final_state.getPositions(asNumpy=True))
-    return masses, final_positions, config_path
+    return masses, final_positions
 
 
 def run_nvt(
@@ -117,11 +126,10 @@ def run_nvt(
     a = Vec3(mean_len, 0, 0) * nm
     b = Vec3(0, mean_len, 0) * nm
     c = Vec3(0, 0, mean_len) * nm
-    plat = Platform.getPlatformByName('CUDA')
-    propers = {'Precision': 'mixed'}
+    plat, propers = get_platform()
     integrator_nvt = LangevinIntegrator(temperature, fric, dt)
     sim_nvt = interchange.to_openmm_simulation(
-        integrator_nvt, platform=plat, properties=propers
+        integrator_nvt, platform=plat, platformProperties=propers
     )
     sim_nvt.context.setPeriodicBoxVectors(a, b, c)
     sim_nvt.context.setPositions(npt_positions)

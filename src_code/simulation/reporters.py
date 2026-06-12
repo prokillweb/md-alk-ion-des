@@ -39,3 +39,7 @@ class TqdmReporterNVT(DCDReporter):
         self._pbar.update(current_step - self._last_step)
         self._last_step = current_step
         super().report(simulation, state)
+
+    def __del__(self):
+        if hasattr(self, "_pbar"):
+            self._pbar.close()

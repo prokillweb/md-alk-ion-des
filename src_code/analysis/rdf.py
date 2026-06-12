@@ -5,6 +5,7 @@ import MDAnalysis as mda
 from MDAnalysis.analysis.rdf import InterRDF
 from MDAnalysis.core.groups import AtomGroup
 from scipy.integrate import cumulative_trapezoid as cumtrapz
+from src_code.utils.vol_csv import append_to_csv
 
 
 def calc_rdf_and_cn(
@@ -47,5 +48,11 @@ def calc_rdf_and_cn(
             (4 * np.pi * (r ** 2) * rho * g_r), x=r,
             initial=0
         )
-        return g_r, r, coord_num
-    return g_r, r
+        result_data = {
+            "property": ["coordination_number"],
+            "value": [coord_num]
+        }
+        append_to_csv(config_data["output"]["analysis_csv"], result_data)
+    npz_path = config_data["output"]["npz_rdf"]
+    np.savez(npz_path, r=r, g_r=g_r)
+    return (g_r, r, coord_num) if find_coord_num else (g_r, r)

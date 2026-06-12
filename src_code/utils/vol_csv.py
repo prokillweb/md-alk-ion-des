@@ -15,7 +15,7 @@ def calc_vol_nm3(csv_path: str, config_path: str):
     - mean_vol_nm3 (float): The average volume in nm^3.
     """
     npt_data = pd.read_csv(csv_path, usecols=['Box Volume (nm^3)'])
-    volumes_nm3 = npt_data.tail(int(int(len(npt_data)) * 0.25)).to_numpy()
+    volumes_nm3 = npt_data.tail(int(len(npt_data) * 0.25)).to_numpy()
     mean_vol_nm3 = np.mean(volumes_nm3)
     with open(config_path, "r") as f:
         config_data = json.load(f)
@@ -32,10 +32,19 @@ def append_to_csv(csv_path: str, data):
     - csv_path (str): The path to the CSV file.
     - data: The data to append (can be a list, dict, or DataFrame).
     """
-    if not Path(csv_path).is_file():
-        pd.DataFrame(data).to_csv(csv_path, index=False)
-    else:
-        df_existing = pd.read_csv(csv_path)
-        df_new = pd.DataFrame(data)
-        df_combined = pd.concat([df_existing, df_new], ignore_index=True)
-        df_combined.to_csv(csv_path, index=False)
+    path = Path(csv_path)
+    df_new = pd.DataFrame(data)
+    file_exists = path.is_file()
+    df_new.to_csv(
+        path, mode="a", header=(not file_exists), index=False
+    )
+
+
+def load_csv_scalar(an_csv: str, property_name: str) -> float:
+    df = pd.read_csv(an_csv)
+    row = df[df["property"] == property_name]
+    if row.empty:
+        raise ValueError(
+            f"{property_name} not found in {an_csv}, run the required analysis"
+        )
+    return float(row["value"].iloc[-1])
