@@ -32,16 +32,15 @@ def calc_ne_conductivity(
         z_i = ion_charges[ion_type]
         ne_sum += (D_m2_s_i * N_i * (z_i ** 2))
     ne_conductivity = ((q_e ** 2) / (k_B * volume * temperature)) * ne_sum
-    results_data = {
-        "property": ["ne_conductivity_S_m"],
-        "value": [ne_conductivity]
-    }
-    append_to_csv(config_data["output"]["an_csv"], results_data)
+    append_to_csv(
+        config_data["output"]["an_csv"],
+        "ne_conductivity_S_m", ne_conductivity
+    )
 
 
 def calc_gk_conductivity(
     config_path: str, ionic_components: list,
-    start_frame: int, end_frame: int,
+    start_frame: int, end_frame: int
 ) -> None:
     """
     Calculate Ionic conductivity (S/m) via Green-Kubo integration.
@@ -80,11 +79,10 @@ def calc_gk_conductivity(
         running_sigma=running_cond,
         times=times
     )
-    results_data = {
-        "property": ["gk_conductivity_S_m"],
-        "value": [float(running_cond[-1])]
-    }
-    append_to_csv(config_data["output"]["an_csv"], results_data)
+    append_to_csv(
+        config_data["output"]["an_csv"],
+        "gk_conductivity_S_m", float(running_cond[-1])
+    )
 
 
 def calc_haven_ratio(
@@ -108,9 +106,4 @@ def calc_haven_ratio(
     if sigma_gk == 0:
         raise ValueError("Green-Kubo conductivity cannot be zero.")
     haven_ratio = sigma_ne / sigma_gk
-    results_data = {
-        "property": ["haven_ratio"],
-        "value": [haven_ratio]
-    }
-    append_to_csv(config_data["output"]["an_csv"], results_data)
-    return haven_ratio
+    append_to_csv(config_data["output"]["an_csv"], "haven_ratio", haven_ratio)

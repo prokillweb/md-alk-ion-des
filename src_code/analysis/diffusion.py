@@ -30,12 +30,18 @@ def calc_msd(config_path: str, select_residue: str) -> None:
     dt = config_data["simulation"]["dt_ps"]
     lag_times = np.arange(num_frames) * dt
     npz_path = config_data["output"]["npz_msd"]
-    np.savez(npz_path, msd=msd_val, lag_times=lag_times)
+    existing = {}
+    if Path(npz_path).is_file():
+        with np.load(npz_path) as f:
+            existing = dict(f)
+    existing[f"{select_residue}_msd"] = msd_val
+    existing["lag_times"] = lag_times
+    np.savez(npz_path, **existing)
 
 
 def calc_diffusion(
     config_path: str, select_residue: str, start_frac: float, end_frac: float
-) -> dict:
+) -> None:
     """
     Calculate the self-diffusion coefficient
     for a given residue using the MSD values.
@@ -48,9 +54,6 @@ def calc_diffusion(
     to start the linear fit (between 0 and 1).
     - end_frac: float: Fraction of the lag times
     to end the linear fit (between 0 and 1).
-    Returns:
-    - dict: A dictionary containing the calculated diffusion
-    coefficient in m^2/s and the R-squared value of the linear fit.
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)
@@ -58,7 +61,7 @@ def calc_diffusion(
     if not Path(npz_msd_path).is_file():
         calc_msd(config_path, select_residue)
     data_msd = np.load(npz_msd_path)
-    msd_values, lag_times = data_msd["msd"], data_msd["lag_times"]
+    msd_values, lag_times = data_msd[f"{select_residue}_msd"], data_msd["lag_times"]
     start_idx = int(len(lag_times) * start_frac)
     end_idx = int(len(lag_times) * end_frac)
     linear_model = linregress(
@@ -66,15 +69,7 @@ def calc_diffusion(
         msd_values[start_idx:end_idx]
     )
     slope = linear_model.slope
-    r_squared = (linear_model.rvalue)**2
     D_A2_ps = slope / 6
     D_m2_s = D_A2_ps * 1e-8
-    result_data = {
-        "property": ["diffusion_m2_s"],
-        "value": [D_m2_s]
-    }
-    append_to_csv(config_data["output"]["an_csv"], result_data)
-    return {
-        'D_m2_s': D_m2_s,
-        'R2': r_squared,
-    }
+    target_diff = f"{select_residue.upper()}_diffusion_m2_s"
+    append_to_csv(config_data["output"]["an_csv"], target_diff, D_m2_s)

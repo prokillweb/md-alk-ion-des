@@ -1,6 +1,7 @@
 """This script contains functions to analyse RDF data."""
 import json
 import numpy as np
+from pathlib import Path
 import MDAnalysis as mda
 from MDAnalysis.analysis.rdf import InterRDF
 from MDAnalysis.core.groups import AtomGroup
@@ -31,8 +32,10 @@ def calc_rdf_and_cn(
     univ = mda.Universe(
         config_data["mixture_path"], config_data["output"]["nvt_dcd"]
     )
-    select_1: AtomGroup = univ.select_atoms(f"resname {residue_selections[0]}")
-    select_2: AtomGroup = univ.select_atoms(f"resname {residue_selections[1]}")
+    res_1 = residue_selections[0]
+    res_2 = residue_selections[1]
+    select_1: AtomGroup = univ.select_atoms(f"resname {res_1}")
+    select_2: AtomGroup = univ.select_atoms(f"resname {res_2}")
     inter_rdf = InterRDF(
         select_1, select_2, nbins=int(np.round(max_range / 0.1)),
         range=(0.0, max_range)
@@ -48,11 +51,16 @@ def calc_rdf_and_cn(
             (4 * np.pi * (r ** 2) * rho * g_r), x=r,
             initial=0
         )
-        result_data = {
-            "property": ["coordination_number"],
-            "value": [coord_num]
-        }
-        append_to_csv(config_data["output"]["analysis_csv"], result_data)
-    npz_path = config_data["output"]["npz_rdf"]
-    np.savez(npz_path, r=r, g_r=g_r)
-    return (g_r, r, coord_num) if find_coord_num else (g_r, r)
+        targer_coord_num = f"{res_1}_coord_num"
+        append_to_csv(
+            config_data["output"]["an_csv"],
+            targer_coord_num, coord_num
+        )
+    existing = {}
+    rdf_path = config_data["output"]["npz_rdf"]
+    if Path(rdf_path).is_file():
+        with np.load(rdf_path) as f:
+            existing = dict(f)
+    existing[f"{res_1}_{res_2}_rdf"] = g_r
+    existing[f"{res_1}_{res_2}_r"] = r
+    np.savez(rdf_path, **existing)

@@ -47,8 +47,7 @@ def calc_gk_viscosity(
         running_eta=running_visco,
         times=times
     )
-    result_data = {
-        "property": ["shear_viscosity_Pa_s"],
-        "value": [float(running_visco[-1])]
-    }
-    append_to_csv(config_data["output"]["an_csv"], result_data)
+    append_to_csv(
+        config_data["output"]["an_csv"],
+        "gk_viscosity_Pa_s", float(running_visco[-1])
+    )

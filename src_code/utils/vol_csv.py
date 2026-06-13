@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 
-def calc_vol_nm3(csv_path: str, config_path: str):
+def calc_vol_nm3(csv_path: str, config_path: str) -> float:
     """
     Calculate the average volume in nm^3 from the NPT simulation data.
     Parameters:
@@ -25,14 +25,19 @@ def calc_vol_nm3(csv_path: str, config_path: str):
     return mean_vol_nm3
 
 
-def append_to_csv(csv_path: str, data):
+def append_to_csv(csv_path: str, property_name: str, value: float):
     """
     Append data to a CSV file.
     Parameters:
     - csv_path (str): The path to the CSV file.
-    - data: The data to append (can be a list, dict, or DataFrame).
+    - property_name(str): The name of property to save in CSV.
+    - value(float): The value of the provided property
     """
     path = Path(csv_path)
+    data = {
+        "property": [property_name],
+        "value": [value]
+    }
     df_new = pd.DataFrame(data)
     file_exists = path.is_file()
     df_new.to_csv(
