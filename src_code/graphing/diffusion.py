@@ -1,23 +1,31 @@
 """Plotting functions for diffusion analysis"""
 from matplotlib import pyplot as plt
+import numpy as np
+import json
 
 
-def plot_msd(data, save_path: str):
+def plot_msd(config_path: str, select_residue: str, save_path: str):
     """
     Plots the Mean Squared Displacement (MSD) from
     the provided data and saves the figure.
     Parameters:
-    - data (tuple): The data to be plotted,
-    expected to contain 'MSD' and 'time' values.
+    - config_path(str): The path to JSON file
+    - select_residue(str): The residue name
     - save_path (str): The path where the generated figure will be saved.
     """
-    time = data[0]
-    msd = data[1]
+    with open(config_path, "r") as f:
+        cfg = json.load(f)
+    data = np.load(cfg["output"]["npz_msd"])
+    key = f"{select_residue}_msd"
+    if key not in data:
+        raise KeyError(f"{select_residue} MSD not found in NPZ.")
+    lag_times = data["lag_times"]
+    msd_val = data[key]
     plt.figure(figsize=(10, 5))
-    plt.plot(time, msd, label='MSD', color='blue')
+    plt.plot(lag_times, msd_val, label='MSD', color='#000080')
     plt.title('Mean Squared Displacement')
     plt.xlabel('Time [ps]')
-    plt.ylabel('MSD [Å²]')
+    plt.ylabel('MSD [A^2]')
     plt.grid(True)
-    plt.savefig(f"{save_path}.png", dpi=300)
+    plt.savefig(save_path, dpi=300)
     plt.close()
