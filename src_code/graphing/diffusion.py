@@ -4,18 +4,19 @@ import numpy as np
 import json
 
 
-def plot_msd(config_path: str, select_residue: str, save_path: str):
+def plot_msd(config_path: str, select_residue: str) -> None:
     """
     Plots the Mean Squared Displacement (MSD) from
     the provided data and saves the figure.
     Parameters:
-    - config_path(str): The path to JSON file
-    - select_residue(str): The residue name
-    - save_path (str): The path where the generated figure will be saved.
+    - config_path: The path to JSON file
+    - select_residue: The residue name
     """
     with open(config_path, "r") as f:
         cfg = json.load(f)
-    data = np.load(cfg["output"]["npz_msd"])
+    origin_path = cfg["output"]["npz_msd"]
+    data = np.load(origin_path)
+    save_path = origin_path.replace("_msd.npz", f"_{select_residue}_msd.png")
     key = f"{select_residue}_msd"
     if key not in data:
         raise KeyError(f"{select_residue} MSD not found in NPZ.")

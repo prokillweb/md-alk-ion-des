@@ -6,15 +6,14 @@ import json
 
 
 def plot_autocorr(
-    config_path: str, save_path: str, mode: Literal["viscosity", "conductivity"]
+    config_path: str, mode: Literal["viscosity", "conductivity"]
 ):
     """
     Plots the autocorrelation function (ACF) from the
     provided data and saves the figure.
     Parameters:
-    - config_path (str): The path to JSON file
-    - save_path (str): The path where the generated figure will be saved.
-    - mode (str): The switch; must be 'viscosity' (stress tensor ACF)
+    - config_path: The path to JSON file
+    - mode: The switch; must be 'viscosity' (stress tensor ACF)
     or 'conductivity' (ionic current ACF)
     """
     valid_modes = {"viscosity", "conductivity"}
@@ -24,13 +23,15 @@ def plot_autocorr(
         cfg = json.load(f)
     plt.figure(figsize=(10, 5))
     if mode == "viscosity":
-        data = np.load(cfg["output"]["npz_acf_visco"])
+        origin_path = cfg["output"]["npz_acf_visco"]
+        data = np.load(origin_path)
         title_text = "The ACF of a stress tensor"
         y_label = "ACF [Pa^2]"
         func_combination = np.mean
         text_combination = "The Mean (Average) ACF"
     elif mode == "conductivity":
-        data = np.load(cfg["output"]["npz_acf_conduc"])
+        origin_path = cfg["output"]["npz_acf_conduc"]
+        data = np.load(origin_path)
         title_text = "The ACF of an ionic current"
         y_label = "ACF [A^2 * m^2]"
         func_combination = np.sum
@@ -57,6 +58,7 @@ def plot_autocorr(
         linewidth=2.5,
         label=text_combination
     )
+    save_path = origin_path.replace(".npz", ".png")
     plt.title(title_text)
     plt.ylabel(y_label)
     plt.xlabel("Time [ps]")

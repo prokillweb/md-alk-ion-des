@@ -274,16 +274,16 @@ def execute_plot(
     """
     if args.msd:
         logger.info(f"Plotting MSD for {args.select}")
-        plot_msd(active_json, args.select, "")
+        plot_msd(active_json, args.select)
     if args.rdf:
         logger.info(f"Plotting RDF for {args.rdf_pair}")
-        plot_rdf(active_json, args.rdf_pair, "")
+        plot_rdf(active_json, args.rdf_pair)
     if args.acf_visco:
         logger.info("Plotting ACF of the stress tensor")
-        plot_autocorr(active_json, "", mode="viscosity")
+        plot_autocorr(active_json, mode="viscosity")
     if args.acf_conduc:
         logger.info("Plotting ACF of the ionic current")
-        plot_autocorr(active_json, "", mode="conductivity")
+        plot_autocorr(active_json, mode="conductivity")
 
 
 def main():
