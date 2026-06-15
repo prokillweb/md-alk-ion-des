@@ -108,7 +108,7 @@ python main.py sweep --config mixtures/dma/dry/li_config.json
 ### 🧩 1. Dayindyq
 TEE qosyndylarynan men iondardan molekularlyq qūrylymdaryn jasap, Packmol arqyly olardy simülaçiya qorabyna qaptau.
 
-### ⚡ 2. Sımülaçia
+### ⚡ 2. Sımülaçiya
 Jüyenı tepe-teñdık küyıne keltırıp ärı trayektorıyany, kerneu tensoryn jäne ıondyq tok derekterın jinau maqsatynda NPT (turaqty qysym men  temperatura) jäne NVT (turaqty kölem men temperatura) ansamblderınde MD modeldeulerı jürgiziledi.
 
 ### 📊 3. Taldau
@@ -226,7 +226,7 @@ Sonymen qatar, ärbır jüyenıñ ädepkı JSON konfiguraçiyalyq faily bar.
     "simulation": {
         "temperature_K": 298.15,
         "pressure_bar": 1.0,
-        "dt_ps": 2.0,
+        "dt_ps": 0.002,
         "friction_inv_ps": 1.0,
         "npt_steps": 100000,
         "nvt_steps": 100000

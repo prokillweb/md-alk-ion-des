@@ -221,7 +221,7 @@ Each system contains a JSON configuration file defining:
     "simulation": {
         "temperature_K": 298.15,
         "pressure_bar": 1.0,
-        "dt_ps": 2.0,
+        "dt_ps": 0.002,
         "friction_inv_ps": 1.0,
         "npt_steps": 100000,
         "nvt_steps": 100000
