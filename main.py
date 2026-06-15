@@ -1,7 +1,8 @@
+import sys
 import json
 import logging
+from pathlib import Path
 from logging import Logger
-import sys
 from argparse import ArgumentParser, Namespace
 from src_code.utils.vol_csv import load_csv_scalar
 from src_code.utils.quick_retr import quick_init_pack, retr_sim_and_out_data
@@ -13,10 +14,11 @@ from src_code.analysis.conductivity import (
 )
 from src_code.analysis.viscosity import calc_gk_viscosity
 from src_code.analysis.rdf import calc_rdf_and_cn
-from src_code.graphing.diffusion import plot_msd
-from src_code.graphing.fft_autocorr import plot_autocorr
-from src_code.graphing.rdf import plot_rdf
-from pathlib import Path
+from src_code.plotting.diffusion import plot_msd
+from src_code.plotting.fft_autocorr import plot_autocorr
+from src_code.plotting.rdf import plot_rdf
+from src_code.plotting.conductivity import plot_gk_conductivity
+from src_code.plotting.viscosity import plot_gk_viscosity
 
 
 data_args = [
@@ -41,6 +43,10 @@ an_args = [
     ("--haven", "Calculate the Haven ratio"),
     ("--ion_cond_ne", "Calculate the Nernst-Einstein conductivity"),
     ("--diffus", "Calculate the self-diffusion coefficient"),
+]
+plot_args = [
+    ("--acf_visco", "Plot the autocorrelation function of a stress tensor"),
+    ("--acf_conduc", "Plot the autocorrelation function of an ionic current")
 ]
 all_des = ["dma", "dmpu", "fnma", "tmu"]
 
@@ -117,14 +123,10 @@ def add_plot_only_args(parsers: list) -> None:
     - parsers: The list of parsers to which add arguments.
     """
     for parser in parsers:
-        parser.add_argument(
-            "--acf_visco", action="store_true",
-            help="Plot the autocorrelation function of a stress tensor"
-        )
-        parser.add_argument(
-            "--acf_conduc", action="store_true",
-            help="Plot the autocorrelation function of an ionic current"
-        )
+        for flag, help_text in plot_args:
+            parser.add_argument(
+                flag, action="store_true", help=help_text
+            )
 
 
 def execute_prepare(
@@ -284,6 +286,12 @@ def execute_plot(
     if args.acf_conduc:
         logger.info("Plotting ACF of the ionic current")
         plot_autocorr(active_json, mode="conductivity")
+    if args.ion_cond_gk:
+        logger.info("Plotting running electrolytic conductivity")
+        plot_gk_conductivity(active_json)
+    if args.visco_gk:
+        logger.info("Plotting running shear viscosity")
+        plot_gk_viscosity(active_json)
 
 
 def main():
