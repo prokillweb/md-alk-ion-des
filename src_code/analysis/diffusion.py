@@ -10,11 +10,11 @@ from pathlib import Path
 
 def calc_msd(config_path: str, select_residue: str) -> None:
     """
-    Calculate the Mean Squared Displacement (MSD) for a given residue.
+    Calculate the Mean Squared Displacement (MSD) for a given residue
     Parameters:
-    - config_path: str: Path to the JSON
-    configuration file containing simulation details.
-    - select_residue: str: Name of the residue for which to calculate MSD.
+    - config_path: Path to the JSON
+    configuration file containing simulation details
+    - select_residue: Name of the residue for which to calculate MSD
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)
@@ -44,16 +44,16 @@ def calc_diffusion(
 ) -> None:
     """
     Calculate the self-diffusion coefficient
-    for a given residue using the MSD values.
+    for a given residue using the MSD values
     Parameters:
-    - config_path: str: Path to the JSON
-    configuration file containing simulation details.
-    - select_residue: str: Name of the residue for
-    which to calculate diffusion.
-    - start_frac: float: Fraction of the lag times
-    to start the linear fit (between 0 and 1).
-    - end_frac: float: Fraction of the lag times
-    to end the linear fit (between 0 and 1).
+    - config_path: Path to the JSON
+    configuration file containing simulation details
+    - select_residue: Name of the residue for
+    which to calculate diffusion
+    - start_frac: Fraction of the lag times
+    to start the linear fit (between 0 and 1)
+    - end_frac: Fraction of the lag times
+    to end the linear fit (between 0 and 1)
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)

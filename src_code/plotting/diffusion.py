@@ -1,4 +1,3 @@
-"""Plotting functions for diffusion analysis"""
 from matplotlib import pyplot as plt
 import numpy as np
 import json
@@ -7,7 +6,7 @@ import json
 def plot_msd(config_path: str, select_residue: str) -> None:
     """
     Plots the Mean Squared Displacement (MSD) from
-    the provided data and saves the figure.
+    the provided data and saves the figure
     Parameters:
     - config_path: The path to JSON file
     - select_residue: The residue name

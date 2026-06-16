@@ -1,4 +1,3 @@
-"""Plotting functions for autocorrelation function analysis"""
 from matplotlib import pyplot as plt
 from typing import Literal
 import numpy as np
@@ -10,7 +9,7 @@ def plot_autocorr(
 ):
     """
     Plots the autocorrelation function (ACF) from the
-    provided data and saves the figure.
+    provided data and saves the figure
     Parameters:
     - config_path: The path to JSON file
     - mode: The switch; must be 'viscosity' (stress tensor ACF)

@@ -6,13 +6,13 @@ from pathlib import Path
 
 def calc_vol_nm3(csv_path: str, config_path: str) -> float:
     """
-    Calculate the average volume in nm^3 from the NPT simulation data.
+    Calculate the average volume in nm^3 from the NPT simulation data
     Parameters:
-    - csv_path (str): The path to the CSV file containing the
-    - config_path (str): The path to the JSON configuration file
-    NPT simulation data.
+    - csv_path: The path to the CSV file containing the
+    - config_path: The path to the JSON configuration file
+    NPT simulation data
     Returns:
-    - mean_vol_nm3 (float): The average volume in nm^3.
+    - mean_vol_nm3: The average volume in nm^3
     """
     npt_data = pd.read_csv(csv_path, usecols=['Box Volume (nm^3)'])
     volumes_nm3 = npt_data.tail(int(len(npt_data) * 0.25)).to_numpy()
@@ -27,11 +27,11 @@ def calc_vol_nm3(csv_path: str, config_path: str) -> float:
 
 def append_to_csv(csv_path: str, property_name: str, value: float):
     """
-    Append data to a CSV file.
+    Append data to a CSV file
     Parameters:
-    - csv_path (str): The path to the CSV file.
-    - property_name(str): The name of property to save in CSV.
-    - value(float): The value of the provided property
+    - csv_path: The path to the CSV file
+    - property_name: The name of property to save in CSV
+    - value: The value of the provided property
     """
     path = Path(csv_path)
     data = {
@@ -46,6 +46,14 @@ def append_to_csv(csv_path: str, property_name: str, value: float):
 
 
 def load_csv_scalar(an_csv: str, property_name: str) -> float:
+    """
+    Load data from CSV analysis file
+    Parameters:
+    - an_csv: The CSV path to analysis file
+    - property_name: The desired property to obtain
+    Returns:
+    - float: The value of the desired property
+    """
     df = pd.read_csv(an_csv)
     row = df[df["property"] == property_name]
     if row.empty:

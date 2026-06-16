@@ -6,11 +6,11 @@ import json
 def plot_rdf(config_path: str, residue_selections: list):
     """
     Plots the Radial Distribution Function (RDF) from the
-    provided data and saves the figure.
+    provided data and saves the figure
     Parameters:
     - config_path: The path to JSON file
     - residue_selections: A list containing the names of the two
-    residue types for which to calculate the RDF.
+    residue types for which to calculate the RDF
     """
     with open(config_path, "r") as f:
         cfg = json.load(f)

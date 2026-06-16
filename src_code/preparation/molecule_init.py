@@ -1,5 +1,3 @@
-"""This file contains the MolPreparer class for preparing the molecule,
-including 3D conformer generation and file construction."""
 from rdkit import Chem
 from rdkit.Chem import AllChem, SDWriter
 import re

@@ -1,6 +1,3 @@
-"""This file contains the PackMix class for preparing the molecular system
-using Packmol based on a given configuration file, as well as utility
-functions for quick initialization and data retrieval."""
 import re
 import subprocess
 from pathlib import Path
@@ -24,14 +21,14 @@ class PackMix:
         valid_name = r'^[a-zA-Z](?:[a-zA-Z0-9]|[_-](?=[a-zA-Z0-9]))*$'
         self.name = data["system_name"]
         if not re.fullmatch(valid_name, self.name):
-            raise RuntimeError("Invalid name, use only letters and digits.")
+            raise RuntimeError("Invalid name, use only letters and digits")
         self.final_path = self.path / self.name
 
     def validate_system(self) -> None:
         """Determine whether composition is valid"""
         if not check_schema(self.mols):
             raise RuntimeError(
-                "Invalid system composition format or missing path."
+                "Invalid system composition format or missing path"
             )
 
     def write_input(self) -> float:
@@ -73,11 +70,11 @@ class PackMix:
                     text=True, check=True
                 )
                 if 'SUCCESS!' in result.stdout.upper():
-                    print('Successfully created the system.')
+                    print('Successfully created the system')
                 else:
-                    print('Failed process.')
+                    print('Failed process')
         except subprocess.CalledProcessError as e:
             print(f'Critical Error (code: {e.returncode})')
             print(f'Stderr: {e.stdout}')
         except FileNotFoundError:
-            print(f'File {inp_file} not found.')
+            print(f'File {inp_file} not found')

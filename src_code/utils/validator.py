@@ -4,7 +4,7 @@ from rdkit import Chem
 
 
 def check_schema(compos: list, mixture_pdb=None, forcefield=None):
-    """Validate the input schema for the molecular simulation setup."""
+    """Validate the input schema for the molecular simulation setup"""
     # filter1: check if empty
     if not compos:
         raise ValueError("The composition can not be empty")

@@ -1,4 +1,3 @@
-"""Plotting function for conductivity analysis"""
 import json
 import numpy as np
 from matplotlib import pyplot as plt

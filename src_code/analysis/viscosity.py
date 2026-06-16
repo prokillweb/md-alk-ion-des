@@ -7,19 +7,20 @@ from src_code.utils.vol_csv import append_to_csv
 
 
 def calc_gk_viscosity(
-    config_path: str, stress_components: list, start_frac: float, end_frac: float
+    config_path: str, stress_components: list,
+    start_frac: float, end_frac: float
 ) -> None:
     """
-    Calculate shear viscosity (Pa*s) via Green-Kubo integration.
+    Calculate shear viscosity (Pa*s) via Green-Kubo integration
     Parameters:
-    - config_path (str): Path to the JSON configuration
-    file containing simulation details.
-    - stress_components (list): List of strings specifying the
+    - config_path: Path to the JSON configuration
+    file containing simulation details
+    - stress_components: List of strings specifying the
     stress tensor components to analyze (e.g., ['P_xy', 'P_xz', 'P_yz'])
-    - start_frac: float: Fraction of the lag times
-    to start the linear fit (between 0 and 1).
-    - end_frac: float: Fraction of the lag times
-    to end the linear fit (between 0 and 1).
+    - start_frac: Fraction of the lag times
+    to start the linear fit (between 0 and 1)
+    - end_frac: Fraction of the lag times
+    to end the linear fit (between 0 and 1)
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)

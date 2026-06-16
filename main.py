@@ -10,10 +10,11 @@ from src_code.simulation.system_setup import initialise_system
 from src_code.simulation.min_equil import run_npt, run_nvt
 from src_code.analysis.diffusion import calc_diffusion, calc_msd
 from src_code.analysis.conductivity import (
-    calc_gk_conductivity, calc_haven_ratio
+    calc_gk_conductivity, calc_haven_ratio, calc_ne_conductivity
 )
 from src_code.analysis.viscosity import calc_gk_viscosity
 from src_code.analysis.rdf import calc_rdf_and_cn
+from src_code.analysis.transf_num import transf_number_ne
 from src_code.plotting.diffusion import plot_msd
 from src_code.plotting.fft_autocorr import plot_autocorr
 from src_code.plotting.rdf import plot_rdf
@@ -39,7 +40,6 @@ an_plot_args = [
 an_args = [
     ("--cn", "Calculate and save the coordination number"),
     ("--trfnum_ne", "Calculate the Nernst-Einstein transference number"),
-    ("--trfnum_gk", "Calculate the Green-Kubo transference number"),
     ("--haven", "Calculate the Haven ratio"),
     ("--ion_cond_ne", "Calculate the Nernst-Einstein conductivity"),
     ("--diffus", "Calculate the self-diffusion coefficient"),
@@ -217,11 +217,8 @@ def execute_analyse(
         calc_msd(cfg, args.select)
     if args.diffus:
         logger.info(f"Calculating self-diffusion coefficient of {args.select}")
-        result = calc_diffusion(
+        calc_diffusion(
             cfg, args.select, args.start_frac, args.end_frac
-        )
-        logger.info(
-            f"D = {result['D_m2_s']:.4e} m2/s, R2 = {result['R2']:.4f}"
         )
     if args.rdf:
         if not args.rdf_pair:
@@ -254,6 +251,31 @@ def execute_analyse(
             start_frac=args.start_frac,
             end_frac=args.end_frac
         )
+    if args.ion_cond_ne or args.trfnum_ne:
+        ion_diffs = {}
+        ion_nums = {}
+        ion_chs = {}
+        for ion_type in active_data["molecules"]:
+            if ion_type["charge"] != 0:
+                ion_name = ion_type["resname"]
+                ion_diffs[ion_name] = load_csv_scalar(
+                    active_data["output"]["an_csv"],
+                    f"{ion_name}_diffusion_m2_s"
+                )
+                ion_nums[ion_name] = ion_type["number"]
+                ion_chs[ion_name] = ion_type["charge"]
+        if args.ion_cond_ne:
+            logger.info("Calculating NE conductivity")
+            calc_ne_conductivity(
+                cfg, ion_diffusions=ion_diffs,
+                ion_counts=ion_nums, ion_charges=ion_chs
+            )
+        if args.trfnum_ne:
+            logger.info("Calculating the NE transference number")
+            transf_number_ne(
+                cfg, ion_diffusions=ion_diffs,
+                ion_counts=ion_nums, ion_charges=ion_chs
+            )
 
 
 def execute_plot(

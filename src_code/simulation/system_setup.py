@@ -1,4 +1,3 @@
-"""The script for initialisation of OpenFF/OpenMM system"""
 from openff.toolkit import ForceField, Molecule, Topology
 from openff.interchange import Interchange
 from src_code.utils.validator import check_schema
@@ -13,15 +12,15 @@ def initialise_system(
 ) -> tuple[np.ndarray, Interchange]:
     """
     Initialise the OpenMM system based on the given
-    configuration file and force field.
+    configuration file and force field
     Parameters:
-    - config_path (str): The path to the JSON configuration file
-    containing molecule information and mixture path.
-    - force_field (str): The path to the force field file (in OFFXML format).
+    - config_path: The path to the JSON configuration file
+    containing molecule information and mixture path
+    - force_field: The path to the force field file (in offxml format)
     Returns:
     - tuple[np.ndarray, Interchange]: A tuple containing the positions
     of the particles as a NumPy array
-    and the Interchange object representing the system.
+    and the Interchange object representing the system
     """
     with open(config_path, "r") as f:
         data = json.load(f)

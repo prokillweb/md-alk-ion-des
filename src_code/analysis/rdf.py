@@ -1,4 +1,3 @@
-"""This script contains functions to analyse RDF data."""
 import json
 import numpy as np
 from pathlib import Path
@@ -14,16 +13,16 @@ def calc_rdf_and_cn(
 ):
     """
     Calculate the radial distribution function (RDF) and coordination number
-    (CN) between two sets of residues in the system.
+    (CN) between two sets of residues in the system
     Parameters:
-    - config_path (str): The path to the JSON configuration file containing
-    simulation details.
-    - residue_selections (list): A list containing the names of the two
-    residue types for which to calculate the RDF.
-    - find_coord_num (bool): Whether to calculate the coordination
-    number of 1st shell.
+    - config_path: The path to the JSON configuration file containing
+    simulation details
+    - residue_selections: A list containing the names of the two
+    residue types for which to calculate the RDF
+    - find_coord_num: Whether to calculate the coordination
+    number of 1st shell
     Returns:
-    - tuple: A tuple containing the radial distances and the RDF values.
+    - tuple: A tuple containing the radial distances and the RDF values
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)
@@ -51,10 +50,10 @@ def calc_rdf_and_cn(
             (4 * np.pi * (r ** 2) * rho * g_r), x=r,
             initial=0
         )
-        targer_coord_num = f"{res_1}_coord_num"
+        target_coord_num = f"{res_1}_coord_num"
         append_to_csv(
             config_data["output"]["an_csv"],
-            targer_coord_num, coord_num
+            target_coord_num, coord_num
         )
     existing = {}
     rdf_path = config_data["output"]["npz_rdf"]

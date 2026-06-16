@@ -1,4 +1,3 @@
-"""The script for the NPT/NVT and equilibration of simulation and system"""
 from openff.interchange import Interchange
 from openmm import (
     LangevinIntegrator, MonteCarloBarostat, Vec3,
@@ -27,32 +26,32 @@ def get_platform():
 def run_npt(
     csv_path: str, interchange: Interchange, positions: np.ndarray,
     csv_freq: int, temperature: float, pressure: float, fric: float,
-    dt: float, npt_steps: float
-):
+    dt: float, npt_steps: int
+) -> tuple:
     """
     Run the NPT simulation for the given system and return the
-    final positions and masses.
+    final positions and masses
     Parameters:
-    - csv_path (str): The path to the CSV file where the
-    NPT simulation data will be saved.
-    - interchange (Interchange): The OpenFF Interchange object containing
-    the system and force field information.
-    - positions (np.ndarray): The initial positions of the
-    system particles (in nm).
-    - csv_freq (int): The frequency (in steps) at which the
-    NPT simulation data will be recorded in the CSV file.
-    - temperature (float): The temperature at which the
-    NPT simulation will be run (in Kelvin).
-    - pressure (float): The pressure at which the
-    NPT simulation will be run (in bar).
-    - fric (float): The friction coefficient for
-    the Langevin integrator (in 1/ps).
-    - dt (float): The time step for the Langevin integrator (in ps).
-    - npt_steps (float): The total number of steps for the NPT simulation.
+    - csv_path: The path to the CSV file where the
+    NPT simulation data will be saved
+    - interchange: The OpenFF Interchange object containing
+    the system and force field information
+    - positions: The initial positions of the
+    system particles (in nm)
+    - csv_freq: The frequency (in steps) at which the
+    NPT simulation data will be recorded in the CSV file
+    - temperature: The temperature at which the
+    NPT simulation will be run (in Kelvin)
+    - pressure: The pressure at which the
+    NPT simulation will be run (in bar)
+    - fric: The friction coefficient for
+    the Langevin integrator (in 1/ps)
+    - dt: The time step for the Langevin integrator (in ps)
+    - npt_steps: The total number of steps for the NPT simulation.
     Returns:
-    - masses (np.ndarray): The masses of the particles in the system (in kg).
+    - masses (np.ndarray): The masses of the particles in the system (in kg)
     - final_positions (np.ndarray): The final positions of the
-    system particles after the NPT simulation (in nm).
+    system particles after the NPT simulation (in nm)
     """
     plat, propers = get_platform()
     integrator_npt = LangevinIntegrator(temperature, fric, dt)
@@ -89,38 +88,38 @@ def run_npt(
 def run_nvt(
     dcd_path: str, csv_path: str, interchange: Interchange,
     npt_positions: np.ndarray, masses: np.ndarray, data_freq: int,
-    temperature: float, fric: float, dt: float, nvt_steps: float,
+    temperature: float, fric: float, dt: float, nvt_steps: int,
     config_path: str, calc_stress_tensor=False, stress_path=None,
     calc_ionic_current=False, ionic_current_path=None
 ):
     """
     Run the NVT simulation for the given system
     Parameters:
-    - dcd_path (str): The path to the DCD file where the
-    NVT simulation trajectory will be saved.
-    - csv_path (str): The path to the CSV file where the
-    NVT simulation data will be saved.
-    - interchange (Interchange): The OpenFF Interchange object containing
-    the system and force field information.
-    - npt_positions (np.ndarray): The positions of the system particles
-    after the NPT simulation (in nm).
-    - masses (np.ndarray): The masses of the particles in the system (in kg).
-    - data_freq (int): The frequency (in steps) at which the
-    NVT simulation data will be recorded in the CSV file.
-    - temperature (float): The temperature at which the
-    NVT simulation will be run (in Kelvin).
-    - fric (float): The friction coefficient for the
-    Langevin integrator (in 1/ps).
-    - dt (float): The time step for the Langevin integrator (in ps).
-    - nvt_steps (float): The number of steps for the NVT simulation.
-    - config_path (str): The path to the JSON configuration file where
-    the equilibration volume will be saved.
-    - calc_stress_tensor (bool): Whether to calculate the stress tensor.
-    - stress_path (str): The path to the NPZ file where the
-    stress tensor will be saved.
-    - calc_ionic_current (bool): Whether to calculate the ionic current.
-    - ionic_current_path (str): The path to the NPZ file where the
-    ionic current will be saved.
+    - dcd_path: The path to the DCD file where the
+    NVT simulation trajectory will be saved
+    - csv_path: The path to the CSV file where the
+    NVT simulation data will be saved
+    - interchange: The OpenFF Interchange object containing
+    the system and force field information
+    - npt_positions: The positions of the system particles
+    after the NPT simulation (in nm)
+    - masses: The masses of the particles in the system (in kg)
+    - data_freq: The frequency (in steps) at which the
+    NVT simulation data will be recorded in the CSV file
+    - temperature: The temperature at which the
+    NVT simulation will be run (in Kelvin)
+    - fric: The friction coefficient for the
+    Langevin integrator (in 1/ps)
+    - dt: The time step for the Langevin integrator (in ps)
+    - nvt_steps: The number of steps for the NVT simulation
+    - config_path: The path to the JSON configuration file where
+    the equilibration volume will be saved
+    - calc_stress_tensor: Whether to calculate the stress tensor
+    - stress_path: The path to the NPZ file where the
+    stress tensor will be saved
+    - calc_ionic_current: Whether to calculate the ionic current
+    - ionic_current_path: The path to the NPZ file where the
+    ionic current will be saved
     """
     mean_len = calc_vol_nm3(csv_path, config_path) ** (1/3)  # this is in nm
     a = Vec3(mean_len, 0, 0) * nm
