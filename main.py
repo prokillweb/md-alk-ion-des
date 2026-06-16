@@ -101,14 +101,6 @@ def add_an_only_args(parsers: list) -> None:
             help="Fraction of MSD lag times to end linear fit"
         )
         parser.add_argument(
-            "--start_frame", type=int,
-            help="The start frame index"
-        )
-        parser.add_argument(
-            "--end_frame", type=int,
-            help="The end frame index"
-        )
-        parser.add_argument(
             "--rdf_pair", type=str, nargs=2, default=None,
             help="Two residue names for RDF pair, (e.g. --rdf_pair LIT TFS)"
         )
@@ -251,16 +243,16 @@ def execute_analyse(
         calc_gk_viscosity(
             cfg,
             stress_components=["P_xy", "P_xz", "P_yz"],
-            start_frame=args.start_frame,
-            end_frame=args.end_frame
+            start_frac=args.start_frac,
+            end_frac=args.end_frac
         )
     if args.ion_cond_gk:
         logger.info("Calculating GK conductivity")
         calc_gk_conductivity(
             cfg,
             ionic_components=["J_x", "J_y", "J_z"],
-            start_frame=args.start_frame,
-            end_frame=args.end_frame
+            start_frac=args.start_frac,
+            end_frac=args.end_frac
         )
 
 

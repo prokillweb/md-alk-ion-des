@@ -40,7 +40,7 @@ def calc_ne_conductivity(
 
 def calc_gk_conductivity(
     config_path: str, ionic_components: list,
-    start_frame: int, end_frame: int
+    start_frac: float, end_frac: float
 ) -> None:
     """
     Calculate Ionic conductivity (S/m) via Green-Kubo integration.
@@ -48,8 +48,10 @@ def calc_gk_conductivity(
     - config_path(str) Path to the JSON configuration file
     - ionic_components(list): List of strings specifying the
     ionic current components to analyse (e.g. ['J_x', 'J_y', 'J_z'])
-    - start_frame(int): Starting frame index for analysis
-    - end_frame(int): Ending frame index for analysis
+    - start_frac: float: Fraction of the lag times
+    to start the linear fit (between 0 and 1).
+    - end_frac: float: Fraction of the lag times
+    to end the linear fit (between 0 and 1).
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)
@@ -59,8 +61,11 @@ def calc_gk_conductivity(
     dt_ps = (curr_data["time"][1] - curr_data["time"][0])
     data_freq = config_data["simulation"]["data_freq"]
     acfs = {}
+    n_frames = len(curr_data[ionic_components[0]])
+    start_idx = int(n_frames * start_frac)
+    end_idx = int(n_frames * end_frac)
     for ionic_data in ionic_components:
-        data_slice = curr_data[ionic_data][start_frame:end_frame]
+        data_slice = curr_data[ionic_data][start_idx:end_idx]
         acf_norm, times = autocorr_fft(
             data_slice, dt_ps, data_freq
         )

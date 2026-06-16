@@ -7,7 +7,7 @@ from src_code.utils.vol_csv import append_to_csv
 
 
 def calc_gk_viscosity(
-    config_path: str, stress_components: list, start_frame: int, end_frame: int
+    config_path: str, stress_components: list, start_frac: float, end_frac: float
 ) -> None:
     """
     Calculate shear viscosity (Pa*s) via Green-Kubo integration.
@@ -16,8 +16,10 @@ def calc_gk_viscosity(
     file containing simulation details.
     - stress_components (list): List of strings specifying the
     stress tensor components to analyze (e.g., ['P_xy', 'P_xz', 'P_yz'])
-    - start_frame (int): Starting frame index for analysis
-    - end_frame (int): Ending frame index for analysis
+    - start_frac: float: Fraction of the lag times
+    to start the linear fit (between 0 and 1).
+    - end_frac: float: Fraction of the lag times
+    to end the linear fit (between 0 and 1).
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)
@@ -27,8 +29,11 @@ def calc_gk_viscosity(
     dt_ps = (stress_data["time"][1] - stress_data["time"][0])
     data_freq = config_data["simulation"]["data_freq"]
     acfs = {}
+    n_frames = len(stress_data[stress_components[0]])
+    start_idx = int(n_frames * start_frac)
+    end_idx = int(n_frames * end_frac)
     for comp in stress_components:
-        data_slice = stress_data[comp][start_frame:end_frame]
+        data_slice = stress_data[comp][start_idx:end_idx]
         acf_norm, times = autocorr_fft(
             data_slice, dt_ps, data_freq
         )
