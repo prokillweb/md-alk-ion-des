@@ -1,1 +1,0 @@
-The DMPU mixture: LiTFSI : N, N-dimethylpropyleneurea (DMPU) = 1 : 4

@@ -1,6 +1,6 @@
 # IonDES 🧪
 
-[English](README.md) | [Qazaqşa](README.qz.md)
+[English](README.md) | [Qazaqşa](README.kk.md)
 
 The molecular dynamics workflow for investigating Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using OpenMM/OpenFF and GPU-acceleration.
 
@@ -127,7 +127,7 @@ Generate plots to visualise the results, such as:
  | --- | ----------- | ---------- |
  | DMA | $LiTFSI$ : $N,N-Dimethylacetamide$ = 1:4 | $NaTFSI$ : $N,N-Dimethylacetamide$ = 1:4 |
  | DMPU | $LiTFSI$ : $N,N′-Dimethylpropyleneurea$ = 1:4 | $NaTFSI$ : $N,N′-Dimethylpropyleneurea$ = 1:4 |
- | FNMA | $LiTFSI$ : $N-methyl trifluoroacetamide$ | $NaTFSI$ : $N-methyl trifluoroacetamide$ = 1:4 |
+ | FNMA | $LiTFSI$ : $N-methyl trifluoroacetamide$ = 1:4 | $NaTFSI$ : $N-methyl trifluoroacetamide$ = 1:4 |
  | TMU | $LiTFSI$ : $N,N,N′,N′-tetramethylurea$ = 1:4 |	$NaTFSI$ : $N,N,N′,N′-tetramethylurea$ = 1:4 |
 
 Each system is studied in two states: 

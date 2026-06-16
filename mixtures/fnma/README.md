@@ -1,1 +1,0 @@
-The FNMA mixture: LiTFSI : N-methyl trifluoroacetamide (FNMA) = 1 : 4

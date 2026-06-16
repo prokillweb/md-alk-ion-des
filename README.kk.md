@@ -1,6 +1,6 @@
 # IonDES 🧪
 
-[English](README.md) | [Qazaqşa](README.qz.md)
+[English](README.md) | [Qazaqşa](README.kk.md)
 
 Tereñ evtektikalyq erıtkışter (TEE) negizinde litiy-ion jäne natriy-ion batareyalary üşin elektrolit retinde zertteu maqsatynda GPU-men jedeldetudi jäne OpenMM/OpenFF-ti qoldanatyn molekularlyq dinamika konveyeri.
 
