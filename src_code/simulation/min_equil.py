@@ -3,10 +3,12 @@ from openmm import (
     LangevinIntegrator, MonteCarloBarostat, Vec3,
     Platform, System, State, NonbondedForce
 )
+from openmm.app import DCDReporter
 import numpy as np
+import tqdm.auto as tqdm
 from src_code.simulation.tensor_pressure import find_stress_tensor
 from src_code.simulation.ionic_current import find_ionic_current
-from src_code.simulation.reporters import TqdmReporterNPT, TqdmReporterNVT
+from src_code.simulation.reporter import TqdmReporterNPT
 from src_code.utils.units import N_A, nm, amu, q_e
 from src_code.utils.vol_csv import calc_vol_nm3
 
@@ -134,10 +136,9 @@ def run_nvt(
     sim_nvt.context.setPositions(npt_positions)
     sim_nvt.context.setVelocitiesToTemperature(temperature)
     syst: System = sim_nvt.system
-    dcd_reporter = TqdmReporterNVT(
+    dcd_reporter = DCDReporter(
             dcd_path,
-            data_freq,
-            nvt_steps
+            5000
     )
     sim_nvt.reporters.append(dcd_reporter)
     last_state: State = sim_nvt.context.getState(positions=True)
@@ -159,7 +160,7 @@ def run_nvt(
         j_x = np.zeros(n_frames)
         j_y = np.zeros(n_frames)
         j_z = np.zeros(n_frames)
-    for frame in range(n_frames):
+    for frame in tqdm.tqdm(range(n_frames), desc="NVT Progress", unit="frame"):
         sim_nvt.step(data_freq)
         current_state: State = sim_nvt.context.getState(
             positions=True, velocities=True, forces=True,

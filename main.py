@@ -226,15 +226,6 @@ def execute_analyse(
             sys.exit(1)
         logger.info(f"Calculating RDF for {args.rdf_pair}")
         calc_rdf_and_cn(cfg, args.rdf_pair, find_coord_num=args.cn)
-    if args.haven:
-        logger.info("Calculating Haven ratio")
-        ne_data = load_csv_scalar(
-            active_data["output"]["an_csv"], "ne_conductivity_S_m"
-        )
-        gk_data = load_csv_scalar(
-            active_data["output"]["an_csv"], "gk_conductivity_S_m"
-        )
-        calc_haven_ratio(cfg, ne_data, gk_data)
     if args.visco_gk:
         logger.info("Calculating GK viscosity")
         calc_gk_viscosity(
@@ -276,6 +267,15 @@ def execute_analyse(
                 cfg, ion_diffusions=ion_diffs,
                 ion_counts=ion_nums, ion_charges=ion_chs
             )
+    if args.haven:
+        logger.info("Calculating Haven ratio")
+        ne_data = load_csv_scalar(
+            active_data["output"]["an_csv"], "ne_conductivity_S_m"
+        )
+        gk_data = load_csv_scalar(
+            active_data["output"]["an_csv"], "gk_conductivity_S_m"
+        )
+        calc_haven_ratio(cfg, ne_data, gk_data)
 
 
 def execute_plot(
