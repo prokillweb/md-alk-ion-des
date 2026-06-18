@@ -115,6 +115,14 @@ def add_plot_only_args(parsers: list) -> None:
     - parsers: The list of parsers to which add arguments.
     """
     for parser in parsers:
+        parser.add_argument(
+            "--select", type=str, default=None,
+            help="Residue name for diffusion selection (e.g. LIT, TFS)"
+        )
+        parser.add_argument(
+            "--rdf_pair", type=str, nargs=2, default=None,
+            help="Two residue names for RDF pair, (e.g. --rdf_pair LIT TFS)"
+        )
         for flag, help_text in plot_args:
             parser.add_argument(
                 flag, action="store_true", help=help_text
@@ -289,9 +297,15 @@ def execute_plot(
     - args: The CLI arguments containing flags to plot desired properties
     """
     if args.msd:
+        if not args.select:
+            logger.error("--msd plot requires --select <resname>")
+            sys.exit(1)
         logger.info(f"Plotting MSD for {args.select}")
         plot_msd(active_json, args.select)
     if args.rdf:
+        if not args.rdf_pair:
+            logger.error("--rdf plot requires --rdf_pair <SEL1> <SEL2>")
+            sys.exit(1)
         logger.info(f"Plotting RDF for {args.rdf_pair}")
         plot_rdf(active_json, args.rdf_pair)
     if args.acf_visco:
