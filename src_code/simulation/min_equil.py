@@ -160,7 +160,10 @@ def run_nvt(
         j_x = np.zeros(n_frames)
         j_y = np.zeros(n_frames)
         j_z = np.zeros(n_frames)
-    for frame in tqdm.tqdm(range(n_frames), desc="NVT Progress", unit="frame"):
+    for frame in tqdm.tqdm(
+        range(n_frames), desc="NVT Progress", unit="frame",
+        mininterval=5.0, maxinterval=60.0
+    ):
         sim_nvt.step(data_freq)
         current_state: State = sim_nvt.context.getState(
             positions=True, velocities=True, forces=True,

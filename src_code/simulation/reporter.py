@@ -9,8 +9,10 @@ class TqdmReporterNPT(StateDataReporter):
         self, csv_path: str, report_int: int, npt_steps: int, **kwargs
     ):
         super().__init__(csv_path, report_int, **kwargs)
-        self._pbar = tqdm.tqdm(total=npt_steps, desc="NPT Progress",
-                               unit="steps")
+        self._pbar = tqdm.tqdm(
+            total=npt_steps, desc="NPT Progress", unit="steps",
+            mininterval=5.0, maxinterval=60.0
+        )
         self._last_step = 0
 
     def report(self, simulation: Simulation, state: State):
