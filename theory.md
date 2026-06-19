@@ -1,6 +1,6 @@
 # The theoretical overview
 
-[English](theory.md) | [Qazaqşa](theory.qz.md)
+[English](theory.md) | [Qazaqşa](theory.kk.md)
 
 ## Stress tensor
 
@@ -136,7 +136,7 @@ $$\mathrm{CN} = \int_0^{r_c} 4\pi r^2 g(r) \rho dr$$
 where:
 
 - $r_c$ is the distance of the first minimum in the radial distribution function $g(r)$
-- $g(r)$ is the radial distribution function, which describes how particle density varies as a function of distance from a reference particle
+- $g(r)$ is the radial distribution function, which describes how density varies as a function of distance from a reference particle compared to the average density.
 - $\rho$ is the number density of particles in the system (defined as $N/V$, where $N$ is the number of particles and $V$ is the system volume)
 
 ### Use case
@@ -190,4 +190,4 @@ where:
 
 ## Use case
 
-Efficient calculation of autocorrelation functions for stress tensor components and ionic current density using the Wiener-Khinchin theorem, which allows for faster computation of viscosity and conductivity using the Green-Kubo method.
+Efficient calculation of autocorrelation functions for stress tensor components and ionic current using the Wiener-Khinchin theorem, which allows for faster computation of viscosity and conductivity using the Green-Kubo method.

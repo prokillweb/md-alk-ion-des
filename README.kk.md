@@ -150,7 +150,7 @@ Sonymen qatar, ärbır jüyenıñ ädepkı JSON konfiguraçiyalyq faily bar.
 │   ├── preparation/    # Molekulalardy dayindau ärı qaptau
 │   ├── simulation/    # MD simülaçiyalary (NPT/NVT)
 │   ├── analysis/    # Qasietterdı esepteu 
-│   ├── graphing/    # Grafik syzu funkçiyalary
+│   ├── plotting/    # Grafik syzu funkçiyalary
 │   └── utils/    # Rastau, bırlıkter, grafikter
 ├── mixtures/    # Jüyelerdiñ konfiguraçiyalary
 │   ├── dma/

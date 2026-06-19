@@ -145,7 +145,7 @@ Furthermore, each system has its own default JSON configuration file.
 │   ├── preparation/    # Create & pack molecules
 │   ├── simulation/    # MD simulations (NPT/NVT)
 │   ├── analysis/    # Calculate properties 
-│   ├── graphing/    # Plotting functions
+│   ├── plotting/    # Plotting functions
 │   └── utils/    # Validation, units, plots
 ├── mixtures/    # System configurations
 │   ├── dma/
