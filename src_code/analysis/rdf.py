@@ -6,6 +6,7 @@ from MDAnalysis.analysis.rdf import InterRDF
 from MDAnalysis.core.groups import AtomGroup
 from scipy.integrate import cumulative_trapezoid as cumtrapz
 from src_code.utils.vol_csv import append_to_csv
+from scipy.signal import find_peaks, savgol_filter
 
 
 def calc_rdf_and_cn(
@@ -35,8 +36,9 @@ def calc_rdf_and_cn(
     res_2 = residue_selections[1]
     select_1: AtomGroup = univ.select_atoms(f"resname {res_1}")
     select_2: AtomGroup = univ.select_atoms(f"resname {res_2}")
+    n_bins = int(np.round(max_range / 0.1))
     inter_rdf = InterRDF(
-        select_1, select_2, nbins=int(np.round(max_range / 0.1)),
+        select_1, select_2, nbins=n_bins,
         range=(0.0, max_range)
     )
     inter_rdf.run()
@@ -46,15 +48,32 @@ def calc_rdf_and_cn(
     if find_coord_num:
         num_mols_2 = select_2.n_residues
         rho = (num_mols_2) / volume_A3
-        coord_num = cumtrapz(
-            (4 * np.pi * (r ** 2) * rho * g_r), x=r,
-            initial=0
-        )
-        target_coord_num = f"{res_1}_coord_num"
-        append_to_csv(
-            config_data["output"]["an_csv"],
-            target_coord_num, coord_num
-        )
+        window = min(11, n_bins - (n_bins % 2 == 0))
+        g_r_smooth = savgol_filter(g_r, window_length=window, polyorder=2)
+        inv_g_r = -g_r_smooth
+        minima_idx, _ = find_peaks(inv_g_r)
+        peaks_idx, _ = find_peaks(g_r_smooth)
+        if len(minima_idx) > 0 and len(peaks_idx) > 0:
+            first_peak = peaks_idx[0]
+            valid_min = minima_idx[minima_idx > first_peak]
+            if len(valid_min) > 0:
+                first_shell_idx = valid_min[0]
+                r_cutoff = r[first_shell_idx]
+                coord_num = cumtrapz(
+                    (4 * np.pi * (r ** 2) * rho * g_r), x=r,
+                    initial=0
+                )
+                final_coord_num = coord_num[first_shell_idx]
+                target_coord_num = f"{res_1}_coord_num"
+                target_r_cutoff = f"{res_1}_{res_2}_cutoff_A"
+                append_to_csv(
+                    config_data["output"]["an_csv"],
+                    target_coord_num, final_coord_num
+                )
+                append_to_csv(
+                    config_data["output"]["an_csv"],
+                    target_r_cutoff, r_cutoff
+                )
     existing = {}
     rdf_path = config_data["output"]["npz_rdf"]
     if Path(rdf_path).is_file():

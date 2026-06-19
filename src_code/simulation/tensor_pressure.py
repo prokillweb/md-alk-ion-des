@@ -30,5 +30,5 @@ def find_stress_tensor(
     pos_m = (pos_unwrapped_nm - np.mean(pos_unwrapped_nm, axis=0)) * 1e-9
     mass_vel = masses_kg[:, None] * vels_m_s
     kinetic_stress = np.dot(mass_vel.T, vels_m_s) / volume_m3
-    potential_stress = -np.dot(pos_m.T, forces_N) / volume_m3
+    potential_stress = np.dot(pos_m.T, forces_N) / volume_m3
     return kinetic_stress + potential_stress
