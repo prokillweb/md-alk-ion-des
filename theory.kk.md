@@ -58,7 +58,7 @@ mūndağy:
 
 ### Nazar audaryñyz: 
 
-OKY-dy (ortaşa kvadrattyq yğysudy) eseptemes būryn, bölşekterdıñ naqty yğysuyn ölşeudı qamtamasyz etu üşın periodtyq şegaralyq şarttardy eskere otyryp, traektoriany **tarqatu (jazu)** kerek.
+OKY-dy (ortaşa kvadrattyq yğysudy) eseptemes būryn, bölşekterdıñ naqty yğysuyn ölşeudı qamtamasyz etu üşın periodtyq şegaralyq şarttardy eskere otyryp, traektoriany **tarqatu** kerek.
 
 ### Qoldanysy
 
@@ -154,7 +154,7 @@ mūndağy:
 - $t_i$ — $i$-ion türınıñ tasymaldau sany
 - $z_i$ — $i$-ion türınıñ zaryad sany
 - $D_i$ — $i$-ion türınıñ özdık diffuzia koeffiçientı
-- $N_i$ — jüyedegı $i$-түріне жататын iondar sany
+- $N_i$ — jüyedegı $i$-түріне jatatyn iondar sany
 - $M$ — jüyedegı ion түрlerınıñ jalpy sany
 
 ## Viner-Hınçın teoremasy

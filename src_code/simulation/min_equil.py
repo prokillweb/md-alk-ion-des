@@ -74,7 +74,8 @@ def run_npt(
         step=True,
         potentialEnergy=True,
         temperature=True,
-        volume=True
+        volume=True,
+        speed=True
     )
     sim_npt.reporters.append(state_reporter)
     sim_npt.step(npt_steps)
