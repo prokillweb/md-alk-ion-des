@@ -35,8 +35,8 @@
         "pressure_bar": 1.0,
         "dt_ps": 0.002,
         "friction_inv_ps": 1.0,
-        "npt_steps": 100000,
-        "nvt_steps": 100000,
+        "npt_steps": 1000000,
+        "nvt_steps": 10000000,
         "data_freq": 100
     },
     "output": {
