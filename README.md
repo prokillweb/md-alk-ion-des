@@ -6,19 +6,20 @@ The molecular dynamics workflow for investigating Deep Eutectic Solvents (DES) a
 
 ## Table of contents
 
-- 🧬 [About](#about)
-- ✨ [Features](#features)
-- 🚧 [Project status](#project-status)
-- 🛠️ [Prerequisites](#prerequisites)
-- 📥 [Installation](#installation)
-- 🚀 [Quick start](#quick-start)
-- 🔄 [The pipeline](#the-pipeline)
-- 🔬 [Systems studied](#systems-studied)
-- 📁 [Project structure](#project-structure)
-- ⚙️ [Configuration files](#configuration-files)
-- 📄 [File formats](#file-formats)
-- 🧠 [Simulation methodology](#simulation-methodology)
-- ⚖️ [Licence](#licence)
+- 🧬 [About](#-about)
+- ✨ [Features](#-features)
+- 🚧 [Project status](#-project-status)
+- 🛠️ [Prerequisites](#️-prerequisites)
+- 📥 [Installation](#-installation)
+- ☁️ [The Google Colab](#️-the-google-colab)
+- 🚀 [Quick start](#-quick-start)
+- 🔄 [The pipeline](#-the-pipeline)
+- 🔬 [Systems studied](#-systems-studied)
+- 📁 [Project structure](#-project-structure)
+- ⚙️ [Configuration files](#️-configuration-files)
+- 📄 [File formats](#-file-formats)
+- 🧠 [Simulation methodology](#-simulation-methodology)
+- ⚖️ [Licence](#️-licence)
 
 ## 🧬 About
 This project investigates the properties of Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using Molecular Dynamics (MD) simulations with GPU acceleration.
@@ -60,43 +61,138 @@ cd md-alk-ion-des
 micromamba env create -f environment.yml
 micromamba activate md-env
 ```
+
+## ☁️ The Google Colab
+
+If you do not have access to a local GPU, you can run this repository on Google Colab's free-tier T4 GPU.
+
+There are two ways to proceed:
+
+### Running via Google Drive (Recommended)
+This approach mounts your Google Drive (`MyDrive`) so that all generated data is permanently saved.
+
+#### 1. Configure the Runtime
+* Open your Colab notebook
+* Go to **Runtime** > **Change runtime type**
+* Select **T4 GPU** under Hardware accelerator and click **Save**
+
+#### 2. Verify GPU Acceleration
+Run the following command to confirm that the CUDA driver is active:
+```bash
+!nvidia-smi
+```
+
+#### 3. Mount the Google Drive
+Connect your virtual machine to your personal Google Drive storage:
+```python
+from google.colab import drive
+drive.mount("/content/drive")
+```
+
+#### 4. Clone and Navigate to the repository
+Clone the codebase directly into your Drive directory so your progress is preserved:
+```bash
+%cd /content/drive/MyDrive/
+!git clone https://github.com/prokillweb/md-alk-ion-des.git
+%cd md-alk-ion-des
+```
+
+#### 5. Initialise condacolab
+Install Mamba and Conda management into the active Colab session:
+```bash
+!pip install -q condacolab
+```
+```python
+import condacolab
+condacolab.install()
+```
+*Note: The Colab will automatically restart after this step. This is normal and expected.*
+
+#### 6. Set up the environment
+```bash
+!mamba env update -n base -f environment.yml
+```
+
+### Running via Temporary Storage (Faster setup, no saving)
+Use this approach if you want to test the code quickly or run a short task. Any files generated will be permanently deleted when the Colab session ends.
+
+#### 1. Configure the Runtime
+* Open your Colab notebook.
+* Go to **Runtime** > **Change runtime type**.
+* Select **T4 GPU** under Hardware accelerator and click **Save**.
+
+#### 2. Clone and Navigate to the Repository
+Clone the codebase directly into Colab's temporary scratch space:
+```bash
+!git clone https://github.com/prokillweb/md-alk-ion-des.git
+%cd md-alk-ion-des
+```
+
+#### 3. Initialise condacolab
+```bash
+!pip install -q condacolab
+```
+```python
+import condacolab
+condacolab.install()
+```
+*Note: The Colab will automatically restart after this step. This is normal and expected.*
+
+#### 4. Set up the environment
+```bash
+!mamba env update -n base -f environment.yml
+```
+
 ## 🚀 Quick start
+
+### 📌 Crucial Step: Navigate to Working Directory
+Because `condacolab` restarts the notebook kernel, Colab loses track of your active folder path. You **must** run the correct navigation command below based on your chosen setup method before executing any scripts:
+
+**If you used Method 1 (Google Drive):**
+```bash
+%cd /content/drive/MyDrive/md-alk-ion-des
+```
+
+**If you used Method 2 (Temporary Storage):**
+```bash
+%cd /content/md-alk-ion-des
+```
 
 Note: The following example is for the anhydrous DMA-LiTFSI system. You can replace the configuration file with the corresponding one for other systems (e.g., `dma/wet/na_config.json` for the hydrated DMA-NaTFSI system).
 
 To run the full pipeline for all systems, use the following command:
 
 ```bash
-python main.py run_all --config mixtures/dma/dry/li_config.json
+!python main.py run_all --config mixtures/dma/dry/li_config.json
 ```
 
 Instead of `run_all`, you can also run each step separately using `prepare`, `simulate`, `analyse`, and `plot` commands.
 
 ```bash
 # Preparation step
-python main.py prepare --config mixtures/dma/dry/li_config.json
+!python main.py prepare --config mixtures/dma/dry/li_config.json
 ```
 
 ```bash
 # Simulation step
-python main.py simulate --config mixtures/dma/dry/li_config.json
+!python main.py simulate --config mixtures/dma/dry/li_config.json
 ```
 
 ```bash
 # Analysis step
-python main.py analyse --config mixtures/dma/dry/li_config.json
+!python main.py analyse --config mixtures/dma/dry/li_config.json
 ```
 
 ```bash
 # Plotting step
-python main.py plot --config mixtures/dma/dry/li_config.json
+!python main.py plot --config mixtures/dma/dry/li_config.json
 ```
 
 Furthermore, if you want to run the same system with different parameters (e.g., temperature), you might also use the `sweep` command which is equivalent to the `simulate`, `analyse`, and `plot` stages called sequentially while skipping `prepare` stage for efficiency.
 
 ```bash
 # Skip preparation and run simulation, analysis, and plotting at once
-python main.py sweep --config mixtures/dma/dry/li_config.json
+!python main.py sweep --config mixtures/dma/dry/li_config.json
 ```
 
 ## 🔄 The pipeline

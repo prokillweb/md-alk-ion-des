@@ -125,6 +125,7 @@ def run_nvt(
     ionic current will be saved
     """
     mean_len = calc_vol_nm3(csv_path, config_path) ** (1/3)  # this is in nm
+    interchange.box = np.eye(3) * mean_len * nm
     a = Vec3(mean_len, 0, 0) * nm
     b = Vec3(0, mean_len, 0) * nm
     c = Vec3(0, 0, mean_len) * nm

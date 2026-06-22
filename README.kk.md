@@ -6,27 +6,28 @@ Tereñ evtektikalyq erıtkışter (TEE) negizinde litiy-ion jäne natriy-ion bat
 
 ## Mazmūny
 
-- 🧬 [Anyqtama](#anyqtama)
-- ✨ [Mümkındıkter](#mümkındıkter)
-- 🚧 [Joba märtebesı](#joba-märtebesı)
-- 🛠️ [Aldyn ala talaptar](#aldyn-ala-talaptar)
-- 📥 [Ornatu](#ornatu)
-- 🚀 [Tez arada bastau](#tez-arada-bastau)
-- 🔄 [Konveyer](#konveyer)
-- 🔬 [Zertteletın jüyeler](#zertteletın-jüyeler)
-- 📁 [Joba qūrylymy](#joba-qūrylymy)
-- ⚙️ [Konfiguraçiyalyq faildar](#konfiguraçiyalyq-faildar)
-- 📄 [Fail formattary](#fail-formattary)
-- 🧠 [Simülaçia ädistemesi](#simülaçiya-ädistemesı)
-- ⚖️ [Liçenziya](#liçenziya)
+- 🧬 [Anyqtama](#-anyqtama)
+- ✨ [Mümkındıkter](#-mümkındıkter)
+- 🚧 [Joba märtebesı](#-joba-märtebesı)
+- 🛠️ [Aldyn ala talaptar](#️-aldyn-ala-talaptar)
+- 📥 [Ornatu](#-ornatu)
+- ☁️ [Google Colab](#️-google-colab)
+- 🚀 [Tez arada bastau](#-tez-arada-bastau)
+- 🔄 [Konveyer](#-konveyer)
+- 🔬 [Zertteletın jüyeler](#-zertteletın-jüyeler)
+- 📁 [Joba qūrylymy](#-joba-qūrylymy)
+- ⚙️ [Konfiguraçiyalyq faildar](#️-konfiguraçiyalyq-faildar)
+- 📄 [Fail formattary](#-fail-formattary)
+- 🧠 [Simülaçia ädistemesi](#-simülaçiya-ädistemesı)
+- ⚖️ [Liçenziya](#️-liçenziya)
 
 ## 🧬 Anyqtama
 
-Būl joba GPU-men jedeldetılgen molekularlyq dinamika (MD) simülaçiyalary arqyly litiy-ion jäne natriy-ion batareyalary üşın elektrolit retınde tereñ evtektikalyq erıtkışterdıñ qasietterın zertteydı.
+Būl joba GPU-men üdetılgen molekularlyq dinamika (MD) simülaçiyalary arqyly litiy-ion jäne natriy-ion batareyalary üşın elektrolit retınde tereñ evtektikalyq erıtkışterdıñ qasietterın zertteydı.
 
 ## ✨ Mümkındıkter
 
-- CUDA kömegımen jane GPU-men jedetılğen MD simülaçiyalary
+- CUDA kömegımen jane GPU-men üdetılgen MD simülaçiyalary
 - $Li^+$ jäne $Na^+$ TEE elektrolit jüyelerıne qoldau
 - Avtomattandyrylğan dayindau → simülaçiya → taldau → grafik konveyeri
 - NPT jäne NVT ansamblderı
@@ -64,7 +65,101 @@ micromamba env create -f environment.yml
 micromamba activate md-env
 ```
 
+## ☁️ Google Colab
+
+Eger ozıñızde GPU bolmasa onda sız osy repozitoriydı Google Colab-tyñ tegın T4 GPU-ynda ıske qosa alasyz.
+
+Ekı ädıspen jalğastyruğa bolady:
+
+### Google Drive arqyly ıske qosy (Ūsynylğan)
+Bul ädıs barlyq jasalğan aqparatty bırjola saqtau üşın Google Drive (`MyDrive`) qoimasyn virtualdy mäşınege tırkeidı.
+
+#### 1. Oryndau ortasyn baptau
+* Colab bloknotyn aşyñyz
+* **Runtime** (Oryndau Ortasy) > **Change runtime type** (Oryndau ortasynyñ türın özgertu) mäzırıne ötıñız
+* Hardware Accelerator (Apparattyq üdetkış) bölımınen **T4 GPU** tañdap **Save** (Saqtau) batyrmasyn basyñyz
+
+#### 2. GPU üdetıluın rastañyz
+CUDA draiverınıñ belsendılıgın astyndağy komandany jürgızu arqyly rastañyz:
+```bash
+!nvidia-smi
+```
+
+#### 3. Google Drive-ty ornatu
+Ozıñızdıñ virtualdy mäşınenı ozıñındıñ jeke Google Drıve jadysymen bailanystyryñyz:
+```python
+from google.colab import drive
+drive.mount("/content/drive")
+```
+
+#### 4. Repozitoryidı klondañyz jäne oğan ötıñız
+Jūmys nätijelerıñız saqtalu üşın kod bazasyn tıkelei Drive katalogyna klondañyz.
+```bash
+%cd /content/drive/MyDrive/
+!git clone https://github.com/prokillweb/md-alk-ion-des.git
+%cd md-alk-ion-des
+```
+
+#### 5. condacolab-ty iniçiyaldañyz
+Belsendı Colab sessiyasyna Mamba jäne Conda pakettık menedjerlerın jükteñız:
+```bash
+!pip install -q condacolab
+```
+```python
+import condacolab
+condacolab.install()
+```
+*Nazar audaryñyz: Osy qadamnan keyın Colab avtomatty türde qaita qosylady. Bul qalypty jağdai.*
+
+#### 6. Ortany ornatu
+```bash
+!mamba env update -n base -f environment.yml
+```
+
+### Uaqytşa jad arqyly ıske qosu (Jyldam ornatu, nätijeler saqtalmaidy)
+Eger kodty tez teksergiñiz kelse nemese qysqa tapsyrmany oryndau qajet bolsa osy ädıstı qoldanyñyz. Colab sessiyasy aiyaqtalğan kezde kez kelgen faildar bırjola öşırıledı.
+
+#### 1. Oryndau ortasyn baptau
+* Colab bloknotyn aşyñyz
+* **Runtime** (Oryndau Ortasy) > **Change runtime type** (Oryndau ortasynyñ türın özgertu) mäzırıne ötıñız
+* Hardware Accelerator (Apparattyq üdetkış) bölımınen **T4 GPU** tañdap **Save** (Saqtau) batyrmasyn basyñyz
+
+#### 2. Repozitoryidı klondañyz jäne oğan ötıñız
+Uaqytşa Colab sessiyasyna Mamba jäne Conda pakettık menedjerlerın jükteñız:
+```bash
+!git clone https://github.com/prokillweb/md-alk-ion-des.git
+%cd md-alk-ion-des
+```
+
+#### 3. condacolab-ty iniçiyaldañyz
+```bash
+!pip install -q condacolab
+```
+```python
+import condacolab
+condacolab.install()
+```
+*Nazar audaryñyz: Osy qadamnan keyın Colab avtomatty türde qaita qosylady. Bul qalypty jağdai.*
+
+#### 4. Ortany ornatu
+```bash
+!mamba env update -n base -f environment.yml
+```
+
 ## 🚀 Tez arada bastau
+
+### 📌 Mañyzdy qadam: Jūmys katalogyna ötu
+`condacolab` bloknot yadrosyn qaita qosatyndyqtan, Colab sızdıñ belsendı qaltañyzdyñ jolyn joğaltyp alady. Kez kelgen skripterdı oryndamas būryn, tañdalgan ornatu ädısıne bailanysty tömendegı dūrys bağyttau komandasyn **mındettı türde** oryndauyñyz kerek.
+
+**Eger sız 1-nşı ädıstı qoldansañyz (Google Drive):**
+```bash
+%cd /content/drive/MyDrive/md-alk-ion-des
+```
+
+**Eger sız 2-nşı ädıstı qoldansañyz (Uaqytşa jady):**
+```bash
+%cd /content/md-alk-ion-des
+```
 
 Nazar audaryñyz: Osy mysal susyz DMA-LiTFSI jüyesi üşın. Sız basqa jüyeler üşın de osy konfiguraçiyalyq faildardy (mysaly, gidrattalğan DMA-NaTFSI jüyesı üşın `dma/wet/na_config.json`) ornyna qoiyp qoldana alasyz.
 

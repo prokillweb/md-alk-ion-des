@@ -23,13 +23,20 @@ from src_code.plotting.viscosity import plot_gk_viscosity
 
 
 data_args = [
-    ("--npt_steps", int, "npt_steps", "The number of steps for NPT (default: 100000)"),
-    ("--nvt_steps", int, "nvt_steps", "The number of steps for NVT (default: 100000)"),
-    ("--temp", float, "temperature_K", "The temperature [K] (default: 298.15)"),
-    ("--pres", float, "pressure_bar", "The pressure [bar] (default: 1.0)"),
-    ("--fric", float, "friction_inv_ps", "The friction coefficient [inv ps] (default: 1.0)"),
-    ("--dt", float, "dt_ps", "The timestep [ps] (default: 0.002)"),
-    ("--data_freq", int, "data_freq", "The frequency of recording data (default: 100)")
+    ("--npt_steps", int, "npt_steps",
+     "The number of steps for NPT (default: 100000)"),
+    ("--nvt_steps", int, "nvt_steps",
+     "The number of steps for NVT (default: 100000)"),
+    ("--temp", float, "temperature_K",
+     "The temperature [K] (default: 298.15)"),
+    ("--pres", float, "pressure_bar",
+     "The pressure [bar] (default: 1.0)"),
+    ("--fric", float, "friction_inv_ps",
+     "The friction coefficient [inv ps] (default: 1.0)"),
+    ("--dt", float, "dt_ps",
+     "The timestep [ps] (default: 0.002)"),
+    ("--data_freq", int, "data_freq",
+     "The frequency of recording data (default: 100)")
 ]
 an_plot_args = [
     ("--rdf",
@@ -42,7 +49,8 @@ an_plot_args = [
      "The flag deciding whether to calc/plot the GK viscosity (default: False)"),
 ]
 an_args = [
-    ("--cn", "The flag deciding whether to calculate the coordination number (default: False)"),
+    ("--cn", 
+     "The flag deciding whether to calculate the coordination number (default: False)"),
     ("--trfnum_ne",
      "The flag deciding whether to calculate the NE transference number (default: False)"),
     ("--haven", "The flag deciding whether to calculate the Haven ratio (default: False)"),
