@@ -38,33 +38,6 @@ data_args = [
     ("--data_freq", int, "data_freq",
      "The frequency of recording data (default: 100)")
 ]
-an_plot_args = [
-    ("--rdf",
-     "The flag deciding whether to calc/plot the RDF (default: False)"),
-    ("--msd",
-     "The flag deciding whether to calc/plot the MSD (default: False)"),
-    ("--ion_cond_gk",
-     "The flag deciding whether to calc/plot the GK conductivity (default: False)"),
-    ("--visco_gk",
-     "The flag deciding whether to calc/plot the GK viscosity (default: False)"),
-]
-an_args = [
-    ("--cn", 
-     "The flag deciding whether to calculate the coordination number (default: False)"),
-    ("--trfnum_ne",
-     "The flag deciding whether to calculate the NE transference number (default: False)"),
-    ("--haven", "The flag deciding whether to calculate the Haven ratio (default: False)"),
-    ("--ion_cond_ne",
-     "The flag deciding whether to calculate the NE conductivity (default: False)"),
-    ("--diffus",
-     "The flag deciding whether to calculate the self-diffusion coefficient (default: False)"),
-]
-plot_args = [
-    ("--acf_visco",
-     "The flag deciding whether to plot the ACF of a stress tensor (default: False)"),
-    ("--acf_conduc",
-     "The flag deciding whether to plot the ACF of an ionic current (default: False)")
-]
 all_des = ["dma", "dmpu", "fnma", "tmu"]
 
 
@@ -77,14 +50,6 @@ def add_sim_only_args(parsers: list) -> None:
     for parser in parsers:
         for flag, val_type, val_key, help_text in data_args:
             parser.add_argument(flag, type=val_type, help=help_text)
-        parser.add_argument(
-            "--stress", action="store_true",
-            help="The flag deciding whether to calculate stress tensor (default: False)"
-        )
-        parser.add_argument(
-            "--ion_cond", action="store_true",
-            help="The flag deciding whether to calculate ionic current (default: False)"
-        )
 
 
 def add_an_plot_args(parsers: list) -> None:
@@ -95,47 +60,9 @@ def add_an_plot_args(parsers: list) -> None:
     """
     for parser in parsers:
         parser.add_argument(
-            "--select", type=str, default=None,
-            help="Residue name for diffusion selection (e.g. LIT)"
-        )
-        parser.add_argument(
             "--rdf_pair", type=str, nargs=2, default=None,
             help="Two residue names for RDF pair, (e.g. --rdf_pair LIT TFS)"
         )
-        for flag, help_text in an_plot_args:
-            parser.add_argument(flag, action="store_true", help=help_text)
-
-
-def add_an_only_args(parsers: list) -> None:
-    """
-    The helper function to accept only analysis flags.
-    Parameters:
-    - parsers: The list of parsers to which add arguments.
-    """
-    for parser in parsers:
-        parser.add_argument(
-            "--start_frac", type=float, default=0.1,
-            help="Fraction of frames to start linear fit"
-        )
-        parser.add_argument(
-            "--end_frac", type=float, default=0.9,
-            help="Fraction of frames to end linear fit"
-        )
-        for flag, help_text in an_args:
-            parser.add_argument(flag, action="store_true", help=help_text)
-
-
-def add_plot_only_args(parsers: list) -> None:
-    """
-    The helper function to accept only plotting flags.
-    Parameters:
-    - parsers: The list of parsers to which add arguments.
-    """
-    for parser in parsers:
-        for flag, help_text in plot_args:
-            parser.add_argument(
-                flag, action="store_true", help=help_text
-            )
 
 
 def execute_prepare(
@@ -225,73 +152,49 @@ def execute_analyse(
     with open(active_json, "r") as f:
         active_data = json.load(f)
     cfg = active_json
-    if args.msd or args.diffus:
-        if not args.select:
-            logger.error("--msd/--diffus requires --select <resname>")
-            sys.exit(1)
-        logger.info(f"Calculating MSD for {args.select}")
-        calc_msd(cfg, args.select)
-    if args.diffus:
-        logger.info(f"Calculating self-diffusion coefficient of {args.select}")
-        calc_diffusion(
-            cfg, args.select, args.start_frac, args.end_frac
-        )
-    if args.rdf:
-        if not args.rdf_pair:
-            logger.error("--rdf requires --rdf_pair <SEL1> <SEL2>")
-            sys.exit(1)
-        logger.info(f"Calculating RDF for {args.rdf_pair}")
-        calc_rdf_and_cn(cfg, args.rdf_pair, find_coord_num=args.cn)
-    if args.visco_gk:
-        logger.info("Calculating GK viscosity")
-        calc_gk_viscosity(
-            cfg,
-            stress_components=["P_xy", "P_xz", "P_yz"],
-            start_frac=args.start_frac,
-            end_frac=args.end_frac
-        )
-    if args.ion_cond_gk:
-        logger.info("Calculating GK conductivity")
-        calc_gk_conductivity(
-            cfg,
-            ionic_components=["J_x", "J_y", "J_z"],
-            start_frac=args.start_frac,
-            end_frac=args.end_frac
-        )
-    if args.ion_cond_ne or args.trfnum_ne:
-        ion_diffs = {}
-        ion_nums = {}
-        ion_chs = {}
-        for ion_type in active_data["molecules"]:
-            if ion_type["charge"] != 0:
-                ion_name = ion_type["resname"]
-                ion_diffs[ion_name] = load_csv_scalar(
-                    active_data["output"]["an_csv"],
-                    f"{ion_name}_diffusion_m2_s"
-                )
-                ion_nums[ion_name] = ion_type["number"]
-                ion_chs[ion_name] = ion_type["charge"]
-        if args.ion_cond_ne:
-            logger.info("Calculating NE conductivity")
-            calc_ne_conductivity(
-                cfg, ion_diffusions=ion_diffs,
-                ion_counts=ion_nums, ion_charges=ion_chs
+    for mol in active_data["molecules"]:
+        resname = mol["resname"]
+        logger.info(f"Calculating MSD for {resname}")
+        calc_msd(cfg, resname)
+    logger.info("Calculating GK viscosity")
+    calc_gk_viscosity(cfg, stress_components=["P_xy", "P_xz", "P_yz"])
+    logger.info("Calculating GK conductivity")
+    calc_gk_conductivity(cfg, ionic_components=["J_x", "J_y", "J_z"])
+    logger.info("Calculating Haven ratio")
+    ne_data = load_csv_scalar(
+        active_data["output"]["an_csv"], "ne_conductivity_S_m"
+    )
+    gk_data = load_csv_scalar(
+        active_data["output"]["an_csv"], "gk_conductivity_S_m"
+    )
+    calc_haven_ratio(cfg, ne_data, gk_data)
+    ion_diffs = {}
+    ion_nums = {}
+    ion_chs = {}
+    for ion_type in active_data["molecules"]:
+        if ion_type["charge"] != 0:
+            ion_name = ion_type["resname"]
+            ion_diffs[ion_name] = load_csv_scalar(
+                active_data["output"]["an_csv"],
+                f"{ion_name}_diffusion_m2_s"
             )
-        if args.trfnum_ne:
-            logger.info("Calculating the NE transference number")
-            transf_number_ne(
-                cfg, ion_diffusions=ion_diffs,
-                ion_counts=ion_nums, ion_charges=ion_chs
-            )
-    if args.haven:
-        logger.info("Calculating Haven ratio")
-        ne_data = load_csv_scalar(
-            active_data["output"]["an_csv"], "ne_conductivity_S_m"
-        )
-        gk_data = load_csv_scalar(
-            active_data["output"]["an_csv"], "gk_conductivity_S_m"
-        )
-        calc_haven_ratio(cfg, ne_data, gk_data)
+            ion_nums[ion_name] = ion_type["number"]
+            ion_chs[ion_name] = ion_type["charge"]
+    logger.info("Calculating NE conductivity")
+    calc_ne_conductivity(
+        cfg, ion_diffusions=ion_diffs,
+        ion_counts=ion_nums, ion_charges=ion_chs
+    )
+    logger.info("Calculating the NE transference number")
+    transf_number_ne(
+        cfg, ion_diffusions=ion_diffs,
+        ion_counts=ion_nums, ion_charges=ion_chs
+    )
+    if not args.rdf_pair:
+        logger.error("RDF requires --rdf_pair <SEL1> <SEL2>")
+        sys.exit(1)
+    logger.info(f"Calculating RDF for {args.rdf_pair}")
+    calc_rdf_and_cn(cfg, args.rdf_pair, find_coord_num=True)
 
 
 def execute_plot(
@@ -304,30 +207,25 @@ def execute_plot(
     - logger: The logger for logging messages.
     - args: The CLI arguments containing flags to plot desired properties
     """
-    if args.msd:
-        if not args.select:
-            logger.error("--msd plot requires --select <resname>")
-            sys.exit(1)
-        logger.info(f"Plotting MSD for {args.select}")
-        plot_msd(active_json, args.select)
-    if args.rdf:
-        if not args.rdf_pair:
-            logger.error("--rdf plot requires --rdf_pair <SEL1> <SEL2>")
-            sys.exit(1)
-        logger.info(f"Plotting RDF for {args.rdf_pair}")
-        plot_rdf(active_json, args.rdf_pair)
-    if args.acf_visco:
-        logger.info("Plotting ACF of the stress tensor")
-        plot_autocorr(active_json, mode="viscosity")
-    if args.acf_conduc:
-        logger.info("Plotting ACF of the ionic current")
-        plot_autocorr(active_json, mode="conductivity")
-    if args.ion_cond_gk:
-        logger.info("Plotting running electrolytic conductivity")
-        plot_gk_conductivity(active_json)
-    if args.visco_gk:
-        logger.info("Plotting running shear viscosity")
-        plot_gk_viscosity(active_json)
+    with open(active_json, "r") as f:
+        active_data = json.load(f)
+    for mol in active_data["molecules"]:
+        resname = mol["resname"]
+        logger.info(f"Plotting MSD for {resname}")
+        plot_msd(active_json, resname)
+    if not args.rdf_pair:
+        logger.error("RDF plot requires --rdf_pair <SEL1> <SEL2>")
+        sys.exit(1)
+    logger.info(f"Plotting RDF for {args.rdf_pair}")
+    plot_rdf(active_json, args.rdf_pair)
+    logger.info("Plotting ACF of the stress tensor")
+    plot_autocorr(active_json, mode="viscosity")
+    logger.info("Plotting ACF of the ionic current")
+    plot_autocorr(active_json, mode="conductivity")
+    logger.info("Plotting running electrolytic conductivity")
+    plot_gk_conductivity(active_json)
+    logger.info("Plotting running shear viscosity")
+    plot_gk_viscosity(active_json)
 
 
 def main():
@@ -362,8 +260,6 @@ def main():
     }
     add_sim_only_args([p["simulate"], p["sweep"], p["run_all"]])
     add_an_plot_args([p["analyse"], p["plot"], p["run_all"], p["sweep"]])
-    add_an_only_args([p["analyse"], p["sweep"], p["run_all"]])
-    add_plot_only_args([p["plot"], p["sweep"], p["run_all"]])
     args = parser.parse_args()
     origin_path = Path(args.config)
     if origin_path.is_file():

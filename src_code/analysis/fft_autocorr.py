@@ -22,5 +22,7 @@ def autocorr_fft(
     fft_val = np.fft.fft(arr_comp_cent, n=n_fft)
     psd = fft_val * np.conj(fft_val)
     acf = np.fft.ifft(psd).real
-    acf_norm = acf[:N] / N
+    lags = np.arange(N)
+    N_proper = N - lags
+    acf_norm = acf[:N] / N_proper
     return acf_norm, times
