@@ -10,9 +10,10 @@ from src_code.simulation.system_setup import initialise_system
 from src_code.simulation.min_equil import run_npt, run_nvt
 from src_code.analysis.diffusion import calc_diffusion, calc_msd
 from src_code.analysis.conductivity import (
-    calc_gk_conductivity, calc_haven_ratio, calc_ne_conductivity
+    calc_gk_conductivity, calc_haven_ratio,
+    calc_ne_conductivity, find_conductivity
 )
-from src_code.analysis.viscosity import calc_gk_viscosity
+from src_code.analysis.viscosity import calc_gk_viscosity, find_viscosity
 from src_code.analysis.rdf import calc_rdf_and_cn
 from src_code.analysis.transf_num import transf_number_ne
 from src_code.plotting.diffusion import plot_msd
@@ -160,36 +161,6 @@ def execute_analyse(
     calc_gk_viscosity(cfg, stress_components=["P_xy", "P_xz", "P_yz"])
     logger.info("Calculating GK conductivity")
     calc_gk_conductivity(cfg, ionic_components=["J_x", "J_y", "J_z"])
-    logger.info("Calculating Haven ratio")
-    ne_data = load_csv_scalar(
-        active_data["output"]["an_csv"], "ne_conductivity_S_m"
-    )
-    gk_data = load_csv_scalar(
-        active_data["output"]["an_csv"], "gk_conductivity_S_m"
-    )
-    calc_haven_ratio(cfg, ne_data, gk_data)
-    ion_diffs = {}
-    ion_nums = {}
-    ion_chs = {}
-    for ion_type in active_data["molecules"]:
-        if ion_type["charge"] != 0:
-            ion_name = ion_type["resname"]
-            ion_diffs[ion_name] = load_csv_scalar(
-                active_data["output"]["an_csv"],
-                f"{ion_name}_diffusion_m2_s"
-            )
-            ion_nums[ion_name] = ion_type["number"]
-            ion_chs[ion_name] = ion_type["charge"]
-    logger.info("Calculating NE conductivity")
-    calc_ne_conductivity(
-        cfg, ion_diffusions=ion_diffs,
-        ion_counts=ion_nums, ion_charges=ion_chs
-    )
-    logger.info("Calculating the NE transference number")
-    transf_number_ne(
-        cfg, ion_diffusions=ion_diffs,
-        ion_counts=ion_nums, ion_charges=ion_chs
-    )
     if not args.rdf_pair:
         logger.error("RDF requires --rdf_pair <SEL1> <SEL2>")
         sys.exit(1)
@@ -226,6 +197,59 @@ def execute_plot(
     plot_gk_conductivity(active_json)
     logger.info("Plotting running shear viscosity")
     plot_gk_viscosity(active_json)
+
+
+def execute_extract(
+    active_json: str, logger: Logger
+) -> None:
+    """
+    The extraction of start_frac and end_frac for acquiring final properties.
+    Parameters:
+    - active_json: The path to the active JSON file which is used in pipeline
+    - logger: The logger for logging messages.
+    """
+    print("=" * 50)
+    print("ALL PLOTS GENERATED! Please inspect your results directory.")
+    print("=" * 50)
+    start_fr = float(input("Please enter the start fraction for processing"))
+    end_fr = float(input("Please enter the end fraction for processing"))
+    logger.info(f"Acquiring final values in window {start_fr}-{end_fr}")
+    find_viscosity(active_json, start_fr, end_fr)
+    find_conductivity(active_json, start_fr, end_fr)
+    with open(active_json, "r") as f:
+        active_data = json.load(f)
+    for mol in active_data["molecules"]:
+        calc_diffusion(active_json, mol["resname"], start_fr, end_fr)
+    ion_diffs = {}
+    ion_nums = {}
+    ion_chs = {}
+    for ion_type in active_data["molecules"]:
+        if ion_type["charge"] != 0:
+            ion_name = ion_type["resname"]
+            ion_diffs[ion_name] = load_csv_scalar(
+                active_data["output"]["an_csv"],
+                f"{ion_name}_diffusion_m2_s"
+            )
+            ion_nums[ion_name] = ion_type["number"]
+            ion_chs[ion_name] = ion_type["charge"]
+    logger.info("Calculating NE conductivity")
+    calc_ne_conductivity(
+        active_json, ion_diffusions=ion_diffs,
+        ion_counts=ion_nums, ion_charges=ion_chs
+    )
+    logger.info("Calculating the NE transference number")
+    transf_number_ne(
+        active_json, ion_diffusions=ion_diffs,
+        ion_counts=ion_nums, ion_charges=ion_chs
+    )
+    logger.info("Calculating Haven ratio")
+    ne_data = load_csv_scalar(
+        active_data["output"]["an_csv"], "ne_conductivity_S_m"
+    )
+    gk_data = load_csv_scalar(
+        active_data["output"]["an_csv"], "gk_conductivity_S_m"
+    )
+    calc_haven_ratio(active_json, ne_data, gk_data)
 
 
 def main():
@@ -296,11 +320,13 @@ def main():
         logger.info(f"{'=' * 5} Starting plotting {'=' * 5}")
         execute_plot(active_json, logger, args)
         logger.info(f"{'=' * 5} Plotting completed {'=' * 5}")
+        execute_extract(active_json, logger)
     elif args.command == "sweep":
         logger.info(f"{'=' * 5} Starting sweep {'=' * 5}")
         execute_simulate(active_json, logger, args)
         execute_analyse(active_json, logger, args)
         execute_plot(active_json, logger, args)
+        execute_extract(active_json, logger)
         logger.info(f"{'=' * 5} Sweep completed {'=' * 5}")
     elif args.command == "run_all":
         logger.info(f"{'=' * 5} Starting full pipeline {'=' * 5}")
@@ -308,6 +334,7 @@ def main():
         execute_simulate(active_json, logger, args)
         execute_analyse(active_json, logger, args)
         execute_plot(active_json, logger, args)
+        execute_extract(active_json, logger)
         logger.info(f"{'=' * 5} Full pipeline completed {'=' * 5}")
 
 

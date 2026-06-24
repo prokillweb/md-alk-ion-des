@@ -1,1 +1,1 @@
-This folder contains the pdb files of the mixtures in ratio.
+This folder contains the PDB files of the mixtures in ratio.

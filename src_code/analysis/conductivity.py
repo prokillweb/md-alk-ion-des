@@ -77,6 +77,21 @@ def calc_gk_conductivity(
     )
 
 
+def find_conductivity(
+    config_path: str, start_frac: float, end_frac: float
+) -> None:
+    with open(config_path, "r") as f:
+        config_data = json.load(f)
+    conduc_data = np.load(config_data["output"]["npz_conduc"])
+    running_sigma = conduc_data["running_sigma"]
+    start_idx = int(len(running_sigma) * start_frac)
+    end_idx = int(len(running_sigma) * end_frac)
+    final_sigma = float(np.mean(running_sigma[start_idx:end_idx]))
+    append_to_csv(
+        config_data["output"]["an_csv"], "gk_conductivity_S_m", final_sigma
+    )
+
+
 def calc_haven_ratio(
     config_path: str, sigma_ne: float, sigma_gk: float
 ) -> float:

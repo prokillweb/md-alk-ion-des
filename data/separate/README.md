@@ -1,1 +1,1 @@
-This folder contains the pdb files of individual components.
+This folder contains the PDB and SDF files of individual components.

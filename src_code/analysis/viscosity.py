@@ -2,6 +2,7 @@ import numpy as np
 from src_code.utils.units import k_B
 from scipy.integrate import cumulative_trapezoid as cumtpz
 from src_code.analysis.fft_autocorr import autocorr_fft
+from src_code.utils.vol_csv import append_to_csv
 import json
 
 
@@ -42,4 +43,19 @@ def calc_gk_viscosity(
         config_data["output"]["npz_visco"],
         running_eta=running_visco,
         times=times
+    )
+
+
+def find_viscosity(
+    config_path: str, start_frac: float, end_frac: float
+) -> None:
+    with open(config_path, "r") as f:
+        config_data = json.load(f)
+    visco_data = np.load(config_data["output"]["npz_visco"])
+    running_eta = visco_data["running_eta"]
+    start_idx = int(len(running_eta) * start_frac)
+    end_idx = int(len(running_eta) * end_frac)
+    final_eta = float(np.mean(running_eta[start_idx:end_idx]))
+    append_to_csv(
+        config_data["output"]["an_csv"], "gk_viscosity_Pa_s", final_eta
     )
