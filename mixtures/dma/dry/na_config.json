@@ -1,5 +1,5 @@
 {
-    "system_name": "na_li_dma_dry",
+    "system_name": "na_dma_dry",
     "mixture_path": "data/mix/na_dma_dry.pdb",
     "molecules": [
         {

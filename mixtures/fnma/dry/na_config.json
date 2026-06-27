@@ -1,5 +1,5 @@
 {
-    "system_name": "na_li_fnma_dry",
+    "system_name": "na_fnma_dry",
     "mixture_path": "data/mix/na_fnma_dry.pdb",
     "molecules": [
         {
