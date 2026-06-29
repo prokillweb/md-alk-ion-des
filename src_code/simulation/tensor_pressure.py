@@ -27,8 +27,9 @@ def find_stress_tensor(
     # The virial(potential) contribution to the stress tensor:
     # W = (1/V)*sum_N_particles((r_i outer F_i))
     # r_i is Nx3 vector, outer means outer product.
-    pos_m = (pos_unwrapped_nm - np.mean(pos_unwrapped_nm, axis=0)) * 1e-9
-    mass_vel = masses_kg[:, None] * vels_m_s
-    kinetic_stress = np.dot(mass_vel.T, vels_m_s) / volume_m3
-    potential_stress = np.dot(pos_m.T, forces_N) / volume_m3
+    total_mass = np.sum(masses_kg)
+    centre_of_mass_nm = np.sum(pos_unwrapped_nm * masses_kg[:, None], axis=0) / total_mass
+    pos_m = (pos_unwrapped_nm - centre_of_mass_nm) * 1e-9
+    kinetic_stress = ((masses_kg[:, None] * vels_m_s).T @ vels_m_s) / volume_m3
+    potential_stress = (pos_m.T @ forces_N) / volume_m3
     return kinetic_stress + potential_stress

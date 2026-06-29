@@ -6,10 +6,11 @@ from openmm import (
 from openmm.app import DCDReporter
 import numpy as np
 import tqdm.auto as tqdm
+from pathlib import Path
 from src_code.simulation.tensor_pressure import find_stress_tensor
 from src_code.simulation.ionic_current import find_ionic_current
 from src_code.simulation.reporter import TqdmReporterNPT
-from src_code.utils.units import N_A, nm, amu, q_e
+from src_code.utils.units import N_A, nm, amu, q_e, Da
 from src_code.utils.vol_csv import calc_vol_nm3
 
 
@@ -54,17 +55,18 @@ def run_npt(
     - masses (np.ndarray): The masses of the particles in the system (in kg)
     - final_positions (np.ndarray): The final positions of the
     system particles after the NPT simulation (in nm)
+    - final_velocities (np.ndarray): The final velocities of the system
+    particles after the NPT simulation (in nm/ps)
     """
     plat, propers = get_platform()
+    barostat_npt = MonteCarloBarostat(pressure, temperature)
     integrator_npt = LangevinIntegrator(temperature, fric, dt)
     sim_npt = interchange.to_openmm_simulation(
-        integrator_npt, platform=plat, platformProperties=propers
+        integrator_npt, additional_forces=[barostat_npt],
+        platform=plat, platformProperties=propers
     )
-    sim_npt.context.setPositions(positions)
     syst: System = sim_npt.system
-    barostat = MonteCarloBarostat(pressure, temperature)
-    syst.addForce(barostat)
-    sim_npt.context.reinitialize(preserveState=True)
+    sim_npt.context.setPositions(positions)
     sim_npt.minimizeEnergy()
     sim_npt.context.setVelocitiesToTemperature(temperature)
     state_reporter = TqdmReporterNPT(
@@ -79,22 +81,26 @@ def run_npt(
     )
     sim_npt.reporters.append(state_reporter)
     sim_npt.step(npt_steps)
-    masses = np.array(
-        [syst.getParticleMass(i)
-         for i in range(syst.getNumParticles())]
+    num_particles = syst.getNumParticles()
+    masses_kg = np.array(
+        [syst.getParticleMass(i).value_in_unit(Da)
+         for i in range(num_particles)]
     ) * amu
-    final_state: State = sim_npt.context.getState(positions=True)
+    final_state: State = sim_npt.context.getState(
+        positions=True, velocities=True
+    )
     final_positions = np.array(final_state.getPositions(asNumpy=True))
-    return masses, final_positions
+    final_velocities = np.array(final_state.getVelocities(asNumpy=True))
+    return masses_kg, final_positions, final_velocities
 
 
 def run_nvt(
     dcd_path: str, csv_path: str, interchange: Interchange,
-    npt_positions: np.ndarray, masses: np.ndarray, data_freq: int,
-    temperature: float, fric: float, dt: float, nvt_steps: int,
-    config_path: str, calc_stress_tensor=False, stress_path=None,
-    calc_ionic_current=False, ionic_current_path=None
-):
+    npt_positions: np.ndarray, masses: np.ndarray, npt_velocities: np.ndarray,
+    data_freq: int, temperature: float, fric: float, dt: float, nvt_steps: int,
+    config_path: str, stress_path=None, ionic_current_path=None,
+    checkpoint_path=None, checkpoint_interval=50
+) -> None:
     """
     Run the NVT simulation for the given system
     Parameters:
@@ -107,6 +113,8 @@ def run_nvt(
     - npt_positions: The positions of the system particles
     after the NPT simulation (in nm)
     - masses: The masses of the particles in the system (in kg)
+    - npt_velocities: The velocities of the system particles
+    after the NPT simulation (in nm/ps)
     - data_freq: The frequency (in steps) at which the
     NVT simulation data will be recorded in the CSV file
     - temperature: The temperature at which the
@@ -117,12 +125,13 @@ def run_nvt(
     - nvt_steps: The number of steps for the NVT simulation
     - config_path: The path to the JSON configuration file where
     the equilibration volume will be saved
-    - calc_stress_tensor: Whether to calculate the stress tensor
     - stress_path: The path to the NPZ file where the
     stress tensor will be saved
-    - calc_ionic_current: Whether to calculate the ionic current
     - ionic_current_path: The path to the NPZ file where the
     ionic current will be saved
+    - checkpoint_path: The path to the CHK file where
+    the checkpoints will be saved
+    - checkpoint_interval: The checkpoint interval in frames (default: 50)
     """
     mean_len = calc_vol_nm3(csv_path, config_path) ** (1/3)  # this is in nm
     interchange.box = np.eye(3) * mean_len * nm
@@ -135,44 +144,69 @@ def run_nvt(
         integrator_nvt, platform=plat, platformProperties=propers
     )
     sim_nvt.context.setPeriodicBoxVectors(a, b, c)
-    sim_nvt.context.setPositions(npt_positions)
-    sim_nvt.context.setVelocitiesToTemperature(temperature)
+    start_frame = 0
+    is_resumed = False
+    if checkpoint_path and Path(checkpoint_path).is_file():
+        print(f"Loading Checkpoint from {checkpoint_path}")
+        sim_nvt.loadCheckpoint(checkpoint_path)
+        current_step = sim_nvt.context.getStepCount()
+        start_frame = int(current_step // data_freq)
+        is_resumed = True
+    else:
+        sim_nvt.context.setPositions(npt_positions)
+        sim_nvt.context.setVelocities(npt_velocities)
     syst: System = sim_nvt.system
+    num_particles = syst.getNumParticles()
+    need_append_dcd = Path(dcd_path).is_file() and is_resumed
     dcd_reporter = DCDReporter(
-            dcd_path,
-            5000
+        dcd_path, checkpoint_interval * data_freq, append=need_append_dcd
     )
     sim_nvt.reporters.append(dcd_reporter)
-    last_state: State = sim_nvt.context.getState(positions=True)
-    prev_pos_nm = np.array(last_state.getPositions(asNumpy=True))
-    offset = np.zeros_like(prev_pos_nm)
     n_frames = int(nvt_steps // data_freq)
-    time_axis = np.zeros(n_frames)
-    if calc_stress_tensor and stress_path:
+    time_axis = np.linspace(0, (n_frames - 1) * dt * data_freq, n_frames)
+    if stress_path:
         p_xy = np.zeros(n_frames)
         p_xz = np.zeros(n_frames)
         p_yz = np.zeros(n_frames)
-    if calc_ionic_current and ionic_current_path:
+        offset = np.zeros((num_particles, 3))
+        if Path(stress_path).is_file():
+            archive_stress = np.load(stress_path)
+            p_xy[:start_frame] = archive_stress['P_xy'][:start_frame]
+            p_xz[:start_frame] = archive_stress['P_xz'][:start_frame]
+            p_yz[:start_frame] = archive_stress['P_yz'][:start_frame]
+            if "offset" in archive_stress:
+                offset = archive_stress['offset']
+    last_state: State = sim_nvt.context.getState(positions=True)
+    prev_pos_nm = np.array(last_state.getPositions(asNumpy=True))
+    if ionic_current_path:
+        j_x = np.zeros(n_frames)
+        j_y = np.zeros(n_frames)
+        j_z = np.zeros(n_frames)
         nb_forces = [f for f in syst.getForces()
                      if isinstance(f, NonbondedForce)][0]
         charges_arr = np.array([
             nb_forces.getParticleParameters(i)[0]
-            for i in range(syst.getNumParticles())
+            for i in range(num_particles)
         ]) * q_e
-        j_x = np.zeros(n_frames)
-        j_y = np.zeros(n_frames)
-        j_z = np.zeros(n_frames)
+        if Path(ionic_current_path).is_file():
+            archive_current = np.load(ionic_current_path)
+            j_x[:start_frame] = archive_current['J_x'][:start_frame]
+            j_y[:start_frame] = archive_current['J_y'][:start_frame]
+            j_z[:start_frame] = archive_current['J_z'][:start_frame]
+    need_velocities = bool(ionic_current_path or stress_path)
+    need_forces_pos = bool(stress_path)
     for frame in tqdm.tqdm(
-        range(n_frames), desc="NVT Progress", unit="frame",
+        range(start_frame, n_frames), desc="NVT Progress", unit="frame",
         mininterval=5.0, maxinterval=60.0
     ):
         sim_nvt.step(data_freq)
         current_state: State = sim_nvt.context.getState(
-            positions=True, velocities=True, forces=True,
-            enforcePeriodicBox=True
+            positions=need_forces_pos, velocities=need_velocities,
+            forces=need_forces_pos, enforcePeriodicBox=True
         )
-        vels_m_s = np.array(current_state.getVelocities(asNumpy=True)) * 1e3
-        if calc_stress_tensor and stress_path:
+        if need_velocities:
+            vels_m_s = np.array(current_state.getVelocities(asNumpy=True)) * 1e3
+        if stress_path:
             forces_N = np.array(current_state.getForces(asNumpy=True)) * (1e12 / N_A)
             curr_pos_nm = np.array(current_state.getPositions(asNumpy=True))
             delta_pos = curr_pos_nm - prev_pos_nm
@@ -186,13 +220,26 @@ def run_nvt(
             p_xy[frame] = current_tensor[0, 1]
             p_xz[frame] = current_tensor[0, 2]
             p_yz[frame] = current_tensor[1, 2]
-        if calc_ionic_current and ionic_current_path:
+        if ionic_current_path:
             current_j = find_ionic_current(vels_m_s, charges_arr)
             j_x[frame] = current_j[0]
             j_y[frame] = current_j[1]
             j_z[frame] = current_j[2]
-        time_axis[frame] = frame * data_freq * dt
-    if calc_stress_tensor and stress_path:
+        if checkpoint_path and (frame + 1) % checkpoint_interval == 0:
+            sim_nvt.saveCheckpoint(checkpoint_path)
+            if stress_path:
+                np.savez(
+                    stress_path, P_xy=p_xy, P_xz=p_xz, P_yz=p_yz,
+                    time=time_axis, offset=offset
+                )
+            if ionic_current_path:
+                np.savez(
+                    ionic_current_path, J_x=j_x,
+                    J_y=j_y, J_z=j_z, time=time_axis
+                )
+    if stress_path:
         np.savez(stress_path, P_xy=p_xy, P_xz=p_xz, P_yz=p_yz, time=time_axis)
-    if calc_ionic_current and ionic_current_path:
+    if ionic_current_path:
         np.savez(ionic_current_path, J_x=j_x, J_y=j_y, J_z=j_z, time=time_axis)
+    if checkpoint_path and Path(checkpoint_path).is_file():
+        Path(checkpoint_path).unlink()

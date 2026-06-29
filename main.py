@@ -119,7 +119,7 @@ def execute_simulate(
     logger.info("Retrieving the data...")
     data_sim, data_out_path = retr_sim_and_out_data(active_json)
     logger.info("Starting NPT...")
-    masses, npt_pos = run_npt(
+    masses, npt_pos, npt_vels = run_npt(
         data_out_path["npt_csv"], intge, pos,
         data_sim["data_freq"], data_sim["temperature_K"],
         data_sim["pressure_bar"], data_sim["friction_inv_ps"],
@@ -129,13 +129,12 @@ def execute_simulate(
     logger.info("Starting NVT...")
     run_nvt(
         data_out_path["nvt_dcd"], data_out_path["npt_csv"],
-        intge, npt_pos, masses, data_sim["data_freq"],
+        intge, npt_pos, masses, npt_vels, data_sim["data_freq"],
         data_sim["temperature_K"], data_sim["friction_inv_ps"],
         data_sim["dt_ps"], data_sim["nvt_steps"], active_json,
-        calc_stress_tensor=args.stress,
         stress_path=data_out_path["npz_stress_raw"],
-        calc_ionic_current=args.ion_cond,
-        ionic_current_path=data_out_path["npz_curr_raw"]
+        ionic_current_path=data_out_path["npz_curr_raw"],
+        checkpoint_path=data_out_path["nvt_chk"]
     )
     logger.info("NVT completed...")
 

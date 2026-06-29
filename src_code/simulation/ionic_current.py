@@ -17,6 +17,4 @@ def find_ionic_current(
     """
     # J(t) = sum(q_i * v_i) over N atoms
     # q_i is Nx1 array, v_i is Nx3 vector
-    scaled_vels = charges[:, None] * velocities
-    J_ionic = np.sum(scaled_vels, axis=0)
-    return J_ionic
+    return charges @ velocities

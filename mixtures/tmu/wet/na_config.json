@@ -59,7 +59,8 @@
         "npz_conduc": "results/tmu/wet/na_conduc.npz",
         "npz_acf_visco": "results/tmu/wet/na_acf_visco.npz",
         "npz_acf_conduc": "results/tmu/wet/na_acf_conduc.npz",
-        "an_csv": "results/tmu/wet/na_analysis.csv"
+        "an_csv": "results/tmu/wet/na_analysis.csv",
+        "nvt_chk": "results/tmu/wet/na_chk.chk"
     },
     "preparation": {
         "guess_vol_nm3": 0,

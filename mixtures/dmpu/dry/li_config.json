@@ -50,7 +50,8 @@
         "npz_conduc": "results/dmpu/dry/li_conduc.npz",
         "npz_acf_visco": "results/dmpu/dry/li_acf_visco.npz",
         "npz_acf_conduc": "results/dmpu/dry/li_acf_conduc.npz",
-        "an_csv": "results/dmpu/dry/li_analysis.csv"
+        "an_csv": "results/dmpu/dry/li_analysis.csv",
+        "nvt_chk": "results/dmpu/dry/li_chk.chk"
     },
     "preparation": {
         "guess_vol_nm3": 0,
