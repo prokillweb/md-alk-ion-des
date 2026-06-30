@@ -229,13 +229,15 @@ def run_nvt(
             sim_nvt.saveCheckpoint(checkpoint_path)
             if stress_path:
                 np.savez(
-                    stress_path, P_xy=p_xy, P_xz=p_xz, P_yz=p_yz,
-                    time=time_axis, offset=offset
+                    stress_path, P_xy=p_xy[:frame + 1],
+                    P_xz=p_xz[:frame + 1], P_yz=p_yz[:frame + 1],
+                    time=time_axis[:frame + 1], offset=offset
                 )
             if ionic_current_path:
                 np.savez(
-                    ionic_current_path, J_x=j_x,
-                    J_y=j_y, J_z=j_z, time=time_axis
+                    ionic_current_path, J_x=j_x[:frame + 1],
+                    J_y=j_y[:frame + 1], J_z=j_z[:frame + 1],
+                    time=time_axis[:frame + 1]
                 )
     if stress_path:
         np.savez(stress_path, P_xy=p_xy, P_xz=p_xz, P_yz=p_yz, time=time_axis)

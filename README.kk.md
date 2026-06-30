@@ -166,36 +166,36 @@ Nazar audaryñyz: Osy mysal susyz DMA-LiTFSI jüyesi üşın. Sız basqa jüyele
 Bükıl konveyerdı bırden jürgızu üşın tömendegı komandany qoldanyñyz:
 
 ```bash
-python main.py run_all --config mixtures/dma/dry/li_config.json
+!python main.py run_all --config mixtures/dma/dry/li_config.json
 ```
 
 `run_all` komandasynyñ ornyna, `prepare`, `simulate`, `analyse`, jäne `plot` komandalaryn paidalanyp, är bır qadamdy bölek-bölek jürgızuge de bolady.
 
 ```bash
 # Dayindau qadamy
-python main.py prepare --config mixtures/dma/dry/li_config.json
+!python main.py prepare --config mixtures/dma/dry/li_config.json
 ```
 
 ```bash
 # Simülaçiya qadamy
-python main.py simulate --config mixtures/dma/dry/li_config.json
+!python main.py simulate --config mixtures/dma/dry/li_config.json
 ```
 
 ```bash
 # Taldau qadamy
-python main.py analyse --config mixtures/dma/dry/li_config.json
+!python main.py analyse --config mixtures/dma/dry/li_config.json
 ```
 
 ```bash
 # Grafik syzu qadamy
-python main.py plot --config mixtures/dma/dry/li_config.json
+!python main.py plot --config mixtures/dma/dry/li_config.json
 ```
 
 Qosymşa türde, eger siz sol jüyenı türlı parametrlermen (mysaly, temperatura) jürgızgıñız kelse `sweep` komandasyn da qoldana alasyz. Aitylğan komanda `prepare` qadamynan bas tartyp, `simulate`, `analyse`, jäne `plot` qadamdaryn jüyelı türde bırden jürgızedı.
 
 ```bash
 # Dayindau qadamyn ötkızıp jıberıp, simülaçiya, taldau, jäne grafik syzu qadamdaryn bırden jürgızuge bolady
-python main.py sweep --config mixtures/dma/dry/li_config.json
+!python main.py sweep --config mixtures/dma/dry/li_config.json
 ```
 
 ## 🔄 Konveyer
@@ -273,7 +273,8 @@ Sonymen qatar, ärbır jüyenıñ ädepkı JSON konfiguraçiyalyq faily bar.
 │   │   └── wet/    
 │   └── tmu/ 
 │       ├── dry/   
-│       └── wet/    
+│       └── wet/  
+├── main.py  
 ├── environment.yml    # Conda/Micromamba ortasy
 ├── requirements.txt    # Pip täueldılıkterı
 ├── .gitignore

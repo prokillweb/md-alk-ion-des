@@ -269,7 +269,8 @@ Furthermore, each system has its own default JSON configuration file.
 │   │   └── wet/    
 │   └── tmu/ 
 │       ├── dry/   
-│       └── wet/    
+│       └── wet/ 
+├── main.py  
 ├── environment.yml    # Conda/Micromamba environment
 ├── requirements.txt    # Pip dependencies
 ├── .gitignore
