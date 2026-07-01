@@ -212,6 +212,9 @@ def execute_extract(
     print("=" * 50)
     start_fr = float(input("Please enter the start fraction for processing"))
     end_fr = float(input("Please enter the end fraction for processing"))
+    if not (0 <= start_fr < end_fr <= 1):
+        logger.error("Invalid fractions: must have 0 <= start < end <= 1")
+        sys.exit(1)
     logger.info(f"Acquiring final values in window {start_fr}-{end_fr}")
     find_viscosity(active_json, start_fr, end_fr)
     find_conductivity(active_json, start_fr, end_fr)
