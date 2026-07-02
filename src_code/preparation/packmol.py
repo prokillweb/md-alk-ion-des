@@ -6,6 +6,7 @@ from rdkit import Chem
 from rdkit.Chem import Descriptors as dscr
 from src_code.utils.units import N_A
 import json
+import shutil
 
 
 class PackMix:
@@ -33,12 +34,7 @@ class PackMix:
 
     def write_input(self) -> float:
         """Write the input file for packmol"""
-        input_file = open(f'{self.final_path}.inp', 'w')
-        intro = [
-            f'tolerance {self.tolerance}\n', '\n', 'filetype pdb\n', '\n',
-            f'output {self.final_path}.pdb\n', '\n'
-        ]
-        input_file.writelines(intro)
+        input_file_path = f'{self.final_path}.inp'
         #  Initially guessed density: 500 kg m^3 + 35% buffer for packing
         molws = [
             (
@@ -48,21 +44,30 @@ class PackMix:
             for mol in self.mols
         ]
         box_len = ((sum(molws) / 500) ** (1/3) * 1e10) * 1.35
-        for mol in self.mols:
-            body = [
-                f'structure {mol["pdb_path"]}\n', f'  number {mol["number"]}\n',
-                f'  inside box 0. 0. 0. {box_len} {box_len} {box_len}\n',
-                'end structure\n',
+        with open(input_file_path, "w") as input_file:
+            intro = [
+                f'tolerance {self.tolerance}\n', '\n', 'filetype pdb\n', '\n',
+                f'output {self.final_path}.pdb\n', '\n'
             ]
-            input_file.writelines(body)
-            input_file.write('\n')
-        input_file.close()
+            input_file.writelines(intro)
+            for mol in self.mols:
+                body = [
+                    f'structure {mol["pdb_path"]}\n', f'  number {mol["number"]}\n',
+                    f'  inside box 0. 0. 0. {box_len} {box_len} {box_len}\n',
+                    'end structure\n',
+                ]
+                input_file.writelines(body)
+                input_file.write('\n')
         return box_len
 
     def run_packmol(self) -> None:
         """Run packmol and save the output mixture pdb file"""
         inp_file = f'{self.final_path}.inp'
-        command = ['packmol']
+        packmol_binary = shutil.which('packmol')
+        if not packmol_binary:
+            print("Critical Error: 'packmol' executable not found")
+            return
+        command = [packmol_binary]
         try:
             with open(inp_file, 'r') as f:
                 result = subprocess.run(
@@ -73,8 +78,9 @@ class PackMix:
                     print('Successfully created the system')
                 else:
                     print('Failed process')
+                    print(f"Stdout: {result.stdout}")
         except subprocess.CalledProcessError as e:
             print(f'Critical Error (code: {e.returncode})')
-            print(f'Stderr: {e.stdout}')
+            print(f'Stderr: {e.stderr}')
         except FileNotFoundError:
             print(f'File {inp_file} not found')
