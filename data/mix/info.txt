@@ -1,0 +1,1 @@
+This folder contains the INP and PDB files of mixtures.
