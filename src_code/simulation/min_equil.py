@@ -10,7 +10,7 @@ from pathlib import Path
 from src_code.simulation.tensor_pressure import find_stress_tensor
 from src_code.simulation.ionic_current import find_ionic_current
 from src_code.simulation.reporter import TqdmReporterNPT
-from src_code.utils.units import N_A, nm, amu, q_e, Da
+from src_code.utils.units import N_A, nm, amu, q_e, Da, kJ_mol_nm, ps, e
 from src_code.utils.vol_csv import calc_vol_nm3
 
 
@@ -177,7 +177,7 @@ def run_nvt(
             if "offset" in archive_stress:
                 offset = archive_stress['offset']
     last_state: State = sim_nvt.context.getState(positions=True)
-    prev_pos_nm = np.array(last_state.getPositions(asNumpy=True))
+    prev_pos_nm = last_state.getPositions(asNumpy=True) / nm
     if ionic_current_path:
         j_x = np.zeros(n_frames)
         j_y = np.zeros(n_frames)
@@ -185,7 +185,7 @@ def run_nvt(
         nb_forces = [f for f in syst.getForces()
                      if isinstance(f, NonbondedForce)][0]
         charges_arr = np.array([
-            nb_forces.getParticleParameters(i)[0]
+            nb_forces.getParticleParameters(i)[0] / e
             for i in range(num_particles)
         ]) * q_e
         if Path(ionic_current_path).is_file():
@@ -205,10 +205,10 @@ def run_nvt(
             forces=need_forces_pos, enforcePeriodicBox=True
         )
         if need_velocities:
-            vels_m_s = np.array(current_state.getVelocities(asNumpy=True)) * 1e3
+            vels_m_s = (current_state.getVelocities(asNumpy=True) / (nm / ps)) * 1e3
         if stress_path:
-            forces_N = np.array(current_state.getForces(asNumpy=True)) * (1e12 / N_A)
-            curr_pos_nm = np.array(current_state.getPositions(asNumpy=True))
+            forces_N = (current_state.getForces(asNumpy=True) / kJ_mol_nm) * (1e12 / N_A)
+            curr_pos_nm = current_state.getPositions(asNumpy=True) / nm
             delta_pos = curr_pos_nm - prev_pos_nm
             offset = offset - (np.round(delta_pos / mean_len) * mean_len)
             pos_unwrap_nm = curr_pos_nm + offset
