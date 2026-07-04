@@ -89,8 +89,8 @@ def run_npt(
     final_state: State = sim_npt.context.getState(
         positions=True, velocities=True
     )
-    final_positions = np.array(final_state.getPositions(asNumpy=True))
-    final_velocities = np.array(final_state.getVelocities(asNumpy=True))
+    final_positions = final_state.getPositions(asNumpy=True) / nm
+    final_velocities = final_state.getVelocities(asNumpy=True) / (nm / ps)
     return masses_kg, final_positions, final_velocities
 
 
