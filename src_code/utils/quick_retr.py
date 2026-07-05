@@ -1,5 +1,6 @@
 from src_code.preparation.molecule_init import MolPreparer
 from src_code.preparation.packmol import PackMix
+from argparse import Namespace
 import json
 
 
@@ -46,3 +47,20 @@ def retr_sim_and_out_data(config_path: str) -> tuple:
     with open(config_path, "r") as f:
         data = json.load(f)
     return data["simulation"], data["output"]
+
+
+def parse_rdf_pair(rdf_pair_cli: Namespace):
+    """
+    Parse CLI input such as ['LIT', 'TFS:O1:O2:O3:O4']
+    into ['LIT', ('TFS', 'O1', 'O2', 'O3', 'O4')]
+    Parameters:
+    --rdf_pair_cli: the CLI input to parse
+    Returns:
+    -- list: Parsed expression
+    """
+    if not rdf_pair_cli or len(rdf_pair_cli) != 2:
+        raise ValueError("RDF requires --rdf_pair <SEL1> <SEL2>")
+    return [
+        tuple(s.split(":")) if ":" in s else s
+        for s in rdf_pair_cli
+    ]

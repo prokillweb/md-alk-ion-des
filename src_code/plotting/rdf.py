@@ -16,18 +16,32 @@ def plot_rdf(config_path: str, residue_selections: list):
         cfg = json.load(f)
     origin_path = cfg["output"]["npz_rdf"]
     data = np.load(origin_path)
-    res_1 = residue_selections[0]
-    res_2 = residue_selections[1]
-    key_rdf = f"{res_1}_{res_2}_rdf"
-    key_r = f"{res_1}_{res_2}_r"
-    save_path = origin_path.replace("_rdf.npz", f"_{res_1}_{res_2}_rdf.png")
+    res_1_spec = residue_selections[0]
+    res_2_spec = residue_selections[1]
+    if isinstance(res_1_spec, (list, tuple)):
+        res_1 = res_1_spec[0]
+        atoms_1 = res_1_spec[1:]
+        atom_1 = "_".join(atoms_1)
+    else:
+        res_1, atom_1 = res_1_spec, None
+    if isinstance(res_2_spec, (list, tuple)):
+        res_2 = res_2_spec[0]
+        atoms_2 = res_2_spec[1:]
+        atom_2 = "_".join(atoms_2)
+    else:
+        res_2, atom_2 = res_2_spec, None
+    name_1 = f"{res_1}_{atom_1}" if atom_1 else res_1
+    name_2 = f"{res_2}_{atom_2}" if atom_2 else res_2
+    key_rdf = f"{name_1}_{name_2}_rdf"
+    key_r = f"{name_1}_{name_2}_r"
+    save_path = origin_path.replace("_rdf.npz", f"_{name_1}_{name_2}_rdf.png")
     if ((key_r not in data) or (key_rdf not in data)):
         raise KeyError(f"{key_rdf} or {key_r} or both not found in RDF NPZ.")
     g_r = data[key_rdf]
     r = data[key_r]
     plt.figure(figsize=(10, 5))
     plt.plot(r, g_r, label='RDF', color='#000080')
-    plt.title('The Radial Distribution Function')
+    plt.title(f'The Radial Distribution Function of {name_1}-{name_2}')
     plt.xlabel('Distance (r) [A]')
     plt.ylabel('g(r)')
     plt.xlim(left=0)

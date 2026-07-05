@@ -4,8 +4,10 @@ import logging
 from pathlib import Path
 from logging import Logger
 from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
-from src_code.utils.vol_csv import load_csv_scalar
-from src_code.utils.quick_retr import quick_init_pack, retr_sim_and_out_data
+from src_code.utils.vol_csv import load_csv_scalar, calc_vol_nm3
+from src_code.utils.quick_retr import (
+    quick_init_pack, retr_sim_and_out_data, parse_rdf_pair
+)
 from src_code.simulation.system_setup import initialise_system
 from src_code.simulation.min_equil import run_npt, run_nvt
 from src_code.analysis.diffusion import calc_diffusion, calc_msd
@@ -62,7 +64,7 @@ def add_an_plot_args(parsers: list) -> None:
     for parser in parsers:
         parser.add_argument(
             "--rdf_pair", type=str, nargs=2, default=None,
-            help="Two residue names for RDF pair, (e.g. --rdf_pair LIT TFS)"
+            help="Two residue names for RDF pair. For specific atoms, use RES:ATOM (e.g. --rdf_pair LIT TFS:N1)"
         )
 
 
@@ -126,13 +128,14 @@ def execute_simulate(
         data_sim["dt_ps"], data_sim["npt_steps"]
     )
     logger.info("NPT completed...")
+    logger.info("Calculating mean equilibrated volume...")
+    mean_vol_nm3 = calc_vol_nm3(data_out_path["npt_csv"], active_json)
     logger.info("Starting NVT...")
     run_nvt(
-        data_out_path["nvt_dcd"], data_out_path["npt_csv"],
-        intge, npt_pos, masses, npt_vels, data_sim["data_freq"],
-        data_sim["temperature_K"], data_sim["friction_inv_ps"],
-        data_sim["dt_ps"], data_sim["nvt_steps"], active_json,
-        stress_path=data_out_path["npz_stress_raw"],
+        data_out_path["nvt_dcd"], intge, npt_pos, masses, npt_vels,
+        data_sim["data_freq"], data_sim["temperature_K"],
+        data_sim["friction_inv_ps"], data_sim["dt_ps"], data_sim["nvt_steps"],
+        npt_mean_vol=mean_vol_nm3, stress_path=data_out_path["npz_stress_raw"],
         ionic_current_path=data_out_path["npz_curr_raw"],
         checkpoint_path=data_out_path["nvt_chk"]
     )
@@ -151,20 +154,20 @@ def execute_analyse(
     """
     with open(active_json, "r") as f:
         active_data = json.load(f)
-    cfg = active_json
     for mol in active_data["molecules"]:
         resname = mol["resname"]
         logger.info(f"Calculating MSD for {resname}")
-        calc_msd(cfg, resname)
+        calc_msd(active_json, resname)
     logger.info("Calculating GK viscosity")
-    calc_gk_viscosity(cfg, stress_components=["P_xy", "P_xz", "P_yz"])
+    calc_gk_viscosity(active_json, stress_components=["P_xy", "P_xz", "P_yz"])
     logger.info("Calculating GK conductivity")
-    calc_gk_conductivity(cfg, ionic_components=["J_x", "J_y", "J_z"])
+    calc_gk_conductivity(active_json, ionic_components=["J_x", "J_y", "J_z"])
     if not args.rdf_pair:
         logger.error("RDF requires --rdf_pair <SEL1> <SEL2>")
         sys.exit(1)
-    logger.info(f"Calculating RDF for {args.rdf_pair}")
-    calc_rdf_and_cn(cfg, args.rdf_pair, find_coord_num=True)
+    processed_pair = parse_rdf_pair(args.rdf_pair)
+    logger.info(f"Calculating RDF for {processed_pair}")
+    calc_rdf_and_cn(active_json, processed_pair, find_coord_num=True)
 
 
 def execute_plot(
@@ -183,11 +186,6 @@ def execute_plot(
         resname = mol["resname"]
         logger.info(f"Plotting MSD for {resname}")
         plot_msd(active_json, resname)
-    if not args.rdf_pair:
-        logger.error("RDF plot requires --rdf_pair <SEL1> <SEL2>")
-        sys.exit(1)
-    logger.info(f"Plotting RDF for {args.rdf_pair}")
-    plot_rdf(active_json, args.rdf_pair)
     logger.info("Plotting ACF of the stress tensor")
     plot_autocorr(active_json, mode="viscosity")
     logger.info("Plotting ACF of the ionic current")
@@ -196,6 +194,12 @@ def execute_plot(
     plot_gk_conductivity(active_json)
     logger.info("Plotting running shear viscosity")
     plot_gk_viscosity(active_json)
+    if not args.rdf_pair:
+        logger.error("RDF plot requires --rdf_pair <SEL1> <SEL2>")
+        sys.exit(1)
+    processed_pair = parse_rdf_pair(args.rdf_pair)
+    logger.info(f"Plotting RDF for {processed_pair}")
+    plot_rdf(active_json, processed_pair)
 
 
 def execute_extract(
@@ -210,18 +214,32 @@ def execute_extract(
     print("=" * 50)
     print("ALL PLOTS GENERATED! Please inspect your results directory.")
     print("=" * 50)
-    start_fr = float(input("Please enter the start fraction for processing"))
-    end_fr = float(input("Please enter the end fraction for processing"))
-    if not (0 <= start_fr < end_fr <= 1):
+    start_diffus = float(input("Input the start fraction for MSD"))
+    end_diffus = float(input("Input the end fraction for MSD"))
+    start_visco = float(input("Input the start fraction for viscosity"))
+    end_visco = float(input("Input the end fraction for viscosity"))
+    start_cond = float(input("Input the start fraction for conductivity"))
+    end_cond = float(input("Input the end fraction for conductivity"))
+    if (not (0 <= start_diffus < end_diffus <= 1) or not
+        (0 <= start_visco < end_visco <= 1) or not
+            (0 <= start_cond < end_cond <= 1)):
         logger.error("Invalid fractions: must have 0 <= start < end <= 1")
         sys.exit(1)
-    logger.info(f"Acquiring final values in window {start_fr}-{end_fr}")
-    find_viscosity(active_json, start_fr, end_fr)
-    find_conductivity(active_json, start_fr, end_fr)
+    logger.info(
+        f"Acquiring final diffusion in range {start_diffus}-{end_diffus}"
+    )
+    logger.info(
+        f"Acquiring final viscosity in range {start_visco}-{end_visco}"
+    )
+    logger.info(
+        f"Acquiring final conductivity in range {start_cond}-{end_cond}"
+    )
+    find_viscosity(active_json, start_visco, end_visco)
+    find_conductivity(active_json, start_cond, end_cond)
     with open(active_json, "r") as f:
         active_data = json.load(f)
     for mol in active_data["molecules"]:
-        calc_diffusion(active_json, mol["resname"], start_fr, end_fr)
+        calc_diffusion(active_json, mol["resname"], start_diffus, end_diffus)
     ion_diffs = {}
     ion_nums = {}
     ion_chs = {}
