@@ -22,7 +22,7 @@ def calc_gk_viscosity(
     volume_m3 = config_data["preparation"]["equil_vol_nm3"] * 1e-27
     temperature = config_data["simulation"]["temperature_K"]
     stress_data = np.load(config_data["output"]["npz_stress_raw"])
-    dt_ps = (stress_data["time"][1] - stress_data["time"][0])
+    dt_ps = config_data["simulation"]["dt_ps"]
     data_freq = config_data["simulation"]["data_freq"]
     acfs = {}
     for comp in stress_components:

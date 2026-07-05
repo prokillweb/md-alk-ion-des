@@ -26,9 +26,9 @@ def calc_msd(config_path: str, select_residue: str) -> None:
     MSD = msd.EinsteinMSD(chosen)
     MSD.run()
     msd_val = MSD.results.timeseries
-    num_frames = MSD.n_frames
+    num_steps = config_data["simulation"]["nvt_steps"]
     dt = config_data["simulation"]["dt_ps"]
-    lag_times = np.arange(num_frames) * dt
+    lag_times = np.linspace(0, (num_steps - 1) * dt, num=len(msd_val))
     npz_path = config_data["output"]["npz_msd"]
     existing = {}
     if Path(npz_path).is_file():

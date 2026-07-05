@@ -11,7 +11,6 @@ from src_code.simulation.tensor_pressure import find_stress_tensor
 from src_code.simulation.ionic_current import find_ionic_current
 from src_code.simulation.reporter import TqdmReporterNPT
 from src_code.utils.units import N_A, nm, amu, q_e, Da, kJ_mol_nm, ps, e
-from src_code.utils.vol_csv import calc_vol_nm3
 
 
 def get_platform():
@@ -44,7 +43,7 @@ def run_npt(
     - csv_freq: The frequency (in steps) at which the
     NPT simulation data will be recorded in the CSV file
     - temperature: The temperature at which the
-    NPT simulation will be run (in Kelvin)
+    NPT simulation will be run (in K)
     - pressure: The pressure at which the
     NPT simulation will be run (in bar)
     - fric: The friction coefficient for
@@ -95,10 +94,10 @@ def run_npt(
 
 
 def run_nvt(
-    dcd_path: str, csv_path: str, interchange: Interchange,
-    npt_positions: np.ndarray, masses: np.ndarray, npt_velocities: np.ndarray,
-    data_freq: int, temperature: float, fric: float, dt: float, nvt_steps: int,
-    config_path: str, stress_path=None, ionic_current_path=None,
+    dcd_path: str, interchange: Interchange, npt_positions: np.ndarray,
+    masses: np.ndarray, npt_velocities: np.ndarray, data_freq: int,
+    temperature: float, fric: float, dt: float, nvt_steps: int,
+    npt_mean_vol: float, stress_path=None, ionic_current_path=None,
     checkpoint_path=None, checkpoint_interval=50
 ) -> None:
     """
@@ -106,8 +105,6 @@ def run_nvt(
     Parameters:
     - dcd_path: The path to the DCD file where the
     NVT simulation trajectory will be saved
-    - csv_path: The path to the CSV file where the
-    NVT simulation data will be saved
     - interchange: The OpenFF Interchange object containing
     the system and force field information
     - npt_positions: The positions of the system particles
@@ -118,13 +115,12 @@ def run_nvt(
     - data_freq: The frequency (in steps) at which the
     NVT simulation data will be recorded in the CSV file
     - temperature: The temperature at which the
-    NVT simulation will be run (in Kelvin)
+    NVT simulation will be run (in K)
     - fric: The friction coefficient for the
     Langevin integrator (in 1/ps)
     - dt: The time step for the Langevin integrator (in ps)
     - nvt_steps: The number of steps for the NVT simulation
-    - config_path: The path to the JSON configuration file where
-    the equilibration volume will be saved
+    - npt_mean_vol: The equilibrated volume from the NPT (in nm^3)
     - stress_path: The path to the NPZ file where the
     stress tensor will be saved
     - ionic_current_path: The path to the NPZ file where the
@@ -133,7 +129,7 @@ def run_nvt(
     the checkpoints will be saved
     - checkpoint_interval: The checkpoint interval in frames (default: 50)
     """
-    mean_len = calc_vol_nm3(csv_path, config_path) ** (1/3)  # this is in nm
+    mean_len = npt_mean_vol ** (1/3)  # this is in nm
     interchange.box = np.eye(3) * mean_len * nm
     a = Vec3(mean_len, 0, 0) * nm
     b = Vec3(0, mean_len, 0) * nm
@@ -212,7 +208,7 @@ def run_nvt(
             delta_pos = curr_pos_nm - prev_pos_nm
             offset = offset - (np.round(delta_pos / mean_len) * mean_len)
             pos_unwrap_nm = curr_pos_nm + offset
-            vol = (mean_len * 1e-9) ** 3
+            vol = npt_mean_vol * 1e-27
             current_tensor = find_stress_tensor(
                 vels_m_s, forces_N, pos_unwrap_nm, vol, masses
             )

@@ -23,9 +23,11 @@ def plot_msd(config_path: str, select_residue: str) -> None:
     msd_val = data[key]
     plt.figure(figsize=(10, 5))
     plt.plot(lag_times, msd_val, label='MSD', color='#000080')
-    plt.title('Mean Squared Displacement')
+    plt.title(f'The Mean Squared Displacement of {select_residue}')
     plt.xlabel('Time [ps]')
     plt.ylabel('MSD [A^2]')
+    plt.xlim(left=0)
+    plt.ylim(bottom=0)
     plt.grid(True)
     plt.savefig(save_path, dpi=300)
     plt.close()
