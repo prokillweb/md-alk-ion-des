@@ -3,7 +3,9 @@ from pathlib import Path
 from rdkit import Chem
 
 
-def check_schema(compos: list, mixture_pdb=None, forcefield=None):
+def check_schema(
+    compos: list, check_pdb_sdf=True, mixture_pdb=None, forcefield=None
+):
     """Validate the input schema for the molecular simulation setup"""
     # filter1: check if empty
     if not compos:
@@ -32,11 +34,12 @@ def check_schema(compos: list, mixture_pdb=None, forcefield=None):
                 f"[{comp['mol_name']}]: Invalid or malformed SMILES string"
             )
         # filter6: path exists ?
-        for path_key in ['pdb_path', 'sdf_path']:
-            if not Path(comp[path_key]).is_file():
-                raise FileNotFoundError(
-                    f"[{comp['mol_name']}]: File not found at {comp[path_key]}"
-                )
+        if check_pdb_sdf:
+            for path_key in ['pdb_path', 'sdf_path']:
+                if not Path(comp[path_key]).is_file():
+                    raise FileNotFoundError(
+                        f"[{comp['mol_name']}]: File not found at {comp[path_key]}"
+                    )
         # filter7: residue name uppercase and length 3?
         if not (isinstance(comp['resname'], str) and
                 bool(re.fullmatch(r'^[A-Z0-9]{3}$', comp['resname']))):
