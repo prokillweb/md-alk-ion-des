@@ -57,7 +57,7 @@ def plot_autocorr(
         linewidth=2.5,
         label=text_combination
     )
-    save_path = origin_path.replace(".npz", ".png")
+    save_path = origin_path.replace(".npz", ".png").replace("files", "plots")
     plt.title(title_text)
     plt.ylabel(y_label)
     plt.xlabel("Time [ps]")

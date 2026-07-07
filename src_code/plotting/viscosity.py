@@ -12,7 +12,7 @@ def plot_gk_viscosity(config_path: str):
     with open(config_path, "r") as f:
         cfg = json.load(f)
     origin_path = cfg["output"]["npz_visco"]
-    save_path = origin_path.replace(".npz", ".png")
+    save_path = origin_path.replace(".npz", ".png").replace("files", "plots")
     data = np.load(origin_path)
     time = data["times"]
     running_eta = data["running_eta"]

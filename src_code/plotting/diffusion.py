@@ -15,7 +15,7 @@ def plot_msd(config_path: str, select_residue: str) -> None:
         cfg = json.load(f)
     origin_path = cfg["output"]["npz_msd"]
     data = np.load(origin_path)
-    save_path = origin_path.replace("_msd.npz", f"_{select_residue}_msd.png")
+    save_path = origin_path.replace("_msd.npz", f"_{select_residue}_msd.png").replace("files", "plots")
     key = f"{select_residue}_msd"
     if key not in data:
         raise KeyError(f"{select_residue} MSD not found in NPZ.")

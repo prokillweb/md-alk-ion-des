@@ -34,15 +34,22 @@ def append_to_csv(csv_path: str, property_name: str, value: float):
     - value: The value of the provided property
     """
     path = Path(csv_path)
-    data = {
-        "property": [property_name],
-        "value": [value]
-    }
-    df_new = pd.DataFrame(data)
-    file_exists = path.is_file()
-    df_new.to_csv(
-        path, mode="a", header=(not file_exists), index=False
-    )
+    if path.is_file():
+        existing_df = pd.read_csv(csv_path)
+        if not (existing_df['property'] == property_name).any():
+            data = {
+                "property": [property_name],
+                "value": [value]
+            }
+            df_new = pd.DataFrame(data)
+            df_new.to_csv(path, mode="a", index=False, header=False)
+    else:
+        data = {
+            "property": [property_name],
+            "value": [value]
+        }
+        df_new = pd.DataFrame(data)
+        df_new.to_csv(path, mode="a", index=False, header=True)
 
 
 def load_csv_scalar(an_csv: str, property_name: str) -> float:

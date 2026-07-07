@@ -40,18 +40,18 @@
         "data_freq": 100
     },
     "output": {
-        "npt_csv": "results/tmu/dry/na_npt.csv",
-        "nvt_dcd": "results/tmu/dry/na_nvt.dcd",
-        "npz_msd": "results/tmu/dry/na_msd.npz",
-        "npz_rdf": "results/tmu/dry/na_rdf.npz",
-        "npz_stress_raw": "results/tmu/dry/na_stress.npz",
-        "npz_curr_raw": "results/tmu/dry/na_curr.npz",
-        "npz_visco": "results/tmu/dry/na_visco.npz",
-        "npz_conduc": "results/tmu/dry/na_conduc.npz",
-        "npz_acf_visco": "results/tmu/dry/na_acf_visco.npz",
-        "npz_acf_conduc": "results/tmu/dry/na_acf_conduc.npz",
-        "an_csv": "results/tmu/dry/na_analysis.csv",
-        "nvt_chk": "results/tmu/dry/na_chk.chk"
+        "npt_csv": "results/tmu/dry/files/na_npt.csv",
+        "nvt_dcd": "results/tmu/dry/files/na_nvt.dcd",
+        "npz_msd": "results/tmu/dry/files/na_msd.npz",
+        "npz_rdf": "results/tmu/dry/files/na_rdf.npz",
+        "npz_stress_raw": "results/tmu/dry/files/na_stress.npz",
+        "npz_curr_raw": "results/tmu/dry/files/na_curr.npz",
+        "npz_visco": "results/tmu/dry/files/na_visco.npz",
+        "npz_conduc": "results/tmu/dry/files/na_conduc.npz",
+        "npz_acf_visco": "results/tmu/dry/files/na_acf_visco.npz",
+        "npz_acf_conduc": "results/tmu/dry/files/na_acf_conduc.npz",
+        "an_csv": "results/tmu/dry/files/na_analysis.csv",
+        "nvt_chk": "results/tmu/dry/files/na_chk.chk"
     },
     "preparation": {
         "guess_vol_nm3": 0,

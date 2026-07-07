@@ -12,7 +12,7 @@ def plot_gk_conductivity(config_path: str):
     with open(config_path, "r") as f:
         cfg = json.load(f)
     origin_path = cfg["output"]["npz_conduc"]
-    save_path = origin_path.replace(".npz", ".png")
+    save_path = origin_path.replace(".npz", ".png").replace("files", "plots")
     data = np.load(origin_path)
     time = data["times"]
     running_sigma = data["running_sigma"]
