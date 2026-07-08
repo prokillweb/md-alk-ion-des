@@ -36,8 +36,8 @@
         "dt_ps": 0.002,
         "friction_inv_ps": 1.0,
         "npt_steps": 1000000,
-        "nvt_steps": 10000000,
-        "data_freq": 100
+        "nvt_steps": 25000000,
+        "data_freq": 10
     },
     "output": {
         "npt_csv": "results/dma/dry/files/na_npt.csv",
