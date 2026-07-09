@@ -1,6 +1,7 @@
 from src_code.preparation.molecule_init import MolPreparer
 from src_code.preparation.packmol import PackMix
 from argparse import Namespace
+from pathlib import Path
 import json
 
 
@@ -46,6 +47,20 @@ def retr_sim_and_out_data(config_path: str) -> tuple:
     """
     with open(config_path, "r") as f:
         data = json.load(f)
+    data_sim = data["simulation"]
+    temp_K = int(data_sim["temperature_K"])
+    pres_bar = int(data_sim["pressure_bar"])
+    npt_steps = data_sim["npt_steps"]
+    nvt_steps = data_sim["nvt_steps"]
+    data_out = data["output"]
+    for key in data_out:
+        out_path = Path(data_out[key])
+        step = npt_steps if "_npt" in data_out[key] else nvt_steps
+        suffix = f"_{temp_K}K_{pres_bar}bar_{step / 1e6}M"
+        new_filename = f"{out_path.with_suffix('').name}{suffix}{out_path.suffix}"
+        data_out[key] = str(out_path.parent / new_filename)
+    with open(config_path, "w") as f:
+        json.dump(data, f, indent=4)
     return data["simulation"], data["output"]
 
 

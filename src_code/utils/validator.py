@@ -4,7 +4,7 @@ from rdkit import Chem
 
 
 def check_schema(
-    compos: list, check_pdb_sdf=True, mixture_pdb=None, forcefield=None
+    compos: list, mixture_pdb=None, forcefield=None, check_pdb_sdf=True,
 ):
     """Validate the input schema for the molecular simulation setup"""
     # filter1: check if empty

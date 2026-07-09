@@ -24,7 +24,10 @@ def initialise_system(
     """
     with open(config_path, "r") as f:
         data = json.load(f)
-    if check_schema(data["molecules"], data["mixture_path"], force_field):
+    if check_schema(
+        data["molecules"], data["mixture_path"],
+        force_field,  check_pdb_sdf=True
+    ):
         uniques = []
         for mol_data in data["molecules"]:
             sdf_mol = Molecule.from_file(
