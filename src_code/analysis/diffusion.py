@@ -2,8 +2,10 @@ import MDAnalysis as mda
 import MDAnalysis.analysis.msd as msd
 from MDAnalysis.transformations import NoJump
 from scipy.stats import linregress
+from scipy.signal import savgol_filter
 import json
 import numpy as np
+from numpy.lib.stride_tricks import as_strided
 from src_code.utils.vol_csv import append_to_csv
 from pathlib import Path
 
@@ -40,7 +42,7 @@ def calc_msd(config_path: str, select_residue: str) -> None:
 
 
 def calc_diffusion(
-    config_path: str, select_residue: str, start_frac: float, end_frac: float
+    config_path: str, select_residue: str, win_len: int = 51, poly_ord: int = 2
 ) -> None:
     """
     Calculate the self-diffusion coefficient
@@ -50,26 +52,44 @@ def calc_diffusion(
     configuration file containing simulation details
     - select_residue: Name of the residue for
     which to calculate diffusion
-    - start_frac: Fraction of the lag times
-    to start the linear fit (between 0 and 1)
-    - end_frac: Fraction of the lag times
-    to end the linear fit (between 0 and 1)
+    - win_len: The length of window (must be odd)
+    - poly_ord: The highest order of polynomial to fit
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)
     npz_msd_path = config_data["output"]["npz_msd"]
     if not Path(npz_msd_path).is_file():
         calc_msd(config_path, select_residue)
-    data_msd = np.load(npz_msd_path)
-    msd_values, lag_times = data_msd[f"{select_residue}_msd"], data_msd["lag_times"]
-    start_idx = int(len(lag_times) * start_frac)
-    end_idx = int(len(lag_times) * end_frac)
+    with np.load(npz_msd_path) as data_msd:
+        msd_values = data_msd[f"{select_residue}_msd"]
+        lag_times = data_msd["lag_times"]
+    valid = (lag_times > 0) & (msd_values > 0)
+    msd_clean = msd_values[valid]
+    lag_clean = lag_times[valid]
+    ln_msd = np.log(msd_clean)
+    ln_lag = np.log(lag_clean)
+    ln_msd_smooth = savgol_filter(
+        x=ln_msd, window_length=win_len, polyorder=poly_ord
+    )
+    alpha_smooth = np.gradient(ln_msd_smooth, ln_lag)
+    plateau_len = 100
+    num_windows = len(alpha_smooth) - plateau_len + 1
+    shape = (num_windows, plateau_len)
+    strides = (alpha_smooth.strides, alpha_smooth.strides)
+    alpha_windows = as_strided(alpha_smooth, shape=shape, strides=strides)
+    window_means = alpha_windows.mean(axis=1)
+    best_start_idx = np.argmin(np.abs(window_means - 1.0))
+    best_end_idx = best_start_idx + plateau_len
     linear_model = linregress(
-        lag_times[start_idx:end_idx],
-        msd_values[start_idx:end_idx]
+        lag_clean[best_start_idx:best_end_idx],
+        msd_clean[best_start_idx:best_end_idx]
     )
     slope = linear_model.slope
     D_A2_ps = slope / 6
     D_m2_s = D_A2_ps * 1e-8
     target_diff = f"{select_residue.upper()}_diffusion_m2_s"
     append_to_csv(config_data["output"]["an_csv"], target_diff, D_m2_s)
+    print(f"{'=' * 5} The automated diffusion for {select_residue.upper()} {'=' * 5}")
+    print(f"The selected window: {lag_clean[best_start_idx]:.1f} - {lag_clean[best_end_idx]:.1f} ps")
+    print(f"The alpha exponent = {window_means[best_start_idx]:.3f}")
+    print(f"R^2 fit quality = {linear_model.rvalue**2}")

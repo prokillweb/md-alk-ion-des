@@ -34,7 +34,7 @@ def plot_rdf(config_path: str, residue_selections: list):
     name_2 = f"{res_2}_{atom_2}" if atom_2 else res_2
     key_rdf = f"{name_1}_{name_2}_rdf"
     key_r = f"{name_1}_{name_2}_r"
-    save_path = origin_path.replace("_rdf.npz", f"_{name_1}_{name_2}_rdf.png").replace("files", "plots")
+    save_path = origin_path.replace(".npz", f"_{name_1}_{name_2}.png").replace("files", "plots")
     if ((key_r not in data) or (key_rdf not in data)):
         raise KeyError(f"{key_rdf} or {key_r} or both not found in RDF NPZ.")
     g_r = data[key_rdf]
