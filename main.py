@@ -3,6 +3,7 @@ import json
 import logging
 from pathlib import Path
 from logging import Logger
+from textwrap import dedent
 from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
 from src_code.utils.vol_csv import load_csv_scalar, calc_vol_nm3
 from src_code.utils.quick_retr import (
@@ -41,7 +42,6 @@ data_args = [
     ("--data_freq", int, "data_freq",
      "The frequency of recording data (default: 100)")
 ]
-all_des = ["dma", "dmpu", "fnma", "tmu"]
 
 
 def add_sim_only_args(parsers: list) -> None:
@@ -164,12 +164,16 @@ def execute_analyse(
     calc_gk_viscosity(active_json, stress_components=["P_xy", "P_xz", "P_yz"])
     logger.info(f"{'=' * 5} Calculating GK conductivity {'=' * 5}")
     calc_gk_conductivity(active_json, ionic_components=["J_x", "J_y", "J_z"])
-    if not args.rdf_pair:
-        logger.error(" RDF requires --rdf_pair <SEL1> <SEL2>")
-        sys.exit(1)
-    processed_pair = parse_rdf_pair(args.rdf_pair)
-    logger.info(f"{'=' * 5} Calculating RDF for {processed_pair} {'=' * 5}")
-    calc_rdf_and_cn(active_json, processed_pair, find_coord_num=True)
+    if args.rdf_pair:
+        processed_pair = parse_rdf_pair(args.rdf_pair)
+        logger.info(
+            f"{'=' * 5} Calculating RDF for {processed_pair} {'=' * 5}"
+        )
+        calc_rdf_and_cn(active_json, processed_pair, find_coord_num=True)
+    else:
+        logger.warning(
+            "--rdf_pair not provided, skipping RDF and CN calculation"
+        )
 
 
 def execute_plot(
@@ -196,15 +200,15 @@ def execute_plot(
     plot_gk_conductivity(active_json)
     logger.info(f"{'=' * 5} Plotting running shear viscosity {'=' * 5}")
     plot_gk_viscosity(active_json)
-    if not args.rdf_pair:
-        logger.error("RDF plot requires --rdf_pair <SEL1> <SEL2>")
-        sys.exit(1)
-    processed_pair = parse_rdf_pair(args.rdf_pair)
-    logger.info(f"{'=' * 5} Plotting RDF for {processed_pair} {'=' * 5}")
-    plot_rdf(active_json, processed_pair)
+    if args.rdf_pair:
+        processed_pair = parse_rdf_pair(args.rdf_pair)
+        logger.info(f"{'=' * 5} Plotting RDF for {processed_pair} {'=' * 5}")
+        plot_rdf(active_json, processed_pair)
+    else:
+        logger.warning("--rdf_pair not provided, skipping RDF plotting")
 
 
-def execute_extract(
+def execute_finalise(
     active_json: str, logger: Logger
 ) -> None:
     """
@@ -216,10 +220,10 @@ def execute_extract(
     print("=" * 50)
     print("ALL PLOTS GENERATED! Please inspect your results directory.")
     print("=" * 50)
-    start_visco = float(input("Input the start fraction for viscosity"))
-    end_visco = float(input("Input the end fraction for viscosity"))
-    start_cond = float(input("Input the start fraction for conductivity"))
-    end_cond = float(input("Input the end fraction for conductivity"))
+    start_visco = float(input("Input the start fraction for viscosity: "))
+    end_visco = float(input("Input the end fraction for viscosity: "))
+    start_cond = float(input("Input the start fraction for conductivity: "))
+    end_cond = float(input("Input the end fraction for conductivity: "))
     if not (0 <= start_visco < end_visco <= 1) or not (0 <= start_cond < end_cond <= 1):
         logger.error("Invalid fractions: must have 0 <= start < end <= 1")
         sys.exit(1)
@@ -271,11 +275,11 @@ def main():
         "--config", type=str, required=True,
         help="The path to the JSON config file (required)"
     )
-    epilogue_text = """
+    epilogue_text = dedent("""
     Acronyms used: RDF = Radial Distribution Function
     ACF = Autocorrelation Function MSD = Mean Squared Displacement
     GK = Green-Kubo NE = Nernst-Einstein
-    """
+    """).strip()
     parser = ArgumentParser(
         description="The unified interface for running the programme",
         epilog=epilogue_text,
@@ -285,12 +289,13 @@ def main():
         dest="command", help="The subcommand help", required=True
     )
     commands = {
-        "run_all": "Run the full pipeline sequentially",
-        "sweep": "Skip preparation and run the pipeline",
-        "prepare": "The command for preparation of molecules",
+        "run_all": "The command for running the full pipeline sequentially",
+        "sweep": "The command for skipping preparation and running the pipeline",
+        "prepare": "The command for preparation and packing of molecules",
         "simulate": "The command for NPT and NVT simulations",
         "analyse": "The command for performing analysis",
-        "plot": "The command for plotting"
+        "plot": "The command for plotting properties",
+        "finalise": "The command for acquiring final properties"
     }
     p = {
         name: subparsers.add_parser(name, help=desc, epilog=epilogue_text, parents=[base_parser]) for name, desc in commands.items()
@@ -333,13 +338,11 @@ def main():
         logger.info(f"{'=' * 5} Starting plotting {'=' * 5}")
         execute_plot(active_json, logger, args)
         logger.info(f"{'=' * 5} Plotting completed {'=' * 5}")
-        execute_extract(active_json, logger)
     elif args.command == "sweep":
         logger.info(f"{'=' * 5} Starting sweep {'=' * 5}")
         execute_simulate(active_json, logger, args)
         execute_analyse(active_json, logger, args)
         execute_plot(active_json, logger, args)
-        execute_extract(active_json, logger)
         logger.info(f"{'=' * 5} Sweep completed {'=' * 5}")
     elif args.command == "run_all":
         logger.info(f"{'=' * 5} Starting full pipeline {'=' * 5}")
@@ -347,8 +350,11 @@ def main():
         execute_simulate(active_json, logger, args)
         execute_analyse(active_json, logger, args)
         execute_plot(active_json, logger, args)
-        execute_extract(active_json, logger)
         logger.info(f"{'=' * 5} Full pipeline completed {'=' * 5}")
+    elif args.command == "finalise":
+        logger.info(f"{'=' * 5} Starting finalisation {'=' * 5}")
+        execute_finalise(active_json, logger)
+        logger.info(f"{'=' * 5} Finalisation completed {'=' * 5}")
 
 
 if __name__ == "__main__":
