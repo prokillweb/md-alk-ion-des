@@ -16,6 +16,7 @@ Tereñ evtektikalyq erıtkışter (TEE) negizinde litiy-ion jäne natriy-ion bat
 - 🔄 [Konveyer](#-konveyer)
 - 🔬 [Zertteletın jüyeler](#-zertteletın-jüyeler)
 - 📁 [Joba qūrylymy](#-joba-qūrylymy)
+- 🧩 [Jaña konfiguraçiyalardy jasau](#-jaña-konfiguraçiyalardy-jasau)
 - ⚙️ [Konfiguraçiyalyq faildar](#️-konfiguraçiyalyq-faildar)
 - 📄 [Fail formattary](#-fail-formattary)
 - 🧠 [Simülaçia ädistemesi](#-simülaçiya-ädistemesı)
@@ -249,32 +250,49 @@ Sonymen qatar, ärbır jüyenıñ ädepkı JSON konfiguraçiyalyq faily bar.
 │   └── utils/    # Rastau, bırlıkter, grafikter
 ├── mixtures/    # Jüyelerdiñ konfiguraçiyalary
 │   ├── dma/
-│   │   ├── dry/    # Susyz
-│   │   └── wet/    # Gidrattalğan
+│   │   ├── dry/ 
+│   │   └── wet/
 │   ├── dmpu/
-│   │   ├── dry/    # Susyz
-│   │   └── wet/    # Gidrattalğan
-│   ├── fnma/
-│   │   ├── dry/    # Susyz
-│   │   └── wet/    # Gidrattalğan
-│   └── tmu/
-│       ├── dry/    # Susyz
-│       └── wet/    # Gidrattalğan
-├── tests/    # Testıleu (pytest)
-├── results/    # Şyğaru aqparaty (CSV, DCD, NPZ, grafikter)
-│   ├── dma/ 
-│   │   ├── dry/   
-│   │   └── wet/                
-│   ├── dmpu/
-│   │   ├── dry/   
-│   │   └── wet/   
-│   ├── fnma/ 
 │   │   ├── dry/    
+│   │   └── wet/   
+│   ├── fnma/
+│   │   ├── dry/   
 │   │   └── wet/    
-│   └── tmu/ 
+│   └── tmu/
 │       ├── dry/   
-│       └── wet/  
+│       └── wet/   
+├── tests/    # Testıleu (pytest) 
+├── results/    # Şyğaru aqparaty (CSV, DCD, NPZ, PNG)
+│   ├── dma/ 
+│   │   ├── dry/
+│   │   │   ├── files/    # NPZ, DCD, CSV faildary
+│   │   │   └── plots/    # PNG grafikterı
+│   │   └── wet/  
+│   │       ├── files/
+│   │       └── plots/           
+│   ├── dmpu/
+│   │   ├── dry/  
+│   │   │   ├── files/
+│   │   │   └── plots/
+│   │   └── wet/
+│   │       ├── files/
+│   │       └── plots/   
+│   ├── fnma/ 
+│   │   ├── dry/  
+│   │   │   ├── files/
+│   │   │   └── plots/  
+│   │   └── wet/ 
+│   │       ├── files/
+│   │       └── plots/   
+│   └── tmu/ 
+│       ├── dry/  
+│       │   ├── files/
+│       │   └── plots/ 
+│       └── wet/ 
+│           ├── files/
+│           └── plots/
 ├── main.py  
+├── config_builder.py   # JSON konfiguraçiyasyn jasau
 ├── environment.yml    # Conda/Micromamba ortasy
 ├── requirements.txt    # Pip täueldılıkterı
 ├── .gitignore
@@ -284,6 +302,17 @@ Sonymen qatar, ärbır jüyenıñ ädepkı JSON konfiguraçiyalyq faily bar.
 ├── theory.qz.md    # Teoretikalyq negızı men teñdeuler (qazaqşa)
 └── README.qz.md    # Qazaqşa README
 ```
+
+## 🧩 Jaña konfiguraçiyalardy jasau
+
+Eger sız jaña jüyenıñ konfiguraçiyasyn qosqyñyz kelse, `config_builder.py` skriptın qoldanyp JSON konfiguraçiyalyq failyn jasap alasyz.
+Jalğastyru üşın tömendegı komandany oryndañyz:
+
+```python
+python config_builder.py
+```
+
+İnteraktivtı terminal molekularlyq qūramdy anyqtau üderısınde bağyt-bağdar beredı, al ädepkı simülaçiya parametrlerı jäne şyğaru joldary avtomattı türde ornatylady. Sız simülaçiya parametrlerın qajet bolsa `simulate` komandasyn qoldanyp jasalğan JSON failyn özgerte alasyz.
 
 ## ⚙️ Konfiguraçiyalyq faildar
 
@@ -318,14 +347,14 @@ Sonymen qatar, ärbır jüyenıñ ädepkı JSON konfiguraçiyalyq faily bar.
             "charge": 0
         }
     ],
-
     "simulation": {
         "temperature_K": 298.15,
         "pressure_bar": 1.0,
         "dt_ps": 0.002,
+        "data_freq": 10,
         "friction_inv_ps": 1.0,
-        "npt_steps": 100000,
-        "nvt_steps": 100000
+        "npt_steps": 1000000,
+        "nvt_steps": 25000000
     }
 }
 ```
@@ -347,7 +376,7 @@ Sonymen qatar, ärbır jüyenıñ ädepkı JSON konfiguraçiyalyq faily bar.
 Molekularlyq dinamika simülaçiyalary OpenMM/OpenFF kömegımen oryndalady
 - Merzımdı şegaralyq şarttar (PBC) qoldanylady.
 - NPT simülaçiyasy tyğyzdyqty tepe-teñdıru maqsatynda `LangevinIntegrator`-dy jäne `MonteCarloBarostat`-ty qoldanady.
-- NVT simülaçiyasy öndırıs mälımetın jinau üşın `LangevinIntegrator`-dy qoldanady.
+- NVT simülaçiyasy öndırıs mälımetın jinau üşın `NoseHooverIntegrator`-dy qoldanady.
 - NPT simülaçiyasy jüyenıñ tyğyzdyğyn tepe-teñdıru ärı tepe-teñdık simülaçiya kölemın alu üşın qajet.
 - NVT simülaçiyasy tepe-teñdıkke keltırılgen kölemde traektoriya, kerneu tenzory jäne iondyq tok mälimetterın jinap, transporttyq qasietterdı taldau üşın jürgızıledı.
 - GPU-men jedeldetu CUDA arqyly qoldaudy taba alady.

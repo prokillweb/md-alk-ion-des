@@ -16,6 +16,7 @@ The molecular dynamics workflow for investigating Deep Eutectic Solvents (DES) a
 - 🔄 [The pipeline](#-the-pipeline)
 - 🔬 [Systems studied](#-systems-studied)
 - 📁 [Project structure](#-project-structure)
+- 🧩 [Generating new configurations](#-generating-new-configurations)
 - ⚙️ [Configuration files](#️-configuration-files)
 - 📄 [File formats](#-file-formats)
 - 🧠 [Simulation methodology](#-simulation-methodology)
@@ -248,29 +249,46 @@ Furthermore, each system has its own default JSON configuration file.
 │   │   ├── dry/    # Anhydrous
 │   │   └── wet/    # Hydrated
 │   ├── dmpu/
-│   │   ├── dry/    # Anhydrous
-│   │   └── wet/    # Hydrated
-│   ├── fnma/
-│   │   ├── dry/    # Anhydrous
-│   │   └── wet/    # Hydrated
-│   └── tmu/
-│       ├── dry/    # Anhydrous
-│       └── wet/    # Hydrated
-├── tests/    # Unit tests (pytest)
-├── results/    # Output data (CSV, DCD, NPZ, plots)
-│   ├── dma/ 
-│   │   ├── dry/   
-│   │   └── wet/                
-│   ├── dmpu/
 │   │   ├── dry/   
 │   │   └── wet/   
-│   ├── fnma/ 
+│   ├── fnma/
 │   │   ├── dry/    
 │   │   └── wet/    
-│   └── tmu/ 
+│   └── tmu/
 │       ├── dry/   
+│       └── wet/    
+├── tests/    # Unit tests (pytest)
+├── results/    # Output data (CSV, DCD, NPZ, PNG)
+│   ├── dma/ 
+│   │   ├── dry/
+│   │   │   ├── files/    # NPZ, DCD, CSV files
+│   │   │   └── plots/    # PNG plots
+│   │   └── wet/  
+│   │       ├── files/
+│   │       └── plots/           
+│   ├── dmpu/
+│   │   ├── dry/  
+│   │   │   ├── files/
+│   │   │   └── plots/
+│   │   └── wet/
+│   │       ├── files/
+│   │       └── plots/   
+│   ├── fnma/ 
+│   │   ├── dry/  
+│   │   │   ├── files/
+│   │   │   └── plots/  
+│   │   └── wet/ 
+│   │       ├── files/
+│   │       └── plots/   
+│   └── tmu/ 
+│       ├── dry/  
+│       │   ├── files/
+│       │   └── plots/ 
 │       └── wet/ 
+│           ├── files/
+│           └── plots/
 ├── main.py  
+├── config_builder.py   # JSON configuration builder
 ├── environment.yml    # Conda/Micromamba environment
 ├── requirements.txt    # Pip dependencies
 ├── .gitignore
@@ -280,6 +298,17 @@ Furthermore, each system has its own default JSON configuration file.
 ├── theory.qz.md    # Theoretical background and equations (kazakh)
 └── README.qz.md    # README (kazakh)
 ```
+
+## 🧩 Generating new configurations
+
+If you want to add a new system configuration, you can use the `config_builder.py` script to generate the JSON configuration file.
+To proceed, run the following command:
+
+```python
+python config_builder.py
+```
+
+An interactive prompt will guide you through the process of specifying the molecular composition, while the default simulation parameters and output paths will be automatically set. You can also modify the generated JSON file with `simulate` subcommand to adjust simulation parameters as needed.
 
 ## ⚙️ Configuration files
 
@@ -314,14 +343,14 @@ Each system contains a JSON configuration file defining:
             "charge": 0
         }
     ],
-
     "simulation": {
         "temperature_K": 298.15,
         "pressure_bar": 1.0,
+        "data_freq": 10,
         "dt_ps": 0.002,
         "friction_inv_ps": 1.0,
-        "npt_steps": 100000,
-        "nvt_steps": 100000
+        "npt_steps": 1000000,
+        "nvt_steps": 25000000
     }
 }
 ```
@@ -329,22 +358,22 @@ Each system contains a JSON configuration file defining:
 ## 📄 File formats
 
 ### Input files
-- `config.json` ── System configuration and simulation parameters
+- `*.json` ── System configuration and simulation parameters
 - `*.pdb` ── Molecular Structure (PDB format, for mixture)
 - `*.sdf` ── Molecular Structure (SDF format, for explicit bond orders)
 
 ### Output files
 - `*.csv` ── Thermodynamic data from NPT simulations (potential energy, temperature, volume) and the analysis results (diffusion, conductivity, viscosity, etc.)
 - `*.dcd` ── Trajectory files (Atom coordinates at each frame)
-- `*.npz` ── Stress tensor / Ionic current density at each frame
-- `*.png` ── Plots (MSD, RDF, etc.)
+- `*.npz` ── Stress tensor / Ionic current density / MSD / RDF / etc. at each frame
+- `*.png` ── Plots (MSD, RDF, ACFs, etc.)
 
 ## 🧠 Simulation methodology
 
 - Molecular dynamics simulations are performed using OpenMM/OpenFF.
 - Periodic boundary conditions (PBC) are applied 
 - NPT simulation uses a `LangevinIntegrator` together with a `MonteCarloBarostat` for density equilibration.
-- NVT simulation uses a `LangevinIntegrator` for production data collection.
+- NVT simulation uses a `NoseHooverIntegrator` for production data collection.
 - NPT simulation is used to equilibrate the system density and obtain the equilibrium simulation volume.
 - NVT simulation is subsequently performed at the equilibrated volume to collect trajectory, stress tensor, and ionic current data for transport-property analysis.
 - GPU acceleration is supported through CUDA.
