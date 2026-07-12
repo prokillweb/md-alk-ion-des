@@ -54,7 +54,6 @@ def calc_rdf_and_cn(
         sel_str_2 = f"resname {res_2}"
     select_1: AtomGroup = univ.select_atoms(sel_str_1)
     select_2: AtomGroup = univ.select_atoms(sel_str_2)
-
     name_1 = f"{res_1}_{atom_1}" if atom_1 else res_1
     name_2 = f"{res_2}_{atom_2}" if atom_2 else res_2
     n_bins = int(np.round(max_range / 0.1))

@@ -14,13 +14,13 @@ def plot_msd(config_path: str, select_residue: str) -> None:
     with open(config_path, "r") as f:
         cfg = json.load(f)
     origin_path = cfg["output"]["npz_msd"]
-    data = np.load(origin_path)
     save_path = origin_path.replace(".npz", f"_{select_residue}.png").replace("files", "plots")
     key = f"{select_residue}_msd"
-    if key not in data:
-        raise KeyError(f"{select_residue} MSD not found in NPZ.")
-    lag_times = data["lag_times"]
-    msd_val = data[key]
+    with np.load(origin_path) as data:
+        if key not in data:
+            raise KeyError(f"{select_residue} MSD not found in NPZ.")
+        lag_times = data["lag_times"]
+        msd_val = data[key]
     plt.figure(figsize=(10, 5))
     plt.plot(lag_times, msd_val, label='MSD', color='#000080')
     plt.title(f'The Mean Squared Displacement of {select_residue}')

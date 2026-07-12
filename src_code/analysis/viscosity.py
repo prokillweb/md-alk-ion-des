@@ -21,15 +21,16 @@ def calc_gk_viscosity(
         config_data = json.load(f)
     volume_m3 = config_data["preparation"]["equil_vol_nm3"] * 1e-27
     temperature = config_data["simulation"]["temperature_K"]
-    stress_data = np.load(config_data["output"]["npz_stress_raw"])
     dt_ps = config_data["simulation"]["dt_ps"]
     data_freq = config_data["simulation"]["data_freq"]
     acfs = {}
-    for comp in stress_components:
-        acf_norm, times = autocorr_fft(
-            stress_data[comp], dt_ps, data_freq
-        )
-        acfs[comp] = acf_norm
+    times = None
+    with np.load(config_data["output"]["npz_stress_raw"]) as stress_data:
+        for comp in stress_components:
+            acf_norm, times = autocorr_fft(
+                stress_data[comp], dt_ps, data_freq
+            )
+            acfs[comp] = acf_norm
     np.savez(
         config_data["output"]["npz_acf_visco"],
         times=times,
@@ -51,8 +52,8 @@ def find_viscosity(
 ) -> None:
     with open(config_path, "r") as f:
         config_data = json.load(f)
-    visco_data = np.load(config_data["output"]["npz_visco"])
-    running_eta = visco_data["running_eta"]
+    with np.load(config_data["output"]["npz_visco"]) as visco_data:
+        running_eta = visco_data["running_eta"]
     start_idx = int(len(running_eta) * start_frac)
     end_idx = int(len(running_eta) * end_frac)
     final_eta = float(np.mean(running_eta[start_idx:end_idx]))

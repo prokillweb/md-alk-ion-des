@@ -52,15 +52,16 @@ def calc_gk_conductivity(
         config_data = json.load(f)
     temperature = config_data["simulation"]["temperature_K"]
     volume = config_data["preparation"]["equil_vol_nm3"] * 1e-27
-    curr_data = np.load(config_data["output"]["npz_curr_raw"])
     dt_ps = config_data["simulation"]["dt_ps"]
     data_freq = config_data["simulation"]["data_freq"]
     acfs = {}
-    for ionic_data in ionic_components:
-        acf_norm, times = autocorr_fft(
-            curr_data[ionic_data], dt_ps, data_freq
-        )
-        acfs[ionic_data] = acf_norm
+    times = None
+    with np.load(config_data["output"]["npz_curr_raw"]) as curr_data:
+        for ionic_data in ionic_components:
+            acf_norm, times = autocorr_fft(
+                curr_data[ionic_data], dt_ps, data_freq
+            )
+            acfs[ionic_data] = acf_norm
     np.savez(
         config_data["output"]["npz_acf_conduc"],
         times=times,
@@ -82,8 +83,8 @@ def find_conductivity(
 ) -> None:
     with open(config_path, "r") as f:
         config_data = json.load(f)
-    conduc_data = np.load(config_data["output"]["npz_conduc"])
-    running_sigma = conduc_data["running_sigma"]
+    with np.load(config_data["output"]["npz_conduc"]) as conduc_data:
+        running_sigma = conduc_data["running_sigma"]
     start_idx = int(len(running_sigma) * start_frac)
     end_idx = int(len(running_sigma) * end_frac)
     final_sigma = float(np.mean(running_sigma[start_idx:end_idx]))

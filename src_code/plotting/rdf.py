@@ -15,7 +15,6 @@ def plot_rdf(config_path: str, residue_selections: list):
     with open(config_path, "r") as f:
         cfg = json.load(f)
     origin_path = cfg["output"]["npz_rdf"]
-    data = np.load(origin_path)
     res_1_spec = residue_selections[0]
     res_2_spec = residue_selections[1]
     if isinstance(res_1_spec, (list, tuple)):
@@ -35,13 +34,14 @@ def plot_rdf(config_path: str, residue_selections: list):
     key_rdf = f"{name_1}_{name_2}_rdf"
     key_r = f"{name_1}_{name_2}_r"
     save_path = origin_path.replace(".npz", f"_{name_1}_{name_2}.png").replace("files", "plots")
-    if ((key_r not in data) or (key_rdf not in data)):
-        raise KeyError(f"{key_rdf} or {key_r} or both not found in RDF NPZ.")
-    g_r = data[key_rdf]
-    r = data[key_r]
+    with np.load(origin_path) as data:
+        if ((key_r not in data) or (key_rdf not in data)):
+            raise KeyError(f"{key_rdf} or {key_r} or both not found in RDF NPZ.")
+        g_r = data[key_rdf]
+        r = data[key_r]
     plt.figure(figsize=(10, 5))
     plt.plot(r, g_r, label='RDF', color='#000080')
-    plt.title(f'The Radial Distribution Function of {name_1}-{name_2}')
+    plt.title(f'The Radial Distribution Function of {name_1}--{name_2}')
     plt.xlabel('Distance (r) [A]')
     plt.ylabel('g(r)')
     plt.xlim(left=0)

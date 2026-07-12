@@ -74,6 +74,10 @@ def calc_diffusion(
     alpha_smooth = np.gradient(ln_msd_smooth, ln_lag)
     plateau_len = 100
     num_windows = len(alpha_smooth) - plateau_len + 1
+    if num_windows <= 0:
+        raise ValueError(
+            f"Dataset is too short! It needs at least {plateau_len} frames long."
+        )
     shape = (num_windows, plateau_len)
     strides = (alpha_smooth.strides, alpha_smooth.strides)
     alpha_windows = as_strided(alpha_smooth, shape=shape, strides=strides)

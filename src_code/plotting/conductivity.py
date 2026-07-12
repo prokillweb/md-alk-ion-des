@@ -13,9 +13,9 @@ def plot_gk_conductivity(config_path: str):
         cfg = json.load(f)
     origin_path = cfg["output"]["npz_conduc"]
     save_path = origin_path.replace(".npz", ".png").replace("files", "plots")
-    data = np.load(origin_path)
-    time = data["times"]
-    running_sigma = data["running_sigma"]
+    with np.load(origin_path) as data:
+        time = data["times"]
+        running_sigma = data["running_sigma"]
     plt.figure(figsize=(10, 5))
     plt.plot(
         time, running_sigma, color='#000080',

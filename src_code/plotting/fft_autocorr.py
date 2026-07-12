@@ -23,33 +23,33 @@ def plot_autocorr(
     plt.figure(figsize=(10, 5))
     if mode == "viscosity":
         origin_path = cfg["output"]["npz_acf_visco"]
-        data = np.load(origin_path)
         title_text = "The ACF of a stress tensor"
         y_label = "ACF [Pa^2]"
         func_combination = np.mean
         text_combination = "The Mean (Average) ACF"
     elif mode == "conductivity":
         origin_path = cfg["output"]["npz_acf_conduc"]
-        data = np.load(origin_path)
         title_text = "The ACF of an ionic current"
         y_label = "ACF [A^2 * m^2]"
         func_combination = np.sum
         text_combination = "The Total (Sum) ACF"
-    time = data["times"]
-    acf_keys = [k for k in data.files if k.startswith("acf_")]
+    with np.load(origin_path) as data:
+        time = data["times"]
+        acf_keys = [k for k in data.files if k.startswith("acf_")]
+        acf_components = {key: data[key] for key in acf_keys}
     colours = ["#008000", "#ff2c2c", "#ffa500"]
     for i, key in enumerate(acf_keys):
         component_name = key.replace("acf_", "")
         plt.plot(
             time,
-            data[key],
+            acf_components[key],
             linestyle="--",
             linewidth=1.3,
             alpha=0.5,
             color=colours[i % len(colours)],
             label=f"Component: {component_name}"
         )
-    acf_combination = func_combination([data[k] for k in acf_keys], axis=0)
+    acf_combination = func_combination(list(acf_components.values()), axis=0)
     plt.plot(
         time,
         acf_combination,
