@@ -21,8 +21,11 @@ def autocorr_fft(
     n_fft = 2 ** int(np.ceil(np.log2(2 * N - 1)))
     fft_val = np.fft.fft(arr_comp_cent, n=n_fft)
     psd = fft_val * np.conj(fft_val)
-    acf = np.fft.ifft(psd).real
+    acf = np.fft.ifft(psd).real[:N]
     lags = np.arange(N)
     N_proper = N - lags
-    acf_norm = acf[:N] / N_proper
-    return acf_norm, times
+    acf_correct = acf / N_proper
+    cutoff = int(0.75 * N)
+    acf_norm = acf_correct[:cutoff]
+    times_norm = times[:cutoff]
+    return acf_norm, times_norm

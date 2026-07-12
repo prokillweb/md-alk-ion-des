@@ -1,7 +1,7 @@
 from openff.interchange import Interchange
 from openmm import (
-    LangevinIntegrator, MonteCarloBarostat, Vec3,
-    Platform, System, State, NonbondedForce
+    LangevinIntegrator, MonteCarloBarostat, Vec3, System,
+    State, NonbondedForce, NoseHooverIntegrator, Platform
 )
 from openmm.app import DCDReporter
 import numpy as np
@@ -69,14 +69,9 @@ def run_npt(
     sim_npt.minimizeEnergy()
     sim_npt.context.setVelocitiesToTemperature(temperature)
     state_reporter = TqdmReporterNPT(
-        csv_path,
-        csv_freq,
-        npt_steps,
-        step=True,
-        potentialEnergy=True,
-        temperature=True,
-        volume=True,
-        speed=True
+        csv_path, csv_freq * 10, npt_steps,
+        step=True, potentialEnergy=True,
+        temperature=True, volume=True, speed=True
     )
     sim_npt.reporters.append(state_reporter)
     sim_npt.step(npt_steps)
@@ -116,9 +111,9 @@ def run_nvt(
     NVT simulation data will be recorded in the CSV file
     - temperature: The temperature at which the
     NVT simulation will be run (in K)
-    - fric: The friction coefficient for the
-    Langevin integrator (in 1/ps)
-    - dt: The time step for the Langevin integrator (in ps)
+    - fric: The collision coefficient for the
+    Nose-Hoover integrator (in 1/ps)
+    - dt: The time step for the Nose-Hoover integrator (in ps)
     - nvt_steps: The number of steps for the NVT simulation
     - npt_mean_vol: The equilibrated volume from the NPT (in nm^3)
     - stress_path: The path to the NPZ file where the
@@ -131,15 +126,16 @@ def run_nvt(
     """
     mean_len = npt_mean_vol ** (1/3)  # this is in nm
     interchange.box = np.eye(3) * mean_len * nm
-    a = Vec3(mean_len, 0, 0) * nm
-    b = Vec3(0, mean_len, 0) * nm
-    c = Vec3(0, 0, mean_len) * nm
     plat, propers = get_platform()
-    integrator_nvt = LangevinIntegrator(temperature, fric, dt)
+    integrator_nvt = NoseHooverIntegrator(temperature, fric, dt)
     sim_nvt = interchange.to_openmm_simulation(
         integrator_nvt, platform=plat, platformProperties=propers
     )
-    sim_nvt.context.setPeriodicBoxVectors(a, b, c)
+    sim_nvt.context.setPeriodicBoxVectors(
+        Vec3(mean_len, 0, 0) * nm,
+        Vec3(0, mean_len, 0) * nm,
+        Vec3(0, 0, mean_len) * nm
+    )
     start_frame = 0
     is_resumed = False
     if checkpoint_path and Path(checkpoint_path).is_file():
@@ -155,7 +151,7 @@ def run_nvt(
     num_particles = syst.getNumParticles()
     need_append_dcd = Path(dcd_path).is_file() and is_resumed
     dcd_reporter = DCDReporter(
-        dcd_path, checkpoint_interval * data_freq, append=need_append_dcd
+        dcd_path, checkpoint_interval * data_freq * 20, append=need_append_dcd
     )
     sim_nvt.reporters.append(dcd_reporter)
     n_frames = int(nvt_steps // data_freq)
