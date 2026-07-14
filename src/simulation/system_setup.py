@@ -1,7 +1,7 @@
 from openff.toolkit import ForceField, Molecule, Topology
 from openff.interchange import Interchange
-from src_code.utils.validator import check_schema
-from src_code.utils.units import nm
+from src.utils.validator import check_schema
+from src.utils.units import nm
 from openmm.app import PDBFile
 import numpy as np
 import json

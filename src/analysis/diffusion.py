@@ -6,7 +6,7 @@ from scipy.signal import savgol_filter
 import json
 import numpy as np
 from numpy.lib.stride_tricks import as_strided
-from src_code.utils.vol_csv import append_to_csv
+from src.utils.vol_csv import append_to_csv
 from pathlib import Path
 
 

@@ -1,4 +1,4 @@
-from src_code.utils.validator import check_schema
+from src.utils.validator import check_schema
 from pathlib import Path
 import json
 import re

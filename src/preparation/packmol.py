@@ -1,10 +1,10 @@
 import re
 import subprocess
 from pathlib import Path
-from src_code.utils.validator import check_schema
+from src.utils.validator import check_schema
 from rdkit import Chem
 from rdkit.Chem import Descriptors as dscr
-from src_code.utils.units import N_A
+from src.utils.units import N_A
 import json
 import shutil
 

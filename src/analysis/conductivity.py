@@ -1,9 +1,9 @@
-from src_code.utils.units import q_e, k_B
+from src.utils.units import q_e, k_B
 from scipy.integrate import cumulative_trapezoid as cumtpz
 import numpy as np
-from src_code.analysis.fft_autocorr import autocorr_fft
+from src.analysis.fft_autocorr import autocorr_fft
 import json
-from src_code.utils.vol_csv import append_to_csv
+from src.utils.vol_csv import append_to_csv
 
 
 def calc_ne_conductivity(

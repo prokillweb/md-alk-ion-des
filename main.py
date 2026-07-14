@@ -5,25 +5,25 @@ from pathlib import Path
 from logging import Logger
 from textwrap import dedent
 from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
-from src_code.utils.vol_csv import load_csv_scalar, calc_vol_nm3
-from src_code.utils.quick_retr import (
+from src.utils.vol_csv import load_csv_scalar, calc_vol_nm3
+from src.utils.quick_retr import (
     quick_init_pack, retr_sim_and_out_data, parse_rdf_pair
 )
-from src_code.simulation.system_setup import initialise_system
-from src_code.simulation.min_equil import run_npt, run_nvt
-from src_code.analysis.diffusion import calc_diffusion, calc_msd
-from src_code.analysis.conductivity import (
+from src.simulation.system_setup import initialise_system
+from src.simulation.min_equil import run_npt, run_nvt
+from src.analysis.diffusion import calc_diffusion, calc_msd
+from src.analysis.conductivity import (
     calc_gk_conductivity, calc_haven_ratio,
     calc_ne_conductivity, find_conductivity
 )
-from src_code.analysis.viscosity import calc_gk_viscosity, find_viscosity
-from src_code.analysis.rdf import calc_rdf_and_cn
-from src_code.analysis.transf_num import transf_number_ne
-from src_code.plotting.diffusion import plot_msd
-from src_code.plotting.fft_autocorr import plot_autocorr
-from src_code.plotting.rdf import plot_rdf
-from src_code.plotting.conductivity import plot_gk_conductivity
-from src_code.plotting.viscosity import plot_gk_viscosity
+from src.analysis.viscosity import calc_gk_viscosity, find_viscosity
+from src.analysis.rdf import calc_rdf_and_cn
+from src.analysis.transf_num import transf_number_ne
+from src.plotting.diffusion import plot_msd
+from src.plotting.fft_autocorr import plot_autocorr
+from src.plotting.rdf import plot_rdf
+from src.plotting.conductivity import plot_gk_conductivity
+from src.plotting.viscosity import plot_gk_viscosity
 
 
 data_args = [

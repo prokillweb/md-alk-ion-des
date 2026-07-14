@@ -5,7 +5,7 @@ import MDAnalysis as mda
 from MDAnalysis.analysis.rdf import InterRDF
 from MDAnalysis.core.groups import AtomGroup
 from scipy.integrate import cumulative_trapezoid as cumtrapz
-from src_code.utils.vol_csv import append_to_csv
+from src.utils.vol_csv import append_to_csv
 from scipy.signal import find_peaks, savgol_filter
 
 

@@ -1,4 +1,4 @@
-from src_code.utils.validator import check_schema
+from src.utils.validator import check_schema
 import pytest
 from pathlib import Path
 

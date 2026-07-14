@@ -1,5 +1,5 @@
-from src_code.preparation.molecule_init import MolPreparer
-from src_code.preparation.packmol import PackMix
+from src.preparation.molecule_init import MolPreparer
+from src.preparation.packmol import PackMix
 from argparse import Namespace
 from pathlib import Path
 import json

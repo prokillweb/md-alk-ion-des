@@ -1,8 +1,8 @@
 import numpy as np
-from src_code.utils.units import k_B
+from src.utils.units import k_B
 from scipy.integrate import cumulative_trapezoid as cumtpz
-from src_code.analysis.fft_autocorr import autocorr_fft
-from src_code.utils.vol_csv import append_to_csv
+from src.analysis.fft_autocorr import autocorr_fft
+from src.utils.vol_csv import append_to_csv
 import json
 
 

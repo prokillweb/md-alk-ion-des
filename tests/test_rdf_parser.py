@@ -1,5 +1,5 @@
 import pytest
-from src_code.utils.quick_retr import parse_rdf_pair
+from src.utils.quick_retr import parse_rdf_pair
 
 
 def test_correct():

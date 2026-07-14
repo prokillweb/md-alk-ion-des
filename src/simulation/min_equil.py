@@ -7,10 +7,10 @@ from openmm.app import DCDReporter
 import numpy as np
 import tqdm.auto as tqdm
 from pathlib import Path
-from src_code.simulation.tensor_pressure import find_stress_tensor
-from src_code.simulation.ionic_current import find_ionic_current
-from src_code.simulation.reporter import TqdmReporterNPT
-from src_code.utils.units import N_A, nm, amu, q_e, Da, kJ_mol_nm, ps, e
+from src.simulation.tensor_pressure import find_stress_tensor
+from src.simulation.ionic_current import find_ionic_current
+from src.simulation.reporter import TqdmReporterNPT
+from src.utils.units import N_A, nm, amu, q_e, Da, kJ_mol_nm, ps, e
 
 
 def get_platform():
