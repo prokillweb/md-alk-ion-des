@@ -11,12 +11,16 @@ import shutil
 
 class PackMix:
     """The class for writing, running and saving packmol result"""
-    def __init__(self, config_name: str, tolerance=2.0, output_dir='data/mix'):
+    def __init__(
+        self, config_name: str, prep_count: int,
+        tolerance=2.0, output_dir='data/mix'
+    ):
         """Initialise primary parameters of file"""
         with open(config_name, "r") as f:
             data = json.load(f)
         self.tolerance = tolerance
         self.mols = data["molecules"]
+        self.seed = 145 + (2 * prep_count)
         self.path = Path(output_dir)
         self.path.mkdir(parents=True, exist_ok=True)
         valid_name = r'^[a-zA-Z](?:[a-zA-Z0-9]|[_-](?=[a-zA-Z0-9]))*$'
@@ -47,7 +51,8 @@ class PackMix:
         with open(input_file_path, "w") as input_file:
             intro = [
                 f'tolerance {self.tolerance}\n', '\n', 'filetype pdb\n', '\n',
-                f'output {self.final_path}.pdb\n', '\n'
+                f'output {self.final_path}.pdb\n', '\n',
+                f'seed {self.seed}\n', '\n'
             ]
             input_file.writelines(intro)
             for mol in self.mols:

@@ -7,6 +7,7 @@ from openmm.app import DCDReporter
 import numpy as np
 import tqdm.auto as tqdm
 from pathlib import Path
+from argparse import Namespace
 from src.simulation.tensor_pressure import find_stress_tensor
 from src.simulation.ionic_current import find_ionic_current
 from src.simulation.reporter import TqdmReporterNPT
@@ -28,7 +29,7 @@ def get_platform():
 def run_npt(
     csv_path: str, interchange: Interchange, positions: np.ndarray,
     csv_freq: int, temperature: float, pressure: float, fric: float,
-    dt: float, npt_steps: int
+    dt: float, npt_steps: int, args: Namespace
 ) -> tuple:
     """
     Run the NPT simulation for the given system and return the
@@ -50,6 +51,7 @@ def run_npt(
     the Langevin integrator (in 1/ps)
     - dt: The time step for the Langevin integrator (in ps)
     - npt_steps: The total number of steps for the NPT simulation.
+    - args: The CLI argument for simulation count for random seed
     Returns:
     - masses (np.ndarray): The masses of the particles in the system (in kg)
     - final_positions (np.ndarray): The final positions of the
@@ -58,8 +60,11 @@ def run_npt(
     particles after the NPT simulation (in nm/ps)
     """
     plat, propers = get_platform()
+    seed = 145 + (2 * args.sim_count) - 1
     barostat_npt = MonteCarloBarostat(pressure, temperature)
+    barostat_npt.setRandomNumberSeed(seed)
     integrator_npt = LangevinIntegrator(temperature, fric, dt)
+    integrator_npt.setRandomNumberSeed(seed)
     sim_npt = interchange.to_openmm_simulation(
         integrator_npt, additional_forces=[barostat_npt],
         platform=plat, platformProperties=propers
@@ -67,7 +72,7 @@ def run_npt(
     syst: System = sim_npt.system
     sim_npt.context.setPositions(positions)
     sim_npt.minimizeEnergy()
-    sim_npt.context.setVelocitiesToTemperature(temperature)
+    sim_npt.context.setVelocitiesToTemperature(temperature, seed)
     state_reporter = TqdmReporterNPT(
         csv_path, csv_freq * 10, npt_steps,
         step=True, potentialEnergy=True,

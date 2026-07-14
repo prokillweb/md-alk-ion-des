@@ -69,16 +69,16 @@ def add_an_plot_args(parsers: list) -> None:
 
 
 def execute_prepare(
-    config_path: str, active_json: str
+    config_path: str, active_json: str, prep_number: int
 ) -> None:
     """
     The preparation stage for creating molecules and setting up the system.
     Parameters:
     - config_path: The path to the configuration file.
-    - active_json: The path to the active JSON file which is used in pipeline
-    - logger: The logger for logging messages.
+    - active_json: The path to the active JSON file which is used in pipeline.
+    - prep_number: The preparation count for random seed in packmol.
     """
-    quick_init_pack(config_path, active_json)
+    quick_init_pack(config_path, active_json, prep_number)
 
 
 def execute_simulate(
@@ -87,7 +87,7 @@ def execute_simulate(
     """
     The simulation stage for running NPT and NVT simulations.
     Parameters:
-    - active_json: The path to the active JSON file which is used in pipeline
+    - active_json: The path to the active JSON file which is used in pipeline.
     - logger: The logger for logging messages.
     - args: The CLI arguments containing user
     overrides for simulation parameters.
@@ -122,10 +122,10 @@ def execute_simulate(
     data_sim, data_out_path = retr_sim_and_out_data(active_json)
     logger.info(f"{'=' * 5} Starting NPT {'=' * 5}")
     masses, npt_pos, npt_vels = run_npt(
-        data_out_path["npt_csv"], intge, pos,
-        data_sim["data_freq"], data_sim["temperature_K"],
-        data_sim["pressure_bar"], data_sim["friction_inv_ps"],
-        data_sim["dt_ps"], data_sim["npt_steps"]
+        data_out_path["npt_csv"], intge, pos, data_sim["data_freq"],
+        data_sim["temperature_K"], data_sim["pressure_bar"],
+        data_sim["friction_inv_ps"], data_sim["dt_ps"],
+        data_sim["npt_steps"], args.sim_count
     )
     logger.info(f"{'=' * 5} NPT completed {'=' * 5}")
     logger.info(f"{'=' * 5} Calculating mean equilibrated volume {'=' * 5}")
@@ -302,6 +302,26 @@ def main():
     }
     add_sim_only_args([p["simulate"], p["sweep"], p["run_all"]])
     add_an_plot_args([p["analyse"], p["plot"], p["run_all"], p["sweep"]])
+    p["prepare"].add_argument(
+        "--prep_count", type=int, required=True,
+        help="The preparation count for the random seed of packmol"
+    )
+    p["run_all"].add_argument(
+        "--prep_count", type=int, required=True,
+        help="The preparation count for the random seed of packmol"
+    )
+    p["simulate"].add_argument(
+        "--sim_count", type=int, required=True,
+        help="The simulation count for NPT random seed"
+    )
+    p["run_all"].add_argument(
+        "--sim_count", type=int, required=True,
+        help="The simulation count for NPT random seed"
+    )
+    p["sweep"].add_argument(
+        "--sim_count", type=int, required=True,
+        help="The simulation count for NPT random seed"
+    )
     args = parser.parse_args()
     origin_path = Path(args.config)
     if origin_path.is_file():
@@ -324,7 +344,7 @@ def main():
     logger = logging.getLogger(__name__)
     if args.command == "prepare":
         logger.info(f"{'=' * 5} Starting preparation {'=' * 5}")
-        execute_prepare(args.config, active_json)
+        execute_prepare(args.config, active_json, prep_number=args.prep_count)
         logger.info(f"{'=' * 5} Preparation completed {'=' * 5}")
     elif args.command == "simulate":
         logger.info(f"{'=' * 5} Starting simulation {'=' * 5}")
@@ -346,7 +366,7 @@ def main():
         logger.info(f"{'=' * 5} Sweep completed {'=' * 5}")
     elif args.command == "run_all":
         logger.info(f"{'=' * 5} Starting full pipeline {'=' * 5}")
-        execute_prepare(args.config, active_json)
+        execute_prepare(args.config, active_json, prep_number=args.prep_count)
         execute_simulate(active_json, logger, args)
         execute_analyse(active_json, logger, args)
         execute_plot(active_json, logger, args)

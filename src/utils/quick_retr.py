@@ -5,13 +5,18 @@ from pathlib import Path
 import json
 
 
-def quick_init_pack(config_file: str, active_config: str) -> None:
+def quick_init_pack(
+    config_file: str, active_config: str, prep_number: int
+) -> None:
     """
     Quickly initialise a molecular system using  MolPreparer and
     PackMix based on a given configuration file
     Parameters:
     - config_file: The path to the JSON configuration file
     containing molecule information and packing parameters
+    - active_config: The path to the active JSON
+    file which would be used in the pipeline.
+    - prep_number: The preparation count for random seed in packmol.
     """
     with open(config_file, "r") as f:
         data = json.load(f)
@@ -23,7 +28,9 @@ def quick_init_pack(config_file: str, active_config: str) -> None:
         mol["sdf_path"] = m.construct_sdf()
     with open(active_config, "w") as f:
         json.dump(data, f, indent=4)
-    packer = PackMix(active_config, tolerance=3.0)
+    packer = PackMix(
+        config_name=active_config, prep_count=prep_number, tolerance=2.5
+    )
     packer.validate_system()
     box_len_guess = packer.write_input()
     packer.run_packmol()
