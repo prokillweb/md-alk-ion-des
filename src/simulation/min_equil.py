@@ -7,7 +7,6 @@ from openmm.app import DCDReporter
 import numpy as np
 import tqdm.auto as tqdm
 from pathlib import Path
-from argparse import Namespace
 from src.simulation.tensor_pressure import find_stress_tensor
 from src.simulation.ionic_current import find_ionic_current
 from src.simulation.reporter import TqdmReporterNPT
@@ -29,7 +28,7 @@ def get_platform():
 def run_npt(
     csv_path: str, interchange: Interchange, positions: np.ndarray,
     csv_freq: int, temperature: float, pressure: float, fric: float,
-    dt: float, npt_steps: int, args: Namespace
+    dt: float, npt_steps: int, sim_count: int
 ) -> tuple:
     """
     Run the NPT simulation for the given system and return the
@@ -51,7 +50,7 @@ def run_npt(
     the Langevin integrator (in 1/ps)
     - dt: The time step for the Langevin integrator (in ps)
     - npt_steps: The total number of steps for the NPT simulation.
-    - args: The CLI argument for simulation count for random seed
+    - sim_count: The simulation number for random seed.
     Returns:
     - masses (np.ndarray): The masses of the particles in the system (in kg)
     - final_positions (np.ndarray): The final positions of the
@@ -60,7 +59,7 @@ def run_npt(
     particles after the NPT simulation (in nm/ps)
     """
     plat, propers = get_platform()
-    seed = 145 + (2 * args.sim_count) - 1
+    seed = 145 + (2 * sim_count) - 1
     barostat_npt = MonteCarloBarostat(pressure, temperature)
     barostat_npt.setRandomNumberSeed(seed)
     integrator_npt = LangevinIntegrator(temperature, fric, dt)
@@ -152,11 +151,12 @@ def run_nvt(
     else:
         sim_nvt.context.setPositions(npt_positions)
         sim_nvt.context.setVelocities(npt_velocities)
+    sync_interval = checkpoint_interval * 20
     syst: System = sim_nvt.system
     num_particles = syst.getNumParticles()
     need_append_dcd = Path(dcd_path).is_file() and is_resumed
     dcd_reporter = DCDReporter(
-        dcd_path, checkpoint_interval * data_freq * 20, append=need_append_dcd
+        dcd_path, sync_interval * data_freq, append=need_append_dcd
     )
     sim_nvt.reporters.append(dcd_reporter)
     n_frames = int(nvt_steps // data_freq)
@@ -222,7 +222,7 @@ def run_nvt(
             j_x[frame] = current_j[0]
             j_y[frame] = current_j[1]
             j_z[frame] = current_j[2]
-        if checkpoint_path and (frame + 1) % checkpoint_interval == 0:
+        if checkpoint_path and (frame + 1) % sync_interval == 0:
             sim_nvt.saveCheckpoint(checkpoint_path)
             if stress_path:
                 np.savez(
