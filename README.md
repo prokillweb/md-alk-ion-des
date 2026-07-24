@@ -13,6 +13,8 @@ The molecular dynamics workflow for investigating Deep Eutectic Solvents (DES) a
 - 📥 [Installation](#-installation)
 - ☁️ [The Google Colab](#️-the-google-colab)
 - 🚀 [Quick start](#-quick-start)
+- 🎮 [CLI Commands Reference](#-cli-commands-reference)
+- 📖 [Flags Glossary](#-flags-glossary)
 - 🔄 [The pipeline](#-the-pipeline)
 - 🔬 [Systems studied](#-systems-studied)
 - 📁 [Project structure](#-project-structure)
@@ -144,8 +146,6 @@ condacolab.install()
 !mamba env update -n base -f environment.yml
 ```
 
-## 🚀 Quick start
-
 ### 📌 Crucial Step: Navigate to Working Directory
 Because `condacolab` restarts the notebook kernel, Colab loses track of your active folder path. You **must** run the correct navigation command below based on your chosen setup method before executing any scripts:
 
@@ -159,45 +159,108 @@ Because `condacolab` restarts the notebook kernel, Colab loses track of your act
 %cd /content/md-alk-ion-des
 ```
 
-Note: The following example is for the anhydrous DMA-LiTFSI system. You can replace the configuration file with the corresponding one for other systems (e.g., `dma/wet/na_config.json` for the hydrated DMA-NaTFSI system).
+## 🚀 Quick start
+**Note**: The following commands are for the anhydrous (dry) DMA-LiTFSI system.
 
-To run the full pipeline for all systems, use the following command:
+You can replace the `mixtures/dma/dry/li_config.json` path with any other system configuration file to run simulations for different DES systems.
 
-```bash
-!python main.py run_all --config mixtures/dma/dry/li_config.json
-```
-
-Instead of `run_all`, you can also run each step separately using `prepare`, `simulate`, `analyse`, and `plot` commands.
+To run the full pipeline (preparation → simulation → analysis → plotting), execute the following command:
 
 ```bash
-# Preparation step
-!python main.py prepare --config mixtures/dma/dry/li_config.json
+python main.py run_all --config mixtures/dma/dry/li_config.json --prep_count 1 --sim_count 1
 ```
-
+To run the stages separately, you can use the following commands:
 ```bash
-# Simulation step
-!python main.py simulate --config mixtures/dma/dry/li_config.json
+# Preparation
+python main.py prepare --config mixtures/dma/dry/li_config.json --prep_count 1
 ```
-
 ```bash
-# Analysis step
-!python main.py analyse --config mixtures/dma/dry/li_config.json
+# Simulation
+python main.py simulate --config mixtures/dma/dry/li_config.json --sim_count 1
 ```
-
 ```bash
-# Plotting step
-!python main.py plot --config mixtures/dma/dry/li_config.json
+# Analysis
+python main.py analyse --config mixtures/dma/dry/li_config.json
 ```
-
-Furthermore, if you want to run the same system with different parameters (e.g., temperature), you might also use the `sweep` command which is equivalent to the `simulate`, `analyse`, and `plot` stages called sequentially while skipping `prepare` stage for efficiency.
-
 ```bash
-# Skip preparation and run simulation, analysis, and plotting at once
-!python main.py sweep --config mixtures/dma/dry/li_config.json
+# Plotting
+python main.py plot --config mixtures/dma/dry/li_config.json
 ```
+After 4 stages, to obtain the final properties, you can run the following command:
+```bash
+# Finalisation
+python main.py finalise --config mixtures/dma/dry/li_config.json
+```
+Additionally, if you want to run the same system with different parameters (e.g., temperature), you can use the `sweep` command. Mentioned command skips the `prepare` stage and runs the `simulate`, `analyse`, and `plot` stages at once.
+```bash
+# Skip preparation stage and run simulation, analysis, and plotting stages at once at 328K
+python main.py sweep --config mixtures/dma/dry/li_config.json --sim_count 1 --temp 328
+```
+
+## 🎮 CLI Commands Reference
+Every command requires the `--config` argument to specify the system configuration file, but each command has its own specific parameters and flags.
+
+<details>
+<summary><b>View Subcommands and Flags (Click to expand)</b></summary>
+
+*   **`run_all`**: Runs the full pipeline sequentially.
+    *   *Required:* `--config`, `--prep_count`, `--sim_count`
+    *   *Optional:* All Simulation Override Flags
+*   **`sweep`**: Runs the simulation, analysis, and plotting steps with different simulation parameters (e.g., temperature, pressure, etc.)
+    *   *Required:* `--config`, `--sim_count`
+    *   *Optional:* All Simulation Override Flags
+*   **`prepare`**: Prepares the system by creating and packing molecules.
+    *   *Required:* `--config`, `--prep_count`
+*   **`simulate`**: Runs MD simulations (NPT and NVT).
+    *   *Required:* `--config`, `--sim_count`
+    *   *Optional:* All Simulation Override Flags
+*   **`analyse` / `plot`**: Post-simulation analysis and plotting.
+    *   *Required:* `--config`
+    *   *Optional:* `--rdf_pair`
+*   **`finalise`**: Acquires final properties
+    *   *Required:* `--config`
+</details>
+
+## 📖 Flags Glossary
+<details>
+<summary><b>View Flag Descriptions (Click to expand)</b></summary>
+
+### Core Flags
+
+| Flag | Type | Description |
+| --- | --- | --- |
+| `--config` | `str` | Path to the JSON configuration file for the system. |
+
+### Preparation Flags
+
+| Flag | Type | Description |
+| --- | --- | --- |
+| `--prep_count` | `int` | Number of preparation run for packmol random seed. |
+
+### Simulation Override Flags
+*(Valid for `run_all`, `sweep`, and `simulate`)*
+
+| Flag | Type | Description | Default |
+| --- | --- | --- | --- |
+| `--npt_steps` | `int` | Number of NPT simulation steps | 1.0 * 1e6 |
+| `--nvt_steps` | `int` | Number of NVT simulation steps | 2.5 * 1e7 |
+| `--temp` | `float` | Simulation temperature [K] | 298.15 |
+| `--pres` | `float` | Simulation pressure [bar] | 1.0 |
+| `--data_freq` | `int` | Frequency of data collection | 10 |
+| `--dt` | `float` | Simulation time step [ps] | 0.002 |
+| `--fric` | `float` | Friction coefficient / Collision frequency [ps⁻¹] | 1.0 |
+| `--sim_count` | `int` | Number of simulation runs for NPT random seed. | Must be explicitly specified |
+
+### Analysis & Plotting Flags
+*(Valid for `analyse` and `plot`)*
+
+| Flag | Type | Description | Default |
+| --- | --- | --- | --- |
+| `--rdf_pair` | `str` | Specify the atom pair for RDF calculation (e.g., `--rdf_pair LIT TFS:N1`) | None |
+
+</details>
 
 ## 🔄 The pipeline
-
 ### 🧩 1. Preparation
 Create molecular structures for the DES components and ions, and pack them into a simulation box using Packmol.
 
@@ -221,7 +284,7 @@ Generate plots to visualise the results, such as:
 ## 🔬 Systems studied
 
  | DES | $Li^+$ ion compositions | $Na^+$ ion compositions |
- | --- | ----------- | ---------- |
+ | --- | --- | --- |
  | DMA | $LiTFSI$ : $N,N-Dimethylacetamide$ = 1:4 | $NaTFSI$ : $N,N-Dimethylacetamide$ = 1:4 |
  | DMPU | $LiTFSI$ : $N,N′-Dimethylpropyleneurea$ = 1:4 | $NaTFSI$ : $N,N′-Dimethylpropyleneurea$ = 1:4 |
  | FNMA | $LiTFSI$ : $N-methyl trifluoroacetamide$ = 1:4 | $NaTFSI$ : $N-methyl trifluoroacetamide$ = 1:4 |
@@ -238,7 +301,7 @@ Furthermore, each system has its own default JSON configuration file.
 ├── data/    # The PDB and SDF
 │   ├── separate/    # PDB and SDF of individual molecules
 │   └── mix/    # Mixture PDB and packmol input file
-├── src_code/    # The core logic
+├── src/    # The core logic
 │   ├── preparation/    # Create & pack molecules
 │   ├── simulation/    # MD simulations (NPT/NVT)
 │   ├── analysis/    # Calculate properties 
@@ -295,8 +358,8 @@ Furthermore, each system has its own default JSON configuration file.
 ├── LICENCE    # MIT Licence
 ├── theory.md    # Theoretical background and equations (english)
 ├── README.md    # README (english)
-├── theory.qz.md    # Theoretical background and equations (kazakh)
-└── README.qz.md    # README (kazakh)
+├── theory.kk.md    # Theoretical background and equations (kazakh)
+└── README.kk.md    # README (kazakh)
 ```
 
 ## 🧩 Generating new configurations

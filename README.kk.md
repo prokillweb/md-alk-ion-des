@@ -2,7 +2,7 @@
 
 [English](README.md) | [Qazaqşa](README.kk.md)
 
-Tereñ evtektikalyq erıtkışter (TEE) negizinde litiy-ion jäne natriy-ion batareyalary üşin elektrolit retinde zertteu maqsatynda GPU-men jedeldetudi jäne OpenMM/OpenFF-ti qoldanatyn molekularlyq dinamika konveyeri.
+Tereñ evtektikalyq erıtkışter (TEE) negizinde litiy-ion jäne natriy-ion batareyalary üşin elektrolit retinde zertteu maqsatynda GP-men jedeldetudi jäne OpenMM/OpenFF-ti qoldanatyn molekularlyq dinamika konveyeri.
 
 ## Mazmūny
 
@@ -13,26 +13,28 @@ Tereñ evtektikalyq erıtkışter (TEE) negizinde litiy-ion jäne natriy-ion bat
 - 📥 [Ornatu](#-ornatu)
 - ☁️ [Google Colab](#️-google-colab)
 - 🚀 [Tez arada bastau](#-tez-arada-bastau)
+- 🎮 [PJİ komandalardyñ anyqtamasy](#-pji̇-komandalardyñ-anyqtamasy)
+- 📖 [Jalauşalardyñ Anyqtamasy](#-jalauşalardyñ-anyqtamasy)
 - 🔄 [Konveyer](#-konveyer)
 - 🔬 [Zertteletın jüyeler](#-zertteletın-jüyeler)
 - 📁 [Joba qūrylymy](#-joba-qūrylymy)
 - 🧩 [Jaña konfiguraçiyalardy jasau](#-jaña-konfiguraçiyalardy-jasau)
 - ⚙️ [Konfiguraçiyalyq faildar](#️-konfiguraçiyalyq-faildar)
 - 📄 [Fail formattary](#-fail-formattary)
-- 🧠 [Simülaçia ädistemesi](#-simülaçiya-ädistemesı)
+- 🧠 [Simülaçiya ädistemesi](#-simülaçiya-ädistemesı)
 - ⚖️ [Liçenziya](#️-liçenziya)
 
 ## 🧬 Anyqtama
 
-Būl joba GPU-men üdetılgen molekularlyq dinamika (MD) simülaçiyalary arqyly litiy-ion jäne natriy-ion batareyalary üşın elektrolit retınde tereñ evtektikalyq erıtkışterdıñ qasietterın zertteydı.
+Būl joba GP-men üdetılgen molekularlyq dinamika (MD) simülaçiyalary arqyly litiy-ion jäne natriy-ion batareyalary üşın elektrolit retınde tereñ evtektikalyq erıtkışterdıñ qasietterın zertteydı.
 
 ## ✨ Mümkındıkter
 
-- CUDA kömegımen jane GPU-men üdetılgen MD simülaçiyalary
+- CUDA kömegımen jane GP-men üdetılgen MD simülaçiyalary
 - $Li^+$ jäne $Na^+$ TEE elektrolit jüyelerıne qoldau
 - Avtomattandyrylğan dayindau → simülaçiya → taldau → grafik konveyeri
 - NPT jäne NVT ansamblderı
-- RDF-ny, MSD-ny, ötkızgıştıktı, jäne tutqyrlyqty taldau
+- RTF-ny, OKY-ny, ötkızgıştıktı, jäne tutqyrlyqty taldau
 - JSON negızınde konfiguraçiyalauğa bolatyn jüyeler
 - OpenMM/OpenFF integraçiyasy
 
@@ -68,7 +70,7 @@ micromamba activate md-env
 
 ## ☁️ Google Colab
 
-Eger ozıñızde GPU bolmasa onda sız osy repozitoriydı Google Colab-tyñ tegın T4 GPU-ynda ıske qosa alasyz.
+Eger ozıñızde GP bolmasa onda sız osy repozitoriydı Google Colab-tyñ tegın T4 GPU-ynda ıske qosa alasyz.
 
 Ekı ädıspen jalğastyruğa bolady:
 
@@ -80,7 +82,7 @@ Bul ädıs barlyq jasalğan aqparatty bırjola saqtau üşın Google Drive (`MyD
 * **Runtime** (Oryndau Ortasy) > **Change runtime type** (Oryndau ortasynyñ türın özgertu) mäzırıne ötıñız
 * Hardware Accelerator (Apparattyq üdetkış) bölımınen **T4 GPU** tañdap **Save** (Saqtau) batyrmasyn basyñyz
 
-#### 2. GPU üdetıluın rastañyz
+#### 2. GP üdetıluın rastañyz
 CUDA draiverınıñ belsendılıgın astyndağy komandany jürgızu arqyly rastañyz:
 ```bash
 !nvidia-smi
@@ -147,8 +149,6 @@ condacolab.install()
 !mamba env update -n base -f environment.yml
 ```
 
-## 🚀 Tez arada bastau
-
 ### 📌 Mañyzdy qadam: Jūmys katalogyna ötu
 `condacolab` bloknot yadrosyn qaita qosatyndyqtan, Colab sızdıñ belsendı qaltañyzdyñ jolyn joğaltyp alady. Kez kelgen skripterdı oryndamas būryn, tañdalgan ornatu ädısıne bailanysty tömendegı dūrys bağyttau komandasyn **mındettı türde** oryndauyñyz kerek.
 
@@ -161,43 +161,106 @@ condacolab.install()
 ```bash
 %cd /content/md-alk-ion-des
 ```
+## 🚀 Tez arada bastau
 
-Nazar audaryñyz: Osy mysal susyz DMA-LiTFSI jüyesi üşın. Sız basqa jüyeler üşın de osy konfiguraçiyalyq faildardy (mysaly, gidrattalğan DMA-NaTFSI jüyesı üşın `dma/wet/na_config.json`) ornyna qoiyp qoldana alasyz.
+**Eskertu**: Tömendegı komandalar susyz DMA-LiTFSI jüyesıne arnalğan. 
 
-Bükıl konveyerdı bırden jürgızu üşın tömendegı komandany qoldanyñyz:
+Simülaçiyalardy ärturlı TEE jüyelerı üşın jürgızu üşın sız `mixtures/dma/dry/li_config.json` fail jolyn basqa konfiguraçiyalyq failymen almastyra alasyz.
 
+Tolyq konveyerdı (dayindau → simülaçiya → taldau → grafik syzu) bırden jürgızu üşın tömendegı komandany qoldanyñyz:
 ```bash
-!python main.py run_all --config mixtures/dma/dry/li_config.json
+python main.py run_all --config mixtures/dma/dry/li_config.json --prep_count 1 --sim_count 1
 ```
-
-`run_all` komandasynyñ ornyna, `prepare`, `simulate`, `analyse`, jäne `plot` komandalaryn paidalanyp, är bır qadamdy bölek-bölek jürgızuge de bolady.
-
+Qadamdardy bölek-bölek jürgızu üşın tömendegı komandalardy qoldanyñyz:
 ```bash
 # Dayindau qadamy
-!python main.py prepare --config mixtures/dma/dry/li_config.json
+python main.py prepare --config mixtures/dma/dry/li_config.json --prep_count 1
 ```
-
 ```bash
 # Simülaçiya qadamy
-!python main.py simulate --config mixtures/dma/dry/li_config.json
+python main.py simulate --config mixtures/dma/dry/li_config.json --sim_count 1
 ```
-
 ```bash
 # Taldau qadamy
-!python main.py analyse --config mixtures/dma/dry/li_config.json
+python main.py analyse --config mixtures/dma/dry/li_config.json
 ```
-
 ```bash
 # Grafik syzu qadamy
-!python main.py plot --config mixtures/dma/dry/li_config.json
+python main.py plot --config mixtures/dma/dry/li_config.json
 ```
-
-Qosymşa türde, eger siz sol jüyenı türlı parametrlermen (mysaly, temperatura) jürgızgıñız kelse `sweep` komandasyn da qoldana alasyz. Aitylğan komanda `prepare` qadamynan bas tartyp, `simulate`, `analyse`, jäne `plot` qadamdaryn jüyelı türde bırden jürgızedı.
-
+4 qadamnan keyın soñğı qasietterdı alu üşın tömendegı komandany jürgıze alasyz:
 ```bash
-# Dayindau qadamyn ötkızıp jıberıp, simülaçiya, taldau, jäne grafik syzu qadamdaryn bırden jürgızuge bolady
-!python main.py sweep --config mixtures/dma/dry/li_config.json
+# Finalizaçiyalau
+python main.py finalise --config mixtures/dma/dry/li_config.json
 ```
+Qosymşa türde, eger siz sol jüyenı türlı parametrlermen (mysaly, temperatura) jürgızgıñız kelse `sweep` komandasyn da qoldana alasyz. Aitylğan komanda `prepare` qadamynan bas tartyp, `simulate`, `analyse`, jäne `plot` qadamdaryn jüyelı türde bırden jürgızedı.
+```bash
+# Dayindau qadamyn ötkızıp jıberıp, simülaçiya, taldau, jäne grafik syzu qadamdaryn bırden 328K-de jürgızuge bolady
+python main.py sweep --config mixtures/dma/dry/li_config.json --sim_count 1 --temp 328
+```
+
+## 🎮 PJİ komandalardyñ anyqtamasy
+Är komanda `--config` jalauşasy arqyly jüyenıñ konfiguraçiyalyq failyn belgıleuge talap etedı, bıraq är komanda özınıñ arnaýı parametrlerın jäne jalauşalaryn qajet etedı.
+
+<details>
+<summary><b>Komandalardy men jalauşalardy köru (Keñeitu üşın basyñyz)</b></summary>
+
+*   **`run_all`**: Tolyq konveyerdı kezekpen jürgızu
+    *   *Mındettı:* `--config`, `--prep_count`, `--sim_count`
+    *   *Qosymşa:* Simülaçiyanyñ ärbır basyp jasy jalauşasy
+*   **`sweep`**: Ärtürlı simülaçiya parametrlerımen (mysaly, temperatura, qysym) simülaçiya, taldau jäne grafik syzu qadamdaryn oryndau.
+    *   *Mındettı:* `--config`, `--sim_count`
+    *   *Qosymşa:* Simülaçiyanyñ ärbır basyp jasy jalauşasy
+*   **`prepare`**: Jüyenı molekulalardy dayindau ärı qoraptau arqyly äzırleu.
+    *   *Mındettı:* `--config`, `--prep_count`
+*   **`simulate`**: MD simülaciyalaryn jürgızu (NPT men NVT).
+    *   *Mındettı:* `--config`, `--sim_count`
+    *   *Qosymşa:* Simülaçiyanyñ ärbır basyp jasy jalauşasy
+*   **`analyse` / `plot`**: Simülaçiyadan keyın taldau jäne grafikterdı syzu.
+    *   *Mındettı:* `--config`
+    *   *Qosymşa:* `--rdf_pair`
+*   **`finalise`**: Soñğy qasietterge qol jetu
+    *   *Mındettı:* `--config`
+</details>
+
+## 📖 Jalauşalardyñ Anyqtamasy
+<details>
+<summary><b>Jalauşa sipattamalaryn köru (Keñeitu üşın basyñyz)</b></summary>
+
+### Negızgı jalauşa
+
+| Jalauşa | Tip | Sipattama |
+| --- | --- | --- |
+| `--config` | `str` | JSON konfiguraçiyasynyñ fail joly |
+
+### Dayindau jalauşasy
+
+| Jalauşa | Tip | Sipattama |
+| --- | --- | --- |
+| `--prep_count` | `int` | Packmol-dyñ kezdeisoq sany üşın äzırleu retı |
+
+### Simülaçiyanyñ basyp jazu jalauşalary
+*(Valid for `run_all`, `sweep`, and `simulate`)*
+
+| Jalauşa | Tip | Sipattama | Ädepkı mänı |
+| --- | --- | --- | --- |
+| `--npt_steps` | `int` | NPT simülaçiyasynyñ qadam sany | 1.0 * 1e6 |
+| `--nvt_steps` | `int` | NVT simülaçiyasynyñ qadam sany | 2.5 * 1e7 |
+| `--temp` | `float` | Simülaçiyanyñ temperaturasy [K] | 298.15 |
+| `--pres` | `float` | Simülaçiyanyñ qysymy [bar] | 1.0 |
+| `--data_freq` | `int` | Mälımet jinau jiılıgı | 10 |
+| `--dt` | `float` | Simülaçiyanyñ uaqyt qadamy [ps] | 0.002 |
+| `--fric` | `float` | Üıkelıs koefficiyentı / Qaqtyğys jiılıgı [ps⁻¹] | 1.0 |
+| `--sim_count` | `int` | NPT kezdeisoq sany üşın simülaçiya retı | Naqty türde belgıleu qajet |
+
+### Taldau & Grafik jalauşalary
+*(Valid for `analyse` and `plot`)*
+
+| Jalauşa | Tip | Sipattama | Ädepkı mänı |
+| --- | --- | --- | --- |
+| `--rdf_pair` | `str` | RTF-tı esepteu üşın atom jūptaryn belgıleu (e.g., `--rdf_pair LIT TFS:N1`) | None |
+
+</details>
 
 ## 🔄 Konveyer
 
@@ -205,26 +268,26 @@ Qosymşa türde, eger siz sol jüyenı türlı parametrlermen (mysaly, temperatu
 TEE qosyndylarynan men iondardan molekularlyq qūrylymdaryn jasap, Packmol arqyly olardy simülaçiya qorabyna qaptau.
 
 ### ⚡ 2. Sımülaçiya
-Jüyenı tepe-teñdık küyıne keltırıp ärı trayektorıyany, kerneu tensoryn jäne ıondyq tok derekterın jinau maqsatynda NPT (turaqty qysym men  temperatura) jäne NVT (turaqty kölem men temperatura) ansamblderınde MD modeldeulerı jürgiziledi.
+Jüyenı tepe-teñdık küyıne keltırıp ärı trayektorıyany, kerneu tensoryn jäne ıondyq tok derekterın jinau maqsatynda NPT (turaqty qysym men temperatura) jäne NVT (turaqty kölem men temperatura) ansamblderınde MD modeldeulerı jürgiziledi.
 
 ### 📊 3. Taldau
 NPT/NVT sımülaçıyalary alğan aqparatqa negızdelip, är türlı qasıetterdı anyqtau, mysaly:
 - Tūtqyrlyqty esepteu üşın kerneu tenzorynyñ komponentterı
-- Özdık diffuziya koeffiçientterı üşın MSD
-- Ötkızgıştıktı esepteu üşin ion toğynyñ ACF-lary
-- Koordinaçiya sanyn taldau üşın RDF  
+- Özdık diffuziya koeffiçientterı üşın OKY
+- Ötkızgıştıktı esepteu üşin ion toğynyñ AKF-lary
+- Koordinaçiya sanyn taldau üşın RTF
    
 ### 📈 4. Grafik syzu
 Nätijelerdı vizualizaçiyalau üşın grafikterdı jasap alu:
-- Diffuziyany esepteu üşın MSD-dyñ uaqytqa täueldılıgı
-- Tūtqyrlyqty esepteu üşın kerneu tenzorynyñ ACF-lary
-- Ötkızgıştıktı anyqtau üşın ion toğynyñ ACF-lary
-- Koordinaçiya sanyn anyqtau üşın RDF-nyñ grafikterı
+- Diffuziyany esepteu üşın OKY-dyñ uaqytqa täueldılıgı
+- Tūtqyrlyqty esepteu üşın kerneu tenzorynyñ AKF-lary
+- Ötkızgıştıktı anyqtau üşın ion toğynyñ AKF-lary
+- Koordinaçiya sanyn anyqtau üşın RTF-nyñ grafikterı
 
 ## 🔬 Zertteletın jüyeler
 
  | TEE | $Li^+$ ion qūramy | $Na^+$ ion qūramy |
- | --- | ----------- | ---------- |
+ | --- | --- | --- |
  | DMA | $LiTFSI$ : $N,N-Dimethylacetamide$ = 1:4 | $NaTFSI$ : $N,N-Dimethylacetamide$ = 1:4 |
  | DMPU | $LiTFSI$ : $N,N′-Dimethylpropyleneurea$ = 1:4 | $NaTFSI$ : $N,N′-Dimethylpropyleneurea$ = 1:4 |
  | FNMA | $LiTFSI$ : $N-methyl trifluoroacetamide$ = 1:4 | $NaTFSI$ : $N-methyl trifluoroacetamide$ = 1:4 |
@@ -242,7 +305,7 @@ Sonymen qatar, ärbır jüyenıñ ädepkı JSON konfiguraçiyalyq faily bar.
 ├── data/    # PDB ärı SDF faildary
 │   ├── separate/    # Jeke molekulalardyñ PDB jäne SDF faildary
 │   └── mix/    # Qosyndy PDBsı ärı Packmol engızu faily
-├── src_code/    # Negızgı logika
+├── src/    # Negızgı logika
 │   ├── preparation/    # Molekulalardy dayindau ärı qaptau
 │   ├── simulation/    # MD simülaçiyalary (NPT/NVT)
 │   ├── analysis/    # Qasietterdı esepteu 
@@ -299,8 +362,8 @@ Sonymen qatar, ärbır jüyenıñ ädepkı JSON konfiguraçiyalyq faily bar.
 ├── LICENCE    # MIT Liçenziyasy
 ├── theory.md    # Teoretikalyq negızı men teñdeuler (ağylşynşa)
 ├── README.md    # Ağylşynşa README
-├── theory.qz.md    # Teoretikalyq negızı men teñdeuler (qazaqşa)
-└── README.qz.md    # Qazaqşa README
+├── theory.kk.md    # Teoretikalyq negızı men teñdeuler (qazaqşa)
+└── README.kk.md    # Qazaqşa README
 ```
 
 ## 🧩 Jaña konfiguraçiyalardy jasau
@@ -370,7 +433,7 @@ python config_builder.py
 - `*.csv` ── NPT simülaçiyalardağy termodinamikalyq mälımet (potençiyal energiyasy, temperaturasy, kölemı) ärı taldau nätijelerı (diffuziya, ötkızgıştık, tūtqyrlyq, tağy basqa)
 - `*.dcd` ── Trayektoriya faildary (Är kadrdağy atom koordinattary)
 - `*.npz` ── Är kadrdağy kerneu tenzory / İondyq tok
-- `*.png` ── Grafikter (MSD, RDF, tağy basqa)
+- `*.png` ── Grafikter (OKY, RTF, tağy basqa)
 
 ## 🧠 Simülaçiya ädistemesı
 Molekularlyq dinamika simülaçiyalary OpenMM/OpenFF kömegımen oryndalady
@@ -379,7 +442,7 @@ Molekularlyq dinamika simülaçiyalary OpenMM/OpenFF kömegımen oryndalady
 - NVT simülaçiyasy öndırıs mälımetın jinau üşın `NoseHooverIntegrator`-dy qoldanady.
 - NPT simülaçiyasy jüyenıñ tyğyzdyğyn tepe-teñdıru ärı tepe-teñdık simülaçiya kölemın alu üşın qajet.
 - NVT simülaçiyasy tepe-teñdıkke keltırılgen kölemde traektoriya, kerneu tenzory jäne iondyq tok mälimetterın jinap, transporttyq qasietterdı taldau üşın jürgızıledı.
-- GPU-men jedeldetu CUDA arqyly qoldaudy taba alady.
+- GP-men jedeldetu CUDA arqyly qoldaudy taba alady.
 
 ## ⚖️ Liçenziya
 Osy joba MIT liçenziyasymen liçenziyalanğan. Tolyq aqparat üşın [LICENCE](LICENCE) failyn qarap şyğyñyz
