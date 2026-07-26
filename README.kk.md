@@ -240,7 +240,7 @@ python main.py sweep --config mixtures/dma/dry/li_config.json --sim_count 1 --te
 | `--prep_count` | `int` | Packmol-dyñ kezdeisoq sany üşın äzırleu retı |
 
 ### Simülaçiyanyñ basyp jazu jalauşalary
-*(Valid for `run_all`, `sweep`, and `simulate`)*
+*(`run_all`, `sweep`, pen `simulate` üşın dūrys)*
 
 | Jalauşa | Tip | Sipattama | Ädepkı mänı |
 | --- | --- | --- | --- |
@@ -254,7 +254,7 @@ python main.py sweep --config mixtures/dma/dry/li_config.json --sim_count 1 --te
 | `--sim_count` | `int` | NPT kezdeisoq sany üşın simülaçiya retı | Naqty türde belgıleu qajet |
 
 ### Taldau & Grafik jalauşalary
-*(Valid for `analyse` and `plot`)*
+*(`analyse` men `plot` üşın dūrys)*
 
 | Jalauşa | Tip | Sipattama | Ädepkı mänı |
 | --- | --- | --- | --- |

@@ -3,6 +3,7 @@ import json
 import logging
 from pathlib import Path
 from logging import Logger
+from typing import Literal
 from textwrap import dedent
 from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
 from src.utils.vol_csv import load_csv_scalar, calc_vol_nm3
@@ -53,6 +54,23 @@ def add_sim_only_args(parsers: list) -> None:
     for parser in parsers:
         for flag, val_type, val_key, help_text in data_args:
             parser.add_argument(flag, type=val_type, help=help_text)
+
+
+def add_count_arg(parsers: list, mode: Literal["prepare", "simulate"]) -> None:
+    """
+    The helper function to specify the prep_count OR sim_count
+    """
+    for parser in parsers:
+        if mode == "prepare":
+            parser.add_argument(
+                "--prep_count", type=int, required=True,
+                help="The preparation count for the random seed of packmol"
+            )
+        else:
+            parser.add_argument(
+                "--sim_count", type=int, required=True,
+                help="The simulation count for NPT random seed"
+            )
 
 
 def add_an_plot_args(parsers: list) -> None:
@@ -193,9 +211,9 @@ def execute_plot(
         logger.info(f"{'=' * 5} Plotting MSD for {resname} {'=' * 5}")
         plot_msd(active_json, resname)
     logger.info(f"{'=' * 5} Plotting ACF of the stress tensor {'=' * 5}")
-    plot_autocorr(active_json, mode="viscosity")
+    plot_autocorr(active_json, mode="stress")
     logger.info(f"{'=' * 5} Plotting ACF of the ionic current {'=' * 5}")
-    plot_autocorr(active_json, mode="conductivity")
+    plot_autocorr(active_json, mode="current")
     logger.info(f"{'=' * 5} Plotting running electrolytic conductivity {'=' * 5}")
     plot_gk_conductivity(active_json)
     logger.info(f"{'=' * 5} Plotting running shear viscosity {'=' * 5}")
@@ -300,28 +318,10 @@ def main():
     p = {
         name: subparsers.add_parser(name, help=desc, epilog=epilogue_text, parents=[base_parser]) for name, desc in commands.items()
     }
+    add_count_arg([p["prepare"], p["run_all"]], mode="prepare")
+    add_count_arg([p["simulate"], p["sweep"], p["run_all"]], mode="simulate")
     add_sim_only_args([p["simulate"], p["sweep"], p["run_all"]])
     add_an_plot_args([p["analyse"], p["plot"], p["run_all"], p["sweep"]])
-    p["prepare"].add_argument(
-        "--prep_count", type=int, required=True,
-        help="The preparation count for the random seed of packmol"
-    )
-    p["run_all"].add_argument(
-        "--prep_count", type=int, required=True,
-        help="The preparation count for the random seed of packmol"
-    )
-    p["simulate"].add_argument(
-        "--sim_count", type=int, required=True,
-        help="The simulation count for NPT random seed"
-    )
-    p["run_all"].add_argument(
-        "--sim_count", type=int, required=True,
-        help="The simulation count for NPT random seed"
-    )
-    p["sweep"].add_argument(
-        "--sim_count", type=int, required=True,
-        help="The simulation count for NPT random seed"
-    )
     args = parser.parse_args()
     origin_path = Path(args.config)
     if origin_path.is_file():

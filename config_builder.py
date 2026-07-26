@@ -47,8 +47,8 @@ if check_schema(compos=components, check_pdb_sdf=False):
         "molecules": components,
         "simulation": {
             "temperature_K": 298.15, "pressure_bar": 1.0, "dt_ps": 0.002,
-            "friction_inv_ps": 1.0,  "data_freq": 100,
-            "npt_steps": 1000000, "nvt_steps": 10000000,
+            "friction_inv_ps": 1.0,  "data_freq": 10,
+            "npt_steps": 1000000, "nvt_steps": 25000000,
         },
         "preparation": {
             "guess_vol_nm3": 0,
