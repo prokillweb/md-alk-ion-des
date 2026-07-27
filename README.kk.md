@@ -34,7 +34,7 @@ Būl joba GP-men üdetılgen molekularlyq dinamika (MD) simülaçiyalary arqyly 
 - $Li^+$ jäne $Na^+$ TEE elektrolit jüyelerıne qoldau
 - Avtomattandyrylğan dayindau → simülaçiya → taldau → grafik konveyeri
 - NPT jäne NVT ansamblderı
-- RTF-ny, OKY-ny, ötkızgıştıktı, jäne tutqyrlyqty taldau
+- RÜF-ny, OKY-ny, ötkızgıştıktı, jäne tutqyrlyqty taldau
 - JSON negızınde konfiguraçiyalauğa bolatyn jüyeler
 - OpenMM/OpenFF integraçiyasy
 
@@ -167,6 +167,14 @@ condacolab.install()
 
 Simülaçiyalardy ärturlı TEE jüyelerı üşın jürgızu üşın sız `mixtures/dma/dry/li_config.json` fail jolyn basqa konfiguraçiyalyq failymen almastyra alasyz.
 
+> 🌐 **Tıl nūsqaulyğy** 
+> Ädepkı jağdaida PJİ ağylşyn tılınde jūmys ısteidı. Terminal interfeisın, interaktivtı sūrau qadamdaryn jäne anyqtama mäzırlerın qazaq tılıne auystyru üşın `--lang kk` jalauşasyn qosyñyz.
+> 
+> ```bash
+> python main.py --lang kk --help
+> python main.py --lang kk prepare --help
+> ```
+
 Tolyq konveyerdı (dayindau → simülaçiya → taldau → grafik syzu) bırden jürgızu üşın tömendegı komandany qoldanyñyz:
 ```bash
 python main.py run_all --config mixtures/dma/dry/li_config.json --prep_count 1 --sim_count 1
@@ -229,9 +237,10 @@ python main.py sweep --config mixtures/dma/dry/li_config.json --sim_count 1 --te
 
 ### Negızgı jalauşa
 
-| Jalauşa | Tip | Sipattama |
+| Jalauşa | Tip | Sipattama | Ädepkı mänı |
 | --- | --- | --- |
-| `--config` | `str` | JSON konfiguraçiyasynyñ fail joly |
+| `--config` | `str` | JSON konfiguraçiyasynyñ fail joly | Naqty türde belgıleu qajet |
+| `--lang` | `str` | PJİ-nyñ tılı ('en' nemese 'kk') | 'en' |
 
 ### Dayindau jalauşasy
 
@@ -258,7 +267,7 @@ python main.py sweep --config mixtures/dma/dry/li_config.json --sim_count 1 --te
 
 | Jalauşa | Tip | Sipattama | Ädepkı mänı |
 | --- | --- | --- | --- |
-| `--rdf_pair` | `str` | RTF-tı esepteu üşın atom jūptaryn belgıleu (e.g., `--rdf_pair LIT TFS:N1`) | None |
+| `--rdf_pair` | `str` | RÜF-tı esepteu üşın atom jūptaryn belgıleu (e.g., `--rdf_pair LIT TFS:N1`) | None |
 
 </details>
 
@@ -275,14 +284,14 @@ NPT/NVT sımülaçıyalary alğan aqparatqa negızdelip, är türlı qasıetterd
 - Tūtqyrlyqty esepteu üşın kerneu tenzorynyñ komponentterı
 - Özdık diffuziya koeffiçientterı üşın OKY
 - Ötkızgıştıktı esepteu üşin ion toğynyñ AKF-lary
-- Koordinaçiya sanyn taldau üşın RTF
+- Koordinaçiya sanyn taldau üşın RÜF
    
 ### 📈 4. Grafik syzu
 Nätijelerdı vizualizaçiyalau üşın grafikterdı jasap alu:
 - Diffuziyany esepteu üşın OKY-dyñ uaqytqa täueldılıgı
 - Tūtqyrlyqty esepteu üşın kerneu tenzorynyñ AKF-lary
 - Ötkızgıştıktı anyqtau üşın ion toğynyñ AKF-lary
-- Koordinaçiya sanyn anyqtau üşın RTF-nyñ grafikterı
+- Koordinaçiya sanyn anyqtau üşın RÜF-nyñ grafikterı
 
 ## 🔬 Zertteletın jüyeler
 
@@ -375,6 +384,12 @@ Jalğastyru üşın tömendegı komandany oryndañyz:
 python config_builder.py
 ```
 
+Qazaq tılındegı nūsqamen paidalanu üşın tömendegı komandany oryndañyz
+
+```python
+python config_builder.py --lang kk
+```
+
 İnteraktivtı terminal molekularlyq qūramdy anyqtau üderısınde bağyt-bağdar beredı, al ädepkı simülaçiya parametrlerı jäne şyğaru joldary avtomattı türde ornatylady. Sız simülaçiya parametrlerın qajet bolsa `simulate` komandasyn qoldanyp jasalğan JSON failyn özgerte alasyz.
 
 ## ⚙️ Konfiguraçiyalyq faildar
@@ -433,7 +448,7 @@ python config_builder.py
 - `*.csv` ── NPT simülaçiyalardağy termodinamikalyq mälımet (potençiyal energiyasy, temperaturasy, kölemı) ärı taldau nätijelerı (diffuziya, ötkızgıştık, tūtqyrlyq, tağy basqa)
 - `*.dcd` ── Trayektoriya faildary (Är kadrdağy atom koordinattary)
 - `*.npz` ── Är kadrdağy kerneu tenzory / İondyq tok
-- `*.png` ── Grafikter (OKY, RTF, tağy basqa)
+- `*.png` ── Grafikter (OKY, RÜF, tağy basqa)
 
 ## 🧠 Simülaçiya ädistemesı
 Molekularlyq dinamika simülaçiyalary OpenMM/OpenFF kömegımen oryndalady

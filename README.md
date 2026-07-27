@@ -164,6 +164,14 @@ Because `condacolab` restarts the notebook kernel, Colab loses track of your act
 
 You can replace the `mixtures/dma/dry/li_config.json` path with any other system configuration file to run simulations for different DES systems.
 
+> 🌐 **Note on language** 
+> By default, the CLI uses english language. You can pass `--lang kk` to toggle the full terminal interface, interactive prompt steps, and help menus into kazakh language.
+> 
+> ```bash
+> python main.py --lang kk --help
+> python main.py --lang kk prepare --help
+> ```
+
 To run the full pipeline (preparation → simulation → analysis → plotting), execute the following command:
 
 ```bash
@@ -197,7 +205,7 @@ Additionally, if you want to run the same system with different parameters (e.g.
 python main.py sweep --config mixtures/dma/dry/li_config.json --sim_count 1 --temp 328
 ```
 
-## 🎮 CLI Commands Reference
+## 🎮 CLI Commands Reference 
 Every command requires the `--config` argument to specify the system configuration file, but each command has its own specific parameters and flags.
 
 <details>
@@ -227,9 +235,10 @@ Every command requires the `--config` argument to specify the system configurati
 
 ### Core Flags
 
-| Flag | Type | Description |
+| Flag | Type | Description | Default |
 | --- | --- | --- |
-| `--config` | `str` | Path to the JSON configuration file for the system. |
+| `--config` | `str` | Path to the JSON configuration file for the system. | Must be explicitly specified |
+| `--lang` | `str` | CLI language ('en' or 'kk') | 'en' |
 
 ### Preparation Flags
 
@@ -369,6 +378,12 @@ To proceed, run the following command:
 
 ```python
 python config_builder.py
+```
+
+To use kazakh version, run the following command:
+
+```python
+python config_builder.py --lang kk
 ```
 
 An interactive prompt will guide you through the process of specifying the molecular composition, while the default simulation parameters and output paths will be automatically set. You can also modify the generated JSON file with `simulate` subcommand to adjust simulation parameters as needed.

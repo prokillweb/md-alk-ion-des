@@ -135,8 +135,8 @@ $$\mathrm{KS} = \int_0^{r_c} 4\pi r^2 g(r) \rho dr$$
 
 mūndağy:
 
-- $r_c$ — radialdy taralu funkçiyasynyñ bırınşı minimum qaşyqtyğy
-- $g(r)$ — tyğyzdyqtyñ ortaşa mänmen salystyrğanda negızgı bölşekten qaşyqtagan saiyn özgeruın sipattaityn radialdy taralu funkçiyasy
+- $r_c$ — radialdy ülestırım funkçiyasynyñ bırınşı minimum qaşyqtyğy
+- $g(r)$ — tyğyzdyqtyñ ortaşa mänmen salystyrğanda negızgı bölşekten qaşyqtagan saiyn özgeruın sipattaityn radialdy ülestırım funkçiyasy
 - $\rho$ — jüyedegı bölşekterdıñ sandyq tyğyzdyğy ($N/V$ dep anyqtalady, mūndağy $N$ — bölşekter sany, $V$ — jüye kölemı)
 
 ### Qoldanysy
