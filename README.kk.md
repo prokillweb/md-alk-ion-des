@@ -267,7 +267,7 @@ python main.py sweep --config mixtures/dma/dry/li_config.json --sim_count 1 --te
 
 | Jalauşa | Tip | Sipattama | Ädepkı mänı |
 | --- | --- | --- | --- |
-| `--rdf_pair` | `str` | RÜF-tı esepteu üşın atom jūptaryn belgıleu (e.g., `--rdf_pair LIT TFS:N1`) | None |
+| `--rdf_pair` | `str` | RÜF-tı esepteu üşın atom jūptaryn belgıleu (mysaly `--rdf_pair LIT TFS:N1`) | None |
 
 </details>
 
@@ -364,6 +364,7 @@ Sonymen qatar, ärbır jüyenıñ ädepkı JSON konfiguraçiyalyq faily bar.
 │           ├── files/
 │           └── plots/
 ├── main.py  
+├── locales.py    # Tıl sözdıgı (Ağylşynşa, Qazaqşa)
 ├── config_builder.py   # JSON konfiguraçiyasyn jasau
 ├── environment.yml    # Conda/Micromamba ortasy
 ├── requirements.txt    # Pip täueldılıkterı

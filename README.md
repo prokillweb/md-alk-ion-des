@@ -360,6 +360,7 @@ Furthermore, each system has its own default JSON configuration file.
 │           ├── files/
 │           └── plots/
 ├── main.py  
+├── locales.py    # Language dictionary (EN, KK)
 ├── config_builder.py   # JSON configuration builder
 ├── environment.yml    # Conda/Micromamba environment
 ├── requirements.txt    # Pip dependencies

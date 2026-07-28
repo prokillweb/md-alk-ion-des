@@ -4,7 +4,7 @@ import logging
 from pathlib import Path
 from logging import Logger
 from typing import Literal
-from textwrap import dedent
+from locales import langs_dict
 from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
 from src.utils.vol_csv import load_csv_scalar, calc_vol_nm3
 from src.utils.quick_retr import (
@@ -27,21 +27,24 @@ from src.plotting.conductivity import plot_gk_conductivity
 from src.plotting.viscosity import plot_gk_viscosity
 
 
+chosen_lang = "en"
+if "--lang" in sys.argv:
+    try:
+        lang_index = sys.argv.index("--lang")
+        lang_val = sys.argv[lang_index + 1]
+        if lang_val in ["en", "kk"]:
+            chosen_lang = lang_val
+    except (ValueError, IndexError):
+        pass
+t = langs_dict[chosen_lang]
 data_args = [
-    ("--npt_steps", int, "npt_steps",
-     "The number of steps for NPT (default: 100000)"),
-    ("--nvt_steps", int, "nvt_steps",
-     "The number of steps for NVT (default: 100000)"),
-    ("--temp", float, "temperature_K",
-     "The temperature [K] (default: 298.15)"),
-    ("--pres", float, "pressure_bar",
-     "The pressure [bar] (default: 1.0)"),
-    ("--fric", float, "friction_inv_ps",
-     "The friction coefficient [inv ps] (default: 1.0)"),
-    ("--dt", float, "dt_ps",
-     "The timestep [ps] (default: 0.002)"),
-    ("--data_freq", int, "data_freq",
-     "The frequency of recording data (default: 100)")
+    ("--npt_steps", int, "npt_steps", t["sim_args"]["npt_steps"]),
+    ("--nvt_steps", int, "nvt_steps", t["sim_args"]["nvt_steps"]),
+    ("--temp", float, "temperature_K", t["sim_args"]["temp"]),
+    ("--pres", float, "pressure_bar", t["sim_args"]["pres"]),
+    ("--fric", float, "friction_inv_ps", t["sim_args"]["fric"]),
+    ("--dt", float, "dt_ps", t["sim_args"]["dt"]),
+    ("--data_freq", int, "data_freq", t["sim_args"]["data_freq"])
 ]
 
 
@@ -64,12 +67,12 @@ def add_count_arg(parsers: list, mode: Literal["prepare", "simulate"]) -> None:
         if mode == "prepare":
             parser.add_argument(
                 "--prep_count", type=int, required=True,
-                help="The preparation count for the random seed of packmol"
+                help=t["prep_count_help"]
             )
         else:
             parser.add_argument(
                 "--sim_count", type=int, required=True,
-                help="The simulation count for NPT random seed"
+                help=t["sim_count_help"]
             )
 
 
@@ -82,7 +85,7 @@ def add_an_plot_args(parsers: list) -> None:
     for parser in parsers:
         parser.add_argument(
             "--rdf_pair", type=str, nargs=2, default=None,
-            help="Two residue names for RDF pair. For specific atoms, use RES:ATOM (e.g. --rdf_pair LIT TFS:N1)"
+            help=t["rdf_pair_help"]
         )
 
 
@@ -236,12 +239,12 @@ def execute_finalise(
     - logger: The logger for logging messages.
     """
     print("=" * 50)
-    print("ALL PLOTS GENERATED! Please inspect your results directory.")
+    print(t["ui"]["prompt"])
     print("=" * 50)
-    start_visco = float(input("Input the start fraction for viscosity: "))
-    end_visco = float(input("Input the end fraction for viscosity: "))
-    start_cond = float(input("Input the start fraction for conductivity: "))
-    end_cond = float(input("Input the end fraction for conductivity: "))
+    start_visco = float(input(t["ui"]["prompt_visco_st"]))
+    end_visco = float(input(t["ui"]["prompt_visco_end"]))
+    start_cond = float(input(t["ui"]["prompt_conduc_st"]))
+    end_cond = float(input(t["ui"]["prompt_conduc_end"]))
     if not (0 <= start_visco < end_visco <= 1) or not (0 <= start_cond < end_cond <= 1):
         logger.error("Invalid fractions: must have 0 <= start < end <= 1")
         sys.exit(1)
@@ -288,36 +291,27 @@ def execute_finalise(
 
 
 def main():
-    base_parser = ArgumentParser(add_help=False)
-    base_parser.add_argument(
-        "--config", type=str, required=True,
-        help="The path to the JSON config file (required)"
-    )
-    epilogue_text = dedent("""
-    Acronyms used: RDF = Radial Distribution Function
-    ACF = Autocorrelation Function MSD = Mean Squared Displacement
-    GK = Green-Kubo NE = Nernst-Einstein
-    """).strip()
+    epilogue_text = t["epilogue"]
     parser = ArgumentParser(
-        description="The unified interface for running the programme",
+        description=t["main_desc"],
         epilog=epilogue_text,
         formatter_class=RawDescriptionHelpFormatter,
     )
-    subparsers = parser.add_subparsers(
-        dest="command", help="The subcommand help", required=True
+    parser.add_argument(
+        "--lang", choices=["en", "kk"], default="en",
+        help="Language selection / Tıldı tañdau"
     )
-    commands = {
-        "run_all": "The command for running the full pipeline sequentially",
-        "sweep": "The command for skipping preparation and running the pipeline",
-        "prepare": "The command for preparation and packing of molecules",
-        "simulate": "The command for NPT and NVT simulations",
-        "analyse": "The command for performing analysis",
-        "plot": "The command for plotting properties",
-        "finalise": "The command for acquiring final properties"
-    }
+    subparsers = parser.add_subparsers(dest="command", required=True)
     p = {
-        name: subparsers.add_parser(name, help=desc, epilog=epilogue_text, parents=[base_parser]) for name, desc in commands.items()
+        name: subparsers.add_parser(
+            name, help=desc, epilog=epilogue_text
+        ) for name, desc in t["commands"].items()
     }
+    for cmd_parser in p.values():
+        cmd_parser.add_argument(
+            "--config", type=str, required=True,
+            help=t["config_help"]
+        )
     add_count_arg([p["prepare"], p["run_all"]], mode="prepare")
     add_count_arg([p["simulate"], p["sweep"], p["run_all"]], mode="simulate")
     add_sim_only_args([p["simulate"], p["sweep"], p["run_all"]])

@@ -72,11 +72,11 @@ $$\sigma_{\mathrm{NE}} = \frac{e^2}{V k_B T}\sum_{i=1}^{N} z_i^2 D_i N_i$$
 
 mūndağy:
 
-- $e$ — elementarlyq zaryad
+- $e$ — elementarlyq zariyad
 - $V$ — jüie kölemı
 - $k_B$ — Bolsman tūraqtysy
 - $T$ — temperatura
-- $z_i$ — $i$-ion türınıñ zaryad sany (proton zaryad bırlıgınde)
+- $z_i$ — $i$-ion türınıñ zariyad sany (proton zariyad bırlıgınde)
 - $D_i$ — $i$-ion türınıñ özdık diffuzia koeffiçientı
 - $N_i$ — jüyedegı $i$-türıne jatatyn iondar sany
 
@@ -92,7 +92,7 @@ $$\mathbf{J}(t) = \sum_{i=1}^{N} q_i \mathbf{v}_i(t)$$
 
 mūndağy:
 
-- $q_i$ — $i$-ion türınıñ zaryady (Kulon)
+- $q_i$ — $i$-ion türınıñ zariyady (Kulon)
 - $\mathbf{v}_i(t)$ — $t$ uaqytyndağy $i$-ionnyñ jyldamdyğy
 
 Negızı, Grın-Kubo integraly şektelgen uaqyt korreliyaçiya aralyğynda anyqtalady.
@@ -127,7 +127,7 @@ Negızı, Grın-Kubo integraly şektelgen uaqyt korreliyaçiya aralyğynda anyqt
 
 ### Qoldanysy
 
-Kerneu tensorynyñ diagonalqy emes qūrauşylarynyñ avtokorrelaçiyalyq funkçiyasyn ıntegraldau arqyly Grın-Kubo ädısımen tūtqyrlyqty esepteu.
+Kerneu tensorynyñ diagonalqy emes qūrauşylarynyñ avtokorreliyaçiyalyq funkçiyasyn ıntegraldau arqyly Grın-Kubo ädısımen tūtqyrlyqty esepteu.
 
 ## Koordinaçiyalyq san
 
@@ -152,21 +152,21 @@ $$t_i = \frac{{z_i}^2 D_i N_i}{\sum_{j=1}^{M} {z_j}^2 D_j N_j}$$
 mūndağy:
 
 - $t_i$ — $i$-ion türınıñ tasymaldau sany
-- $z_i$ — $i$-ion türınıñ zaryad sany
+- $z_i$ — $i$-ion türınıñ zariyad sany
 - $D_i$ — $i$-ion türınıñ özdık diffuzia koeffiçientı
 - $N_i$ — jüyedegı $i$-түріне jatatyn iondar sany
 - $M$ — jüyedegı ion түрlerınıñ jalpy sany
 
 ## Viner-Hınçın teoremasy
 
-Viner-Hınçın teoremasy boiynşa staçionarlyq kezdeisoq üderıstıñ quat spektrlyq tyğyzdyğy (QST) onyñ avtokorrelaçiyalyq funkçiyasynyñ Furie türlendıruı retınde anyqtalady. 
+Viner-Hınçın teoremasy boiynşa staçionarlyq kezdeisoq üderıstıñ quat spektrlyq tyğyzdyğy (QST) onyñ avtokorreliyaçiyalyq funkçiyasynyñ Furie türlendıruı retınde anyqtalady. 
 
 $$S(\omega) = \int_{-\infty}^{\infty} R(\tau) e^{-i \omega \tau} d\tau$$
 
 mūndağy:
 
 - $S(\omega)$ — $\omega$ būryştyq jiılıgındegı quat spektrlyq tyğyzdyğy
-- $R(\tau)$ — $\tau$ uaqyt yğysuyndağy avtokorrelaçiyalyq funkçiyasy
+- $R(\tau)$ — $\tau$ uaqyt yğysuyndağy avtokorreliyaçiyalyq funkçiyasy
 
 Negızı, staçionarlyq üderıs üşın quat spektrlyq tyğyzdyğy şektelgen uaqyt qatary Furie türlendıruınıñ modulınıñ kvadraty retınde tabylady. Matematikalyq tūrğydan būl osylai esepteledı:
 
@@ -177,15 +177,15 @@ mūndağy:
 - $x(t)$ — bastapqy uaqyt qatarynyñ mälımetterı
 - $\mathcal{F}\{x(t)\}$ — $x(t)$ funkçiyasynyñ Furie türlendıruı
 
-Berılgen täsıl avtokorrelaçiyalyq funkçiyany quat spektrlyq tyğyzdyğyna kerı Furie türlendıruın jürgızu arqyly esepteuge, al onyñ özın Jyldam Furie Türlendıruı (JFT) algoritmderınıñ kömegımen tiımdı türde anyqtauğa mümkındık beredı.
+Berılgen täsıl avtokorreliyaçiyalyq funkçiyany quat spektrlyq tyğyzdyğyna kerı Furie türlendıruın jürgızu arqyly esepteuge, al onyñ özın Jyldam Furie Türlendıruı (JFT) algoritmderınıñ kömegımen tiımdı türde anyqtauğa mümkındık beredı.
 
 $$R(\tau) = \mathcal{F}^{-1}\{S(\omega)\}$$
 
 mūndağy:
 
-- $R(\tau)$ — $\tau$ uaqyt yğysuyndağy avtokorrelaçiyalyq funkçiyasy
+- $R(\tau)$ — $\tau$ uaqyt yğysuyndağy avtokorreliyaçiyalyq funkçiyasy
 - $\mathcal{F}^{-1}\{S(\omega)\}$ — $S(\omega)$ quat spektrlyq tyğyzdyğynyñ kerı Furie türlendıruı
 
 ### Qoldanysy
 
-Viner-Hınçın teoremasynyñ kömegımen kerneu tensory qūrauşylarynyñ jäne iondyq tok tyğyzdyğynyñ avtokorrelaçiyalyq funkçiyalaryn tiımdı türde anyqtauğa bolady, būl Grın-Kubo ädısımen tūtqyrlyqty jäne ötkızgıştıkterdı jyldam esepteuge mümkındık beredı.
+Viner-Hınçın teoremasynyñ kömegımen kerneu tensory qūrauşylarynyñ jäne iondyq tok tyğyzdyğynyñ avtokorreliyaçiyalyq funkçiyalaryn tiımdı türde anyqtauğa bolady, būl Grın-Kubo ädısımen tūtqyrlyqty jäne ötkızgıştıkterdı jyldam esepteuge mümkındık beredı.

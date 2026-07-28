@@ -1,33 +1,31 @@
 from src.utils.validator import check_schema
+from argparse import ArgumentParser
+from locales import langs_dict
 from pathlib import Path
 import json
 import re
-N = int(input("Enter the number of unique components: "))
+langs_parser = ArgumentParser(add_help=False)
+langs_parser.add_argument(
+    "--lang", choices=["en", "kk"], default="en"
+)
+lang_args, _ = langs_parser.parse_known_args()
+t = langs_dict[lang_args.lang]["builder"]
+N = int(input(t["question"]))
 components = []
 for i in range(N):
-    print("-" * 50)
-    smiles = input(
-        f"The SMILES string for component (str) {i + 1}/{N}: "
-    )
-    num = int(
-        input(f"The number of species for component (int) {i + 1}/{N}: ")
-    )
-    charge = int(
-        input(f"The charge (proton units) for component (int) {i + 1}/{N}: ")
-    )
-    name = input(
-        f"The molecule name for component (str){i + 1}/{N}: "
-    )
-    residue = input(
-        f"Unique resname for component (str) {i + 1}/{N}: "
-    )
+    print("-" * 75)
+    smiles = input(f"{t['smiles']} {i + 1}/{N}: ")
+    num = int(input(f"{t['number']} {i + 1}/{N}: "))
+    charge = int(input(f"{t['charge']} {i + 1}/{N}: "))
+    name = input(f"{t['name']} {i + 1}/{N}: ")
+    residue = input(f"{t['resname']} {i + 1}/{N}: ")
     mol_data = {
         "smiles": smiles, "mol_name": name, "number": num, "resname": residue,
         "pdb_path": "", "sdf_path": "", "charge": charge
     }
     components.append(mol_data)
 if check_schema(compos=components, check_pdb_sdf=False):
-    print(f"{'-' * 20} Molecules are valid! {'-' * 20}")
+    print(f"{'-' * 20}{t['feedback']} {'-' * 20}")
     mode = "dry"
     prefix = "metal"
     for mol in components:
@@ -39,7 +37,7 @@ if check_schema(compos=components, check_pdb_sdf=False):
                 prefix = match_pref.group(1).lower()
             else:
                 prefix = mol["mol_name"]
-    solvent = input("Enter the solvent name: ").lower()
+    solvent = input(t['solvent']).lower()
     system_name = f"{prefix}_{solvent}_{mode}"
     json_file = {
         "system_name": system_name,
