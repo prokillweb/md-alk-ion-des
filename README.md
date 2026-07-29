@@ -169,7 +169,7 @@ You can replace the `mixtures/dma/dry/li_config.json` path with any other system
 > 
 > ```bash
 > python main.py --lang kk --help
-> python main.py --lang kk prepare --help
+> python main.py run_all --lang kk --help
 > ```
 
 To run the full pipeline (preparation → simulation → analysis → plotting), execute the following command:
@@ -236,7 +236,7 @@ Every command requires the `--config` argument to specify the system configurati
 ### Core Flags
 
 | Flag | Type | Description | Default |
-| --- | --- | --- |
+| --- | --- | --- | --- |
 | `--config` | `str` | Path to the JSON configuration file for the system. | Must be explicitly specified |
 | `--lang` | `str` | CLI language ('en' or 'kk') | 'en' |
 

@@ -27,7 +27,7 @@ langs_dict = {
             "nvt_steps": "Number of NVT simulation steps (default value: 25000000)",
             "temp": "Simulation temperature [K] (default value: 298.15)",
             "pres": "Simulation pressure [bar] (default value: 1.0)",
-            "fric": "Friction coefficient / Collision frequency [inv ps] (default value: 1.0)",
+            "fric": "Friction coefficient / Collision frequency [ps⁻¹] (default value: 1.0)",
             "dt": "Simulation time step [ps] (default value: 0.002)",
             "data_freq": "Frequency of data collection (default value: 10)"
         },
@@ -62,9 +62,9 @@ langs_dict = {
         "rdf_pair_help": "RÜF-tı esepteu üşın atom jūptaryn belgıleu (mysaly `--rdf_pair LIT TFS:N1`)",
         "commands": {
             "run_all": "Tolyq konveyerdı kezekpen jürgızu",
-            "sweep": "Ärtürlı simülaçiya parametrlerımen (mysaly, temperatura, qysym) simülaçiya, taldau jäne grafik syzu qadamdaryn oryndau.",
+            "sweep": "Ärtürlı simülaçiya parametrlerımen (mysaly, temperatura, qysym) simülaçiya, taldau jäne grafik syzu qadamdaryn oryndau",
             "prepare": "Jüyenı molekulalardy dayindau ärı qoraptau arqyly äzırleu",
-            "simulate": "MD simülaciyalaryn jürgızu (NPT men NVT)",
+            "simulate": "MD simülaçiyalaryn jürgızu (NPT men NVT)",
             "analyse": "Simülaçiyadan keyın qasietterdı esepteu",
             "plot": "Simülaçiyadan keyın grafikterdı syzu",
             "finalise": "Soñğy qasietterge qol jetu"
@@ -74,7 +74,7 @@ langs_dict = {
             "nvt_steps": "NVT simülaçiyasynyñ qadam sany (ädepkı mänı: 25000000)",
             "temp": "Simülaçiyanyñ temperaturasy [K] (ädepkı mänı: 298.15)",
             "pres": "Simülaçiyanyñ qysymy [bar] (ädepkı mänı: 1.0)",
-            "fric": "Üıkelıs koefficiyentı / Qaqtyğys jiılıgı [inv ps] (ädepkı mänı: 1.0)",
+            "fric": "Üıkelıs koeffiçientı / Qaqtyğys jiılıgı [ps⁻¹] (ädepkı mänı: 1.0)",
             "dt": "Simülaçiyanyñ uaqyt qadamy [ps] (ädepkı mänı: 0.002)",
             "data_freq": "Mälımet jinau jiılıgı (ädepkı mänı: 10)"
         },
@@ -89,7 +89,7 @@ langs_dict = {
             "question": "Bıregei qūramdastar sanyn engızıñız: ",
             "smiles": "SMILES joly (str)",
             "number": "Bölşekterdıñ sany (int)",
-            "charge": "Zariyad (proton bırlıgı) (int)",
+            "charge": "Zaryad (proton bırlıgı) (int)",
             "name": "Molekulanyñ atauy (str)",
             "resname": "Erekşe qaldyq atauy (str)",
             "feedback": "Molekulalar jaramdy!",
