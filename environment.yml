@@ -2,6 +2,7 @@ name: md-env
 channels:
   - conda-forge
 dependencies:
+  - python=3.11.15
   - ambertools=24.8
   - matplotlib-base=3.10.8
   - mdanalysis=2.10.0
