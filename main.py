@@ -6,6 +6,7 @@ from logging import Logger
 from typing import Literal
 from locales import langs_dict
 from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
+from src.utils.visual import run_pymol
 from src.utils.vol_csv import load_csv_scalar, calc_vol_nm3
 from src.utils.quick_retr import (
     quick_init_pack, retr_sim_and_out_data, parse_rdf_pair
@@ -290,6 +291,20 @@ def execute_finalise(
     calc_haven_ratio(active_json, ne_data, gk_data)
 
 
+def execute_visualise(active_json: str, logger: Logger) -> None:
+    """
+    The visualisation stage using PyMOL
+    - active_json: The path to the active JSON file which is used in pipeline
+    - logger: The logger for logging messages.
+    """
+    with open(active_json, "r") as f:
+        active_data = json.load(f)
+    pdb_path = active_data["mixture_path"]
+    dcd_path = active_data["output"]["nvt_dcd"]
+    logger.info(f"Visualising {pdb_path} with PyMOL")
+    run_pymol(pdb_file=pdb_path, dcd_file=dcd_path)
+
+
 def main():
     epilogue_text = t["epilogue"]
     parser = ArgumentParser(
@@ -369,6 +384,10 @@ def main():
         logger.info(f"{'=' * 5} Starting finalisation {'=' * 5}")
         execute_finalise(active_json, logger)
         logger.info(f"{'=' * 5} Finalisation completed {'=' * 5}")
+    elif args.command == "visualise":
+        logger.info(f"{'=' * 5} Starting visualisation {'=' * 5}")
+        execute_visualise(active_json, logger)
+        logger.info(f"{'=' * 5} Visualisation completed {'=' * 5}")
 
 
 if __name__ == "__main__":

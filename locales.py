@@ -14,13 +14,14 @@ langs_dict = {
         "sim_count_help": "Number of simulation runs for NPT random seed",
         "rdf_pair_help": "Specify the atom pair for RDF calculation (e.g., `--rdf_pair LIT TFS:N1`)",
         "commands": {
-            "run_all": "Runs the full pipeline sequentially",
-            "sweep": "Runs the simulation, analysis, and plotting steps with different simulation parameters (e.g., temperature, pressure, etc.)",
-            "prepare": "Prepares the system by creating and packing molecules",
-            "simulate": "Runs MD simulations (NPT and NVT)",
+            "run_all": "Run the full pipeline sequentially",
+            "sweep": "Run the simulation, analysis, and plotting steps with different simulation parameters (e.g., temperature, pressure, etc.)",
+            "prepare": "Prepare the system by creating and packing molecules",
+            "simulate": "Run MD simulations (NPT and NVT)",
             "analyse": "Post-simulation property calculations",
             "plot": "Post-simulation plotting",
-            "finalise": "Acquires final properties"
+            "finalise": "Acquire final properties",
+            "visualise": "Visualise the system via PyMOL with PDB and DCD"
         },
         "sim_args": {
             "npt_steps": "Number of NPT simulation steps (default value: 1000000)",
@@ -67,7 +68,8 @@ langs_dict = {
             "simulate": "MD simülaçiyalaryn jürgızu (NPT men NVT)",
             "analyse": "Simülaçiyadan keyın qasietterdı esepteu",
             "plot": "Simülaçiyadan keyın grafikterdı syzu",
-            "finalise": "Soñğy qasietterge qol jetu"
+            "finalise": "Soñğy qasietterge qol jetu",
+            "visualise": "Jüyenı PDB men DCD arqyly PyMOL-men körsetu"
         },
         "sim_args": {
             "npt_steps": "NPT simülaçiyasynyñ qadam sany (ädepkı mänı: 1000000)",
