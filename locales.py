@@ -13,9 +13,10 @@ langs_dict = {
         "prep_count_help": "Number of preparation run for packmol random seed",
         "sim_count_help": "Number of simulation runs for NPT random seed",
         "rdf_pair_help": "Specify the atom pair for RDF calculation (e.g., `--rdf_pair LIT TFS:N1`)",
+        "mol_style_help": "Define molecule 3D view style",
         "commands": {
             "run_all": "Run the full pipeline sequentially",
-            "sweep": "Run the simulation, analysis, and plotting steps with different simulation parameters (e.g., temperature, pressure, etc.)",
+            "sweep": "Run the simulation, analysis, and plotting steps with different simulation parameters e.g., temperature, pressure, etc",
             "prepare": "Prepare the system by creating and packing molecules",
             "simulate": "Run MD simulations (NPT and NVT)",
             "analyse": "Post-simulation property calculations",
@@ -61,9 +62,10 @@ langs_dict = {
         "prep_count_help": "Packmol-dyñ kezdeisoq sany üşın äzırleu retı",
         "sim_count_help": "NPT kezdeisoq sany üşın simülaçiya retı",
         "rdf_pair_help": "RÜF-tı esepteu üşın atom jūptaryn belgıleu (mysaly `--rdf_pair LIT TFS:N1`)",
+        "mol_style_help": "3D Molekula köru stilın belgıleu",
         "commands": {
             "run_all": "Tolyq konveyerdı kezekpen jürgızu",
-            "sweep": "Ärtürlı simülaçiya parametrlerımen (mysaly, temperatura, qysym) simülaçiya, taldau jäne grafik syzu qadamdaryn oryndau",
+            "sweep": "Ärtürlı simülaçiya parametrlerımen mysaly, temperatura, qysym simülaçiya, taldau jäne grafik syzu qadamdaryn oryndau",
             "prepare": "Jüyenı molekulalardy dayindau ärı qoraptau arqyly äzırleu",
             "simulate": "MD simülaçiyalaryn jürgızu (NPT men NVT)",
             "analyse": "Simülaçiyadan keyın qasietterdı esepteu",

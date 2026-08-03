@@ -291,18 +291,20 @@ def execute_finalise(
     calc_haven_ratio(active_json, ne_data, gk_data)
 
 
-def execute_visualise(active_json: str, logger: Logger) -> None:
+def execute_visualise(active_json: str, logger: Logger, args: Namespace) -> None:
     """
     The visualisation stage using PyMOL
     - active_json: The path to the active JSON file which is used in pipeline
     - logger: The logger for logging messages.
+    - args: The CLI argument containing style for 3D view
     """
     with open(active_json, "r") as f:
         active_data = json.load(f)
     pdb_path = active_data["mixture_path"]
     dcd_path = active_data["output"]["nvt_dcd"]
+    chosen_style = args.style
     logger.info(f"Visualising {pdb_path} with PyMOL")
-    run_pymol(pdb_file=pdb_path, dcd_file=dcd_path)
+    run_pymol(pdb_file=pdb_path, dcd_file=dcd_path, style=chosen_style)
 
 
 def main():
@@ -331,6 +333,10 @@ def main():
     add_count_arg([p["simulate"], p["sweep"], p["run_all"]], mode="simulate")
     add_sim_only_args([p["simulate"], p["sweep"], p["run_all"]])
     add_an_plot_args([p["analyse"], p["plot"], p["run_all"], p["sweep"]])
+    p["visualise"].add_argument(
+        "--style", choices=['sticks', 'ball-and-stick', 'spheres', 'lines'],
+        default="ball-and-stick", help="Style selection / Stildı tañdau"
+    )
     args = parser.parse_args()
     origin_path = Path(args.config)
     if origin_path.is_file():
@@ -386,7 +392,7 @@ def main():
         logger.info(f"{'=' * 5} Finalisation completed {'=' * 5}")
     elif args.command == "visualise":
         logger.info(f"{'=' * 5} Starting visualisation {'=' * 5}")
-        execute_visualise(active_json, logger)
+        execute_visualise(active_json, logger, args)
         logger.info(f"{'=' * 5} Visualisation completed {'=' * 5}")
 
 
