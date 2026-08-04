@@ -35,12 +35,35 @@ def run_pymol(
         start=1, stop=-1, max=2000, interval=stride
     )
     cmd.zoom("something")
+    cmd.color("grey", "something////C1")
+    cmd.color("grey", "something////C2")
+    cmd.color("grey", "something////C3")
+    cmd.color("grey", "something////C4")
+    cmd.color("yellow", "something////F1")
+    cmd.color("yellow", "something////F2")
+    cmd.color("yellow", "something////F3")
+    cmd.color("yellow", "something////F4")
+    cmd.color("yellow", "something////F5")
+    cmd.color("yellow", "something////F6")
+    cmd.color("orange", "something////S1")
+    cmd.color("orange", "something////S2")
+    cmd.select("LIT", "something//A//LI1")
     cmd.set("stick_ball", "off")
     if style == "ball-and-stick":
         cmd.set("stick_ball", "on")
+        cmd.set("stick_ball_ratio", 4.0)
+        cmd.set("stick_radius", 0.10)
+        cmd.set("stick_quality", 15)
         cmd.show_as("sticks", "something")
+        cmd.hide("spheres", "LIT")
+        cmd.show("nb_spheres", "LIT")
+        cmd.set("nb_spheres_size", 0.4, "LIT")
+    elif style == "spheres":
+        cmd.show_as("spheres", "something")
     else:
         cmd.show_as(style, "something")
+        cmd.hide("spheres", "LIT")
+        cmd.set("nb_spheres_size", 0.4, "LIT")
     try:
         while "something" in cmd.get_names("objects"):
             import time
