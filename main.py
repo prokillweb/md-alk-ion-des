@@ -291,9 +291,12 @@ def execute_finalise(
     calc_haven_ratio(active_json, ne_data, gk_data)
 
 
-def execute_visualise(active_json: str, logger: Logger, args: Namespace) -> None:
+def execute_visualise(
+    active_json: str, logger: Logger, args: Namespace
+) -> None:
     """
     The visualisation stage using PyMOL
+    Parameters:
     - active_json: The path to the active JSON file which is used in pipeline
     - logger: The logger for logging messages.
     - args: The CLI argument containing style for 3D view
@@ -303,8 +306,12 @@ def execute_visualise(active_json: str, logger: Logger, args: Namespace) -> None
     pdb_path = active_data["mixture_path"]
     dcd_path = active_data["output"]["nvt_dcd"]
     chosen_style = args.style
+    chosen_bg = args.bg_colour
     logger.info(f"Visualising {pdb_path} with PyMOL")
-    run_pymol(pdb_file=pdb_path, dcd_file=dcd_path, style=chosen_style)
+    run_pymol(
+        pdb_file=pdb_path, dcd_file=dcd_path,
+        bg_colour=chosen_bg, style=chosen_style
+    )
 
 
 def main():
@@ -336,6 +343,9 @@ def main():
     p["visualise"].add_argument(
         "--style", choices=['sticks', 'ball-and-stick', 'spheres', 'lines'],
         default="ball-and-stick", help="Style selection / Stildı tañdau"
+    )
+    p["visualise"].add_argument(
+        "--bg_colour", choices=['white', 'black'], default="black"
     )
     args = parser.parse_args()
     origin_path = Path(args.config)
