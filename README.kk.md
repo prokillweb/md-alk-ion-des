@@ -13,7 +13,7 @@ Tereñ evtektikalyq erıtkışter (TEE) negızınde litiy-ion jäne natriy-ion b
 - 📥 [Ornatu](#-ornatu)
 - ☁️ [Google Colab](#️-google-colab)
 - 🚀 [Tez arada bastau](#-tez-arada-bastau)
-- 🎮 [PJİ komandalardyñ anyqtamasy](#-pji̇-komandalardyñ-anyqtamasy)
+- 🎮 [PJİ pärmenderdıñ anyqtamasy](#-pji̇-pärmenderdıñ-anyqtamasy)
 - 📖 [Jalauşalardyñ Anyqtamasy](#-jalauşalardyñ-anyqtamasy)
 - 🔄 [Konveyer](#-konveyer)
 - 🔬 [Zertteletın jüyeler](#-zertteletın-jüyeler)
@@ -82,7 +82,7 @@ Būl ädıs barlyq jasalğan aqparatty bırjola saqtau üşın Google Drive (`My
 * Hardware Accelerator (Apparattyq üdetkış) bölımınen **T4 GPU** tañdap **Save** (Saqtau) batyrmasyn basyñyz
 
 #### 2. GP üdetıluın rastañyz
-CUDA draiverınıñ belsendılıgın astyndağy komandany jürgızu arqyly rastañyz:
+CUDA draiverınıñ belsendılıgın astyndağy pärmendı jürgızu arqyly rastañyz:
 ```bash
 !nvidia-smi
 ```
@@ -149,7 +149,7 @@ condacolab.install()
 ```
 
 ### 📌 Mañyzdy qadam: Jūmys katalogyna ötu
-`condacolab` bloknot yadrosyn qaita qosatyndyqtan, Colab sızdıñ belsendı qaltañyzdyñ jolyn joğaltyp alady. Kez kelgen skripterdı oryndamas būryn, tañdalğan ornatu ädısıne bailanysty tömendegı dūrys bağyttau komandasyn **mındettı türde** oryndauyñyz kerek.
+`condacolab` bloknot yadrosyn qaita qosatyndyqtan, Colab sızdıñ belsendı qaltañyzdyñ jolyn joğaltyp alady. Kez kelgen skripterdı oryndamas būryn, tañdalğan ornatu ädısıne bailanysty tömendegı dūrys bağyttau pärmenın **mındettı türde** oryndauyñyz kerek.
 
 **Eger sız 1-nşı ädıstı qoldansañyz (Google Drive):**
 ```bash
@@ -162,7 +162,7 @@ condacolab.install()
 ```
 ## 🚀 Tez arada bastau
 
-**Eskertu**: Tömendegı komandalar susyz DMA-LiTFSI jüyesıne arnalğan. 
+**Eskertu**: Tömendegı pärmender susyz DMA-LiTFSI jüyesıne arnalğan. 
 
 Simülaçiyalardy ärtürlı TEE jüyelerı üşın jürgızu üşın sız `mixtures/dma/dry/li_config.json` fail jolyn basqa konfiguraçiyalyq failymen almastyra alasyz.
 
@@ -174,11 +174,11 @@ Simülaçiyalardy ärtürlı TEE jüyelerı üşın jürgızu üşın sız `mixt
 > python main.py run_all --lang kk --help
 > ```
 
-Tolyq konveyerdı (dayindau → simülaçiya → taldau → grafik syzu) bırden jürgızu üşın tömendegı komandany qoldanyñyz:
+Tolyq konveyerdı (dayindau → simülaçiya → taldau → grafik syzu) bırden jürgızu üşın tömendegı pärmendı qoldanyñyz:
 ```bash
 python main.py run_all --config mixtures/dma/dry/li_config.json --prep_count 1 --sim_count 1
 ```
-Qadamdardy bölek-bölek jürgızu üşın tömendegı komandalardy qoldanyñyz:
+Qadamdardy bölek-bölek jürgızu üşın tömendegı pärmenderdı qoldanyñyz:
 ```bash
 # Dayindau qadamy
 python main.py prepare --config mixtures/dma/dry/li_config.json --prep_count 1
@@ -195,22 +195,27 @@ python main.py analyse --config mixtures/dma/dry/li_config.json
 # Grafik syzu qadamy
 python main.py plot --config mixtures/dma/dry/li_config.json
 ```
-4 qadamnan keyın soñğy qasietterdı alu üşın tömendegı komandany jürgıze alasyz:
+4 qadamnan keyın soñğy qasietterdı alu üşın tömendegı pärmendı jürgıze alasyz:
 ```bash
-# Finalizaçiyalau
+# Finalizaçiyalau qadamy
 python main.py finalise --config mixtures/dma/dry/li_config.json
 ```
-Qosymşa türde, eger sız sol jüyenı türlı parametrlermen (mysaly, temperatura) jürgızgıñız kelse `sweep` komandasyn da qoldana alasyz. Aitylğan komanda `prepare` qadamynan bas tartyp, `simulate`, `analyse`, jäne `plot` qadamdaryn jüyelı türde bırden jürgızedı.
+Qosymşa türde, eger sız sol jüyenı türlı parametrlermen (mysaly, temperatura) jürgızgıñız kelse `sweep` pärmenın de qoldana alasyz. Aitylğan pärmen `prepare` qadamynan bas tartyp, `simulate`, `analyse`, jäne `plot` qadamdaryn jüyelı türde bırden jürgızedı.
 ```bash
 # Dayindau qadamyn ötkızıp jıberıp, simülaçiya, taldau, jäne grafik syzu qadamdaryn bırden 328K-de jürgızuge bolady
 python main.py sweep --config mixtures/dma/dry/li_config.json --sim_count 1 --temp 328
 ```
+Qorytyndylai kele, eger sız jüyenı PyMOL PGİ arqyly vizualdağyñyz kelse, tömendegı pärmendı jürgıze alasyz:
+```bash
+# Vizualdau qadamy
+python main.py visualise --config mixtures/dma/dry/li_config.json --style spheres --bg_colour white
+```
 
-## 🎮 PJİ komandalardyñ anyqtamasy
-Är komanda `--config` jalauşasy arqyly jüyenıñ konfiguraçiyalyq failyn belgıleuge talap etedı, bıraq är komanda özınıñ arnaiy parametrlerın jäne jalauşalaryn qajet etedı.
+## 🎮 PJİ pärmenderdıñ anyqtamasy
+Är pärmen `--config` jalauşasy arqyly jüyenıñ konfiguraçiyalyq failyn belgıleuge talap etedı, bıraq är pärmen özınıñ arnaiy parametrlerın jäne jalauşalaryn qajet etedı.
 
 <details>
-<summary><b>Komandalardy men jalauşalardy köru (Keñeitu üşın basyñyz)</b></summary>
+<summary><b>Pärmenderdı men jalauşalardy köru (Keñeitu üşın basyñyz)</b></summary>
 
 *   **`run_all`**: Tolyq konveyerdı kezekpen jürgızu
     *   *Mındettı:* `--config`, `--prep_count`, `--sim_count`
@@ -228,6 +233,10 @@ python main.py sweep --config mixtures/dma/dry/li_config.json --sim_count 1 --te
     *   *Qosymşa:* `--rdf_pair`
 *   **`finalise`**: Soñğy qasietterge qol jetu
     *   *Mındettı:* `--config`
+*   **`visualise`**: PyMOL (Aşyq bastapqy kod) PGİ arqyly jüyeni vizualdau.
+    *   *Mındettı:* `--config`
+    *   *Qosymşa:* `--style`, `--bg_colour`
+
 </details>
 
 ## 📖 Jalauşalardyñ Anyqtamasy
@@ -242,7 +251,7 @@ python main.py sweep --config mixtures/dma/dry/li_config.json --sim_count 1 --te
 | `--lang` | `str` | PJİ-nyñ tılı ('en' nemese 'kk') | 'en' |
 
 ### Dayindau jalauşasy
-
+*(`run_all` men `prepare` üşın dūrys)*
 | Jalauşa | Tip | Sipattama |
 | --- | --- | --- |
 | `--prep_count` | `int` | Packmol-dyñ kezdeisoq sany üşın äzırleu retı |
@@ -267,6 +276,14 @@ python main.py sweep --config mixtures/dma/dry/li_config.json --sim_count 1 --te
 | Jalauşa | Tip | Sipattama | Ädepkı mänı |
 | --- | --- | --- | --- |
 | `--rdf_pair` | `str` | RÜF-tı esepteu üşın atom jūptaryn belgıleu (mysaly `--rdf_pair LIT TFS:N1`) | None |
+
+### Vizualdau jalauşalary
+*(`visualise` üşın dūrys)*
+
+| Jalauşa | Tip | Sipattama | Ädepkı mänı |
+| --- | --- | --- | --- |
+| `--style` | `str` | 3D körınıs stilın belgıleu (mysaly `--style spheres`) | 'ball-and-stick' |
+| `--bg_colour` | `str` | Fon tüsın belgıleu (mysaly `--bg_colour white`) | 'black' |
 
 </details>
 
@@ -366,7 +383,6 @@ Sonymen qatar, ärbır jüyenıñ ädepkı JSON konfiguraçiyalyq faily bar.
 ├── locales.py    # Tıl sözdıgı (Ağylşynşa, Qazaqşa)
 ├── config_builder.py   # JSON konfiguraçiyasyn jasau
 ├── environment.yml    # Conda/Micromamba ortasy
-├── requirements.txt    # Pip täueldılıkterı
 ├── .gitignore
 ├── LICENCE    # MIT Liçenziyasy
 ├── theory.md    # Teoretikalyq negızı men teñdeuler (ağylşynşa)
@@ -378,19 +394,19 @@ Sonymen qatar, ärbır jüyenıñ ädepkı JSON konfiguraçiyalyq faily bar.
 ## 🧩 Jaña konfiguraçiyalardy jasau
 
 Eger sız jaña jüyenıñ konfiguraçiyasyn qosqyñyz kelse, `config_builder.py` skriptın qoldanyp JSON konfiguraçiyalyq failyn jasap alasyz.
-Jalğastyru üşın tömendegı komandany oryndañyz:
+Jalğastyru üşın tömendegı pärmendı oryndañyz:
 
 ```python
 python config_builder.py
 ```
 
-Qazaq tılındegı nūsqamen paidalanu üşın tömendegı komandany oryndañyz
+Qazaq tılındegı nūsqamen paidalanu üşın tömendegı pärmendı oryndañyz
 
 ```python
 python config_builder.py --lang kk
 ```
 
-İnteraktivtı terminal molekularlyq qūramdy anyqtau üderısınde bağyt-bağdar beredı, al ädepkı simülaçiya parametrlerı jäne şyğaru joldary avtomattı türde ornatylady. Sız simülaçiya parametrlerın qajet bolsa `simulate` komandasyn qoldanyp jasalğan JSON failyn özgerte alasyz.
+İnteraktivtı terminal molekularlyq qūramdy anyqtau üderısınde bağyt-bağdar beredı, al ädepkı simülaçiya parametrlerı jäne şyğaru joldary avtomattı türde ornatylady. Sız simülaçiya parametrlerın qajet bolsa `simulate` pärmenın qoldanyp jasalğan JSON failyn özgerte alasyz.
 
 ## ⚙️ Konfiguraçiyalyq faildar
 

@@ -13,7 +13,8 @@ langs_dict = {
         "prep_count_help": "Number of preparation run for packmol random seed",
         "sim_count_help": "Number of simulation runs for NPT random seed",
         "rdf_pair_help": "Specify the atom pair for RDF calculation (e.g., `--rdf_pair LIT TFS:N1`)",
-        "mol_style_help": "Define molecule 3D view style",
+        "style_help": "Specify the 3D view style (e.g., `--style spheres`)",
+        "bg_colour_help": "Specify the background colour (e.g., `--bg_colour white`)",
         "commands": {
             "run_all": "Run the full pipeline sequentially",
             "sweep": "Run the simulation, analysis, and plotting steps with different simulation parameters e.g., temperature, pressure, etc",
@@ -62,7 +63,8 @@ langs_dict = {
         "prep_count_help": "Packmol-dyñ kezdeisoq sany üşın äzırleu retı",
         "sim_count_help": "NPT kezdeisoq sany üşın simülaçiya retı",
         "rdf_pair_help": "RÜF-tı esepteu üşın atom jūptaryn belgıleu (mysaly `--rdf_pair LIT TFS:N1`)",
-        "mol_style_help": "3D Molekula köru stilın belgıleu",
+        "style_help": "3D körınıs stilın belgıleu (mysaly `--style spheres`)",
+        "bg_colour_help": "Fon tüsın belgıleu (mysaly `--bg_colour white`)",
         "commands": {
             "run_all": "Tolyq konveyerdı kezekpen jürgızu",
             "sweep": "Ärtürlı simülaçiya parametrlerımen mysaly, temperatura, qysym simülaçiya, taldau jäne grafik syzu qadamdaryn oryndau",
@@ -71,7 +73,7 @@ langs_dict = {
             "analyse": "Simülaçiyadan keyın qasietterdı esepteu",
             "plot": "Simülaçiyadan keyın grafikterdı syzu",
             "finalise": "Soñğy qasietterge qol jetu",
-            "visualise": "Jüyenı PDB men DCD arqyly PyMOL-men körsetu"
+            "visualise": "Jüyenı PDB men DCD arqyly PyMOL-men vizualdau"
         },
         "sim_args": {
             "npt_steps": "NPT simülaçiyasynyñ qadam sany (ädepkı mänı: 1000000)",

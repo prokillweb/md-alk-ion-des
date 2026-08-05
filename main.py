@@ -342,10 +342,11 @@ def main():
     add_an_plot_args([p["analyse"], p["plot"], p["run_all"], p["sweep"]])
     p["visualise"].add_argument(
         "--style", choices=['sticks', 'ball-and-stick', 'spheres', 'lines'],
-        default="ball-and-stick", help="Style selection / Stildı tañdau"
+        default="ball-and-stick", help=t["style_help"]
     )
     p["visualise"].add_argument(
-        "--bg_colour", choices=['white', 'black'], default="black"
+        "--bg_colour", choices=['white', 'black'], default="black",
+        help=t["bg_colour_help"]
     )
     args = parser.parse_args()
     origin_path = Path(args.config)

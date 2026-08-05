@@ -23,6 +23,7 @@ The molecular dynamics workflow for investigating Deep Eutectic Solvents (DES) a
 - 📄 [File formats](#-file-formats)
 - 🧠 [Simulation methodology](#-simulation-methodology)
 - ⚖️ [Licence](#️-licence)
+- 📚 [References & Acknowledgements](#-references--acknowledgements)
 
 ## 🧬 About
 This project investigates the properties of Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using Molecular Dynamics (MD) simulations with GPU acceleration.
@@ -179,30 +180,35 @@ python main.py run_all --config mixtures/dma/dry/li_config.json --prep_count 1 -
 ```
 To run the stages separately, you can use the following commands:
 ```bash
-# Preparation
+# Preparation stage
 python main.py prepare --config mixtures/dma/dry/li_config.json --prep_count 1
 ```
 ```bash
-# Simulation
+# Simulation stage
 python main.py simulate --config mixtures/dma/dry/li_config.json --sim_count 1
 ```
 ```bash
-# Analysis
+# Analysis stage
 python main.py analyse --config mixtures/dma/dry/li_config.json
 ```
 ```bash
-# Plotting
+# Plotting stage
 python main.py plot --config mixtures/dma/dry/li_config.json
 ```
 After 4 stages, to obtain the final properties, you can run the following command:
 ```bash
-# Finalisation
+# Finalisation stage
 python main.py finalise --config mixtures/dma/dry/li_config.json
 ```
 Additionally, if you want to run the same system with different parameters (e.g., temperature), you can use the `sweep` command. Mentioned command skips the `prepare` stage and runs the `simulate`, `analyse`, and `plot` stages at once.
 ```bash
 # Skip preparation stage and run simulation, analysis, and plotting stages at once at 328K
 python main.py sweep --config mixtures/dma/dry/li_config.json --sim_count 1 --temp 328
+```
+Finally, if you want to visualise the system using PyMOL GUI, you can run the following command:
+```bash
+# Visualisation stage
+python main.py visualise --config mixtures/dma/dry/li_config.json --style spheres --bg_colour white
 ```
 
 ## 🎮 CLI Commands Reference 
@@ -227,6 +233,10 @@ Every command requires the `--config` argument to specify the system configurati
     *   *Optional:* `--rdf_pair`
 *   **`finalise`**: Acquires final properties
     *   *Required:* `--config`
+*   **`visualise`**: Visualises the system using PyMOL (Open-source) GUI.
+    *   *Required:* `--config`
+    *   *Optional:* `--style`, `--bg_colour`
+
 </details>
 
 ## 📖 Flags Glossary
@@ -241,6 +251,7 @@ Every command requires the `--config` argument to specify the system configurati
 | `--lang` | `str` | CLI language ('en' or 'kk') | 'en' |
 
 ### Preparation Flags
+*(Valid for `run_all` and `prepare`)*
 
 | Flag | Type | Description |
 | --- | --- | --- |
@@ -266,6 +277,14 @@ Every command requires the `--config` argument to specify the system configurati
 | Flag | Type | Description | Default |
 | --- | --- | --- | --- |
 | `--rdf_pair` | `str` | Specify the atom pair for RDF calculation (e.g., `--rdf_pair LIT TFS:N1`) | None |
+
+### Visualisation Flags
+*(Valid for `visualise`)*
+
+| Flag | Type | Description | Default |
+| --- | --- | --- | --- |
+| `--style` | `str` | Specify the 3D view style (e.g., `--style spheres`) | 'ball-and-stick' |
+| `--bg_colour` | `str` | Specify the background colour (e.g., `--bg_colour white`) | 'black' |
 
 </details>
 
@@ -363,7 +382,6 @@ Furthermore, each system has its own default JSON configuration file.
 ├── locales.py    # Language dictionary (EN, KK)
 ├── config_builder.py   # JSON configuration builder
 ├── environment.yml    # Conda/Micromamba environment
-├── requirements.txt    # Pip dependencies
 ├── .gitignore
 ├── LICENCE    # MIT Licence
 ├── theory.md    # Theoretical background and equations (english)
@@ -459,3 +477,5 @@ Each system contains a JSON configuration file defining:
 
 ## ⚖️ Licence
 This project is licensed under the MIT Licence. See the [LICENCE](LICENCE) file for details.
+
+
