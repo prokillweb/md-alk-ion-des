@@ -3,8 +3,8 @@ import pymol
 import MDAnalysis as mda
 from typing import Literal
 import time
-
-
+from contextlib import contextmanager
+import os
 atoms_colours_rgb = {
     "metals": {
         "Li": [204, 128, 255], "Be": [194, 255, 0], "Na": [171, 92, 242],
@@ -21,6 +21,28 @@ atoms_colours_rgb = {
 }
 
 
+@contextmanager
+def mute_console():
+    """
+    The auxillary function to divert 'ObjectMolecule' spam into devnull
+    """
+    null_fd = os.open(os.devnull, os.O_WRONLY)
+    id_stdout_fd = os.dup(1)
+    id_stderr_fd = os.dup(2)
+    try:
+        # divert OS stdout and stderr to devnull
+        os.dup2(null_fd, 1)
+        os.dup2(null_fd, 2)
+        yield
+    finally:
+        # revert back to normal
+        os.dup2(id_stdout_fd, 1)
+        os.dup2(id_stderr_fd, 2)
+        os.close(null_fd)
+        os.close(id_stdout_fd)
+        os.close(id_stderr_fd)
+
+
 def run_pymol(
     pdb_file: str, dcd_file: str, bg_colour: Literal['white', 'black'] = "black",
     style: Literal['sticks', 'ball-and-stick', 'spheres', 'lines'] = "ball-and-stick"
@@ -30,6 +52,7 @@ def run_pymol(
     Parameters:
     - pdb_file: The path to PDB file of the system
     - dcd_file: The path to DCD file of the system
+    - bg_colour: The background colour for 3D
     - style: The visualisation mode for 3D
     """
     valid_styles = ['sticks', 'ball-and-stick', 'spheres', 'lines']
@@ -48,10 +71,11 @@ def run_pymol(
     pymol.finish_launching(['pymol', '-q'])
     from pymol import cmd
     cmd.load(pdb_file, obj_name)
-    cmd.load_traj(
-        dcd_file, obj_name, state=1,
-        start=1, stop=-1, interval=stride
-    )
+    with mute_console():
+        cmd.load_traj(
+            dcd_file, obj_name, state=1,
+            start=1, stop=-1, interval=stride
+        )
     cmd.zoom(obj_name)
     cmd.bg_color(bg_colour)
     for group, elements in atoms_colours_rgb.items():
@@ -70,12 +94,16 @@ def run_pymol(
     else:
         cmd.show_as(style, obj_name)
     if style != "spheres":
+        cmd.set("nb_spheres_size", 0.4)
         for metal in atoms_colours_rgb["metals"].keys():
             metal_sel = f"{obj_name} and elem {metal}"
             cmd.hide("spheres", metal_sel)
-            if style == "ball-and-stick":
+            if style == "ball-and-stick" or style == "sticks":
                 cmd.show("nb_spheres", metal_sel)
-            cmd.set("nb_spheres_size", 0.4, metal_sel)
+    cell_colour = 'white' if bg_colour == 'black' else 'black'
+    cmd.set("cell_color", cell_colour)
+    cmd.show("cell", obj_name)
+    cmd.rebuild()
     try:
         while True:
             if not getattr(pymol, "glutThread", True):
@@ -83,7 +111,7 @@ def run_pymol(
             if not cmd.get_setting_boolean("keep_alive"):
                 break
             time.sleep(0.1)
-    except (KeyboardInterrupt, Exception):
-        print("\nThe process was interrupted by the user.")
-    finally:
-        print("PyMOL GUI closed")
+    except KeyboardInterrupt:
+        print("\nThe process was interrupted by keyboard.")
+    except Exception as e:
+        print(f"\nAn unexpected error occured: {e}")
