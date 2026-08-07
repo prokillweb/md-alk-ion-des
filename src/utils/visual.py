@@ -44,7 +44,7 @@ def mute_console():
 
 
 def run_pymol(
-    pdb_file: str, dcd_file: str, bg_colour: Literal['white', 'black'] = "black",
+    pdb_file: str, dcd_file: str, rdf_pair=None, bg_colour: Literal['white', 'black'] = "black",
     style: Literal['sticks', 'ball-and-stick', 'spheres', 'lines'] = "ball-and-stick"
 ) -> None:
     """
@@ -52,6 +52,7 @@ def run_pymol(
     Parameters:
     - pdb_file: The path to PDB file of the system
     - dcd_file: The path to DCD file of the system
+    - rdf_pair: The atom selection to highlight in GUI
     - bg_colour: The background colour for 3D
     - style: The visualisation mode for 3D
     """
@@ -84,19 +85,40 @@ def run_pymol(
             normalised_rgb = [c / 255.0 for c in rgb_code]
             cmd.set_colour(colour_name, normalised_rgb)
             cmd.colour(colour_name, f"{obj_name} and elem {name}")
+    if rdf_pair:
+        cmd.hide("everything", obj_name)
+        query_pairs = []
+        distance_pairs = []
+        for res in rdf_pair:
+            if isinstance(res, str):
+                query_pairs.append(f"resn {res}")
+                distance_pairs.append(f"resn {res}")
+            else:
+                atoms_str = '+'.join(res[1:])
+                query_pairs.append(
+                    f"byres (resn {res[0]} and name {atoms_str})"
+                )
+                distance_pairs.append(f"(resn {res[0]} and name {atoms_str})")
+        target_render = f"{obj_name} and {' or '.join(query_pairs)}"
+        cmd.distance(
+            None, f"{obj_name} and {distance_pairs[0]}",
+            f"{obj_name} and {distance_pairs[1]}", 2.0
+        )
+    else:
+        target_render = obj_name
     cmd.set("stick_ball", "off")
     if style == "ball-and-stick":
         cmd.set("stick_ball", "on")
         cmd.set("stick_ball_ratio", 4.0)
         cmd.set("stick_radius", 0.10)
         cmd.set("stick_quality", 15)
-        cmd.show_as("sticks", obj_name)
+        cmd.show_as("sticks", target_render)
     else:
-        cmd.show_as(style, obj_name)
+        cmd.show_as(style, target_render)
     if style != "spheres":
         cmd.set("nb_spheres_size", 0.4)
         for metal in atoms_colours_rgb["metals"].keys():
-            metal_sel = f"{obj_name} and elem {metal}"
+            metal_sel = f"{target_render} and elem {metal}"
             cmd.hide("spheres", metal_sel)
             if style == "ball-and-stick" or style == "sticks":
                 cmd.show("nb_spheres", metal_sel)

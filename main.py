@@ -77,9 +77,9 @@ def add_count_arg(parsers: list, mode: Literal["prepare", "simulate"]) -> None:
             )
 
 
-def add_an_plot_args(parsers: list) -> None:
+def add_an_plot_vis_args(parsers: list) -> None:
     """
-    The helper function to accept analysis and plotting flags.
+    The helper function to accept analysis, plotting, and visualisation flags.
     Parameters:
     - parsers: The list of parsers to which add arguments.
     """
@@ -307,9 +307,10 @@ def execute_visualise(
     dcd_path = active_data["output"]["nvt_dcd"]
     chosen_style = args.style
     chosen_bg = args.bg_colour
+    chosen_mols = parse_rdf_pair(args.rdf_pair) if args.rdf_pair else None
     logger.info(f"Visualising {pdb_path} with PyMOL")
     run_pymol(
-        pdb_file=pdb_path, dcd_file=dcd_path,
+        pdb_file=pdb_path, dcd_file=dcd_path, rdf_pair=chosen_mols,
         bg_colour=chosen_bg, style=chosen_style
     )
 
@@ -339,7 +340,7 @@ def main():
     add_count_arg([p["prepare"], p["run_all"]], mode="prepare")
     add_count_arg([p["simulate"], p["sweep"], p["run_all"]], mode="simulate")
     add_sim_only_args([p["simulate"], p["sweep"], p["run_all"]])
-    add_an_plot_args([p["analyse"], p["plot"], p["run_all"], p["sweep"]])
+    add_an_plot_vis_args([p["analyse"], p["plot"], p["run_all"], p["sweep"], p["visualise"]])
     p["visualise"].add_argument(
         "--style", choices=['sticks', 'ball-and-stick', 'spheres', 'lines'],
         default="ball-and-stick", help=t["style_help"]
