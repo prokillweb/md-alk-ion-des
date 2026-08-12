@@ -197,7 +197,7 @@ python main.py plot --config mixtures/dma/dry/li_config.json
 ```
 4 qadamnan keyın soñğy qasietterdı alu üşın tömendegı pärmendı jürgıze alasyz:
 ```bash
-# Finalizaçiyalau qadamy
+# Qorytyndylau qadamy
 python main.py finalise --config mixtures/dma/dry/li_config.json
 ```
 Qosymşa türde, eger sız sol jüyenı türlı parametrlermen (mysaly, temperatura) jürgızgıñız kelse `sweep` pärmenın de qoldana alasyz. Aitylğan pärmen `prepare` qadamynan bas tartyp, `simulate`, `analyse`, jäne `plot` qadamdaryn jüyelı türde bırden jürgızedı.
@@ -284,6 +284,7 @@ python main.py visualise --config mixtures/dma/dry/li_config.json --style sphere
 | --- | --- | --- | --- |
 | `--style` | `str` | 3D körınıs stilın belgıleu (mysaly `--style spheres`) | 'ball-and-stick' |
 | `--bg_colour` | `str` | Fon tüsın belgıleu (mysaly `--bg_colour white`) | 'black' |
+| `--rdf_pair` | `str` | Atom jūbyn tañdamaly beineleu üşın belgıleu (mysaly `--rdf_pair LIT TFS:N1`) | None |
 
 </details>
 
@@ -293,7 +294,7 @@ python main.py visualise --config mixtures/dma/dry/li_config.json --style sphere
 TEE qosyndylarynan men iondardan molekularlyq qūrylymdaryn jasap, Packmol arqyly olardy simülaçiya qorabyna qaptau.
 
 ### ⚡ 2. Simülaçiya
-Jüyenı tepe-teñdık küyıne keltırıp ärı trayektorıyany, kerneu tensoryn jäne ıondyq tok derekterın jinau maqsatynda NPT (tūraqty qysym men temperatura) jäne NVT (tūraqty kölem men temperatura) ansamblderınde MD modeldeulerı jürgızıledı.
+Jüyenı tepe-teñdık küyıne keltırıp ärı trayektoriyany, kerneu tensoryn jäne ıondyq tok derekterın jinau maqsatynda NPT (tūraqty qysym men temperatura) jäne NVT (tūraqty kölem men temperatura) ansamblderınde MD modeldeulerı jürgızıledı.
 
 ### 📊 3. Taldau
 NPT/NVT simülaçiyalary alğan aqparatqa negızdelip, är türlı qasıetterdı anyqtau, mysaly:
@@ -308,6 +309,12 @@ Nätijelerdı vizualizaçiyalau üşın grafikterdı jasap alu:
 - Tūtqyrlyqty esepteu üşın kerneu tenzorynyñ AKF-lary
 - Ötkızgıştıktı anyqtau üşın ion toğynyñ AKF-lary
 - Koordinaçiya sanyn anyqtau üşın RÜF-nyñ grafikterı
+
+### 🏁 5. Qorytyndylau
+Tūtqyrlyqty jäne ötkızgıştıqtı esepteu üşın kerneu tenzorynyñ AKF-sy men ion toğynyñ AKF-syna qatysty aralyqty belgıleu. Soñğy qasietter CSV failyna saqtalady.
+
+### 📽️ 6. Vizualdau
+PyMOL arqyly TEE jüyelerınıñ molekularlyq qūrylymdaryn men trayektoriyalaryn vizualdau, är türlı körınıs stilın jäne fon tüsın tañdau mümkındıkterımen bırge.
 
 ## 🔬 Zertteletın jüyeler
 

@@ -23,7 +23,6 @@ The molecular dynamics workflow for investigating Deep Eutectic Solvents (DES) a
 - 📄 [File formats](#-file-formats)
 - 🧠 [Simulation methodology](#-simulation-methodology)
 - ⚖️ [Licence](#️-licence)
-- 📚 [References & Acknowledgements](#-references--acknowledgements)
 
 ## 🧬 About
 This project investigates the properties of Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using Molecular Dynamics (MD) simulations with GPU acceleration.
@@ -285,6 +284,7 @@ Every command requires the `--config` argument to specify the system configurati
 | --- | --- | --- | --- |
 | `--style` | `str` | Specify the 3D view style (e.g., `--style spheres`) | 'ball-and-stick' |
 | `--bg_colour` | `str` | Specify the background colour (e.g., `--bg_colour white`) | 'black' |
+| `--rdf_pair` | `str` | Specify the atom pair for selective rendering (e.g., `--rdf_pair LIT TFS:N1`) | None |
 
 </details>
 
@@ -308,6 +308,12 @@ Generate plots to visualise the results, such as:
    - Stress tensor autocorrelation functions for viscosity analysis
    - Ionic current autocorrelation functions for conductivity analysis
    - RDF plots for coordination number analysis
+
+### 🏁 5. Finalisation
+Define window for stress tensor ACF and ionic current ACF to calculate viscosity and conductivity, respectively. The final properties are then saved in a CSV file.
+
+### 📽️ 6. Visualisation
+Use PyMOL to visualise the molecular structures and trajectories of the DES systems, with options for different rendering styles and background colours.
 
 ## 🔬 Systems studied
 
