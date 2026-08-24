@@ -9,8 +9,10 @@ from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
 from src.utils.visual import run_pymol
 from src.utils.vol_csv import load_csv_scalar, calc_vol_nm3
 from src.utils.quick_retr import (
-    quick_init_pack, retr_sim_and_out_data, parse_rdf_pair
+    quick_init_pack, retr_sim_and_out_data,
+    parse_rdf_pair, get_relative_dir
 )
+from src.utils.backup import drive_backup
 from src.simulation.system_setup import initialise_system
 from src.simulation.min_equil import run_npt, run_nvt
 from src.analysis.diffusion import calc_diffusion, calc_msd
@@ -358,7 +360,7 @@ def main():
         print(f"CRITICAL: Config file {args.config} not found")
         sys.exit(1)
     syst_name = config_data["system_name"]
-    dir_path = Path(*origin_path.parts[1:3])
+    dir_path = get_relative_dir(args.config)
     active_log = str(Path("results") / dir_path / f"{syst_name}.log")
     active_json = str(Path("results") / dir_path / "active.json")
     logging.basicConfig(
@@ -369,12 +371,15 @@ def main():
     )
     logging.getLogger("openff").setLevel(logging.WARNING)
     logger = logging.getLogger(__name__)
+    local_dir = Path("results") / dir_path
+    drive_dir = Path("/content/drive/MyDrive/md-alk-ion-des/results") / dir_path
     if args.command == "prepare":
         logger.info(f"{'=' * 5} Starting preparation {'=' * 5}")
         execute_prepare(args.config, active_json, prep_number=args.prep_count)
         logger.info(f"{'=' * 5} Preparation completed {'=' * 5}")
     elif args.command == "simulate":
         logger.info(f"{'=' * 5} Starting simulation {'=' * 5}")
+        drive_backup(local_dir, drive_dir, time_interval=300)
         execute_simulate(active_json, logger, args)
         logger.info(f"{'=' * 5} Simulation completed {'=' * 5}")
     elif args.command == "analyse":
@@ -387,6 +392,7 @@ def main():
         logger.info(f"{'=' * 5} Plotting completed {'=' * 5}")
     elif args.command == "sweep":
         logger.info(f"{'=' * 5} Starting sweep {'=' * 5}")
+        drive_backup(local_dir, drive_dir, time_interval=300)
         execute_simulate(active_json, logger, args)
         execute_analyse(active_json, logger, args)
         execute_plot(active_json, logger, args)
@@ -394,6 +400,7 @@ def main():
     elif args.command == "run_all":
         logger.info(f"{'=' * 5} Starting full pipeline {'=' * 5}")
         execute_prepare(args.config, active_json, prep_number=args.prep_count)
+        drive_backup(local_dir, drive_dir, time_interval=300)
         execute_simulate(active_json, logger, args)
         execute_analyse(active_json, logger, args)
         execute_plot(active_json, logger, args)

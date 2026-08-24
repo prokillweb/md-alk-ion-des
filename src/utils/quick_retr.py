@@ -76,9 +76,9 @@ def parse_rdf_pair(rdf_pair_cli: Namespace):
     Parse CLI input such as ['LIT', 'TFS:O1:O2:O3:O4']
     into ['LIT', ('TFS', 'O1', 'O2', 'O3', 'O4')]
     Parameters:
-    --rdf_pair_cli: the CLI input to parse
+    - rdf_pair_cli: the CLI input to parse
     Returns:
-    -- list: Parsed expression
+    - list: Parsed expression
     """
     if not rdf_pair_cli or len(rdf_pair_cli) != 2:
         raise ValueError("RDF requires --rdf_pair <SEL1> <SEL2>")
@@ -86,3 +86,17 @@ def parse_rdf_pair(rdf_pair_cli: Namespace):
         tuple(s.split(":")) if ":" in s else s
         for s in rdf_pair_cli
     ]
+
+
+def get_relative_dir(config_path: str) -> Path:
+    """
+    Resolves the {des}/{mode} directory structure
+    Parameters:
+    - config_path: The path to the JSON file
+    Returns:
+    - Path: resolved {des}/{mode}
+    """
+    path = Path(config_path).resolve()
+    parts = path.parts
+    mix_idx = parts.index("mixtures")
+    return Path(*parts[mix_idx + 1: mix_idx + 3])
