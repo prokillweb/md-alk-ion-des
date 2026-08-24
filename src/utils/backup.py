@@ -12,6 +12,11 @@ def is_colab_env():
     return "COLAB_RELEASE_TAG" in os.environ or "google.colab" in sys.modules
 
 
+def is_drive_mounted():
+    """Check whether the Google Drive is mounted in the Google Colab"""
+    return Path("/content/drive/MyDrive").exists()
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -26,6 +31,9 @@ def drive_backup(local_path: str, drive_path: str, time_interval=300) -> None:
     """
     if not is_colab_env():
         logger.info("Non-Colab environment, skipping sync")
+        return
+    if not is_drive_mounted():
+        logger.warning("Google Drive is not mounted, skipping sync")
         return
 
     def syncer():
