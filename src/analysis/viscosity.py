@@ -20,6 +20,10 @@ def calc_gk_viscosity(
     with open(config_path, "r") as f:
         config_data = json.load(f)
     volume_m3 = config_data["preparation"]["equil_vol_nm3"] * 1e-27
+    if volume_m3 <= 0:
+        raise ValueError(
+            "Equilibrated volume is 0. Please run the simulation phase before analysis"
+        )
     temperature = config_data["simulation"]["temperature_K"]
     dt_ps = config_data["simulation"]["dt_ps"]
     data_freq = config_data["simulation"]["data_freq"]

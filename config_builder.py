@@ -70,6 +70,5 @@ if check_schema(compos=components, check_pdb_sdf=False):
     config_path = f"mixtures/{solvent}/{mode}/{prefix}_config.json"
     path_config = Path(config_path)
     path_config.parent.mkdir(parents=True, exist_ok=True)
-    path_config.touch(exist_ok=True)
     with open(config_path, "w") as f:
         json.dump(json_file, f, indent=4)

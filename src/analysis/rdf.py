@@ -28,6 +28,10 @@ def calc_rdf_and_cn(
     with open(config_path, "r") as f:
         config_data = json.load(f)
     volume_A3 = config_data["preparation"]["equil_vol_nm3"] * 1e3
+    if volume_A3 <= 0:
+        raise ValueError(
+            "Equilibrated volume is 0. Please run the simulation phase before analysis"
+        )
     max_range = np.floor((volume_A3 ** (1/3)) / 2)  # in Angstroms
     univ = mda.Universe(
         config_data["mixture_path"], config_data["output"]["nvt_dcd"]

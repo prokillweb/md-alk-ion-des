@@ -41,5 +41,9 @@ def initialise_system(
         forcefield = ForceField(force_field)
         interchange = Interchange.from_smirnoff(forcefield, topology_ff)
         box_len_nm = data["preparation"]["guess_vol_nm3"] ** (1/3)
+        if box_len_nm <= 0:
+            raise ValueError(
+                "Packing volume is 0. Please run the preparation phase before running the simulation"
+            )
         interchange.box = np.eye(3) * box_len_nm * nm
         return positions_np, interchange

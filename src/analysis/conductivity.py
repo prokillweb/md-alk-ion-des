@@ -25,6 +25,10 @@ def calc_ne_conductivity(
         config_data = json.load(f)
     temperature = config_data["simulation"]["temperature_K"]
     volume = config_data["preparation"]["equil_vol_nm3"] * 1e-27
+    if volume <= 0:
+        raise ValueError(
+            "Equilibrated volume is 0. Please run the simulation phase before analysis"
+        )
     ne_sum = 0.0
     for ion_type in ion_diffusions:
         D_m2_s_i = ion_diffusions[ion_type]
@@ -52,6 +56,10 @@ def calc_gk_conductivity(
         config_data = json.load(f)
     temperature = config_data["simulation"]["temperature_K"]
     volume = config_data["preparation"]["equil_vol_nm3"] * 1e-27
+    if volume <= 0:
+        raise ValueError(
+            "Equilibrated volume is 0. Please run the simulation phase before analysis"
+        )
     dt_ps = config_data["simulation"]["dt_ps"]
     data_freq = config_data["simulation"]["data_freq"]
     acfs = {}

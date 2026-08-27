@@ -102,6 +102,8 @@ def execute_prepare(
     - active_json: The path to the active JSON file which is used in pipeline.
     - prep_number: The preparation count for random seed in packmol.
     """
+    if prep_number <= 0:
+        raise ValueError(f"Provided prep_number: {prep_number}. Please provide int > 0")
     quick_init_pack(config_path, active_json, prep_number)
 
 
@@ -128,9 +130,10 @@ def execute_simulate(
         logger.critical("Active JSON not found, run 'prepare' stage")
         sys.exit(1)
     logger.info(f"{'=' * 5} Initialising system {'=' * 5}")
+    if args.sim_count <= 0:
+        raise ValueError(f"Provided sim_count: {args.sim_count}. Please provide int > 0")
     pos, intge = initialise_system(
-        active_json,
-        force_field="openff-2.3.0.offxml"
+        active_json, force_field="openff-2.3.0.offxml"
     )
     changed = False
     for flag, val_type, val_key, help_text in data_args:

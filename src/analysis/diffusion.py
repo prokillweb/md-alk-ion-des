@@ -42,7 +42,7 @@ def calc_msd(config_path: str, select_residue: str) -> None:
 
 
 def calc_diffusion(
-    config_path: str, select_residue: str, win_len: int = 51, poly_ord: int = 2
+    config_path: str, select_residue: str, poly_ord: int = 2
 ) -> None:
     """
     Calculate the self-diffusion coefficient
@@ -52,7 +52,6 @@ def calc_diffusion(
     configuration file containing simulation details
     - select_residue: Name of the residue for
     which to calculate diffusion
-    - win_len: The length of window (must be odd)
     - poly_ord: The highest order of polynomial to fit
     """
     with open(config_path, "r") as f:
@@ -68,6 +67,7 @@ def calc_diffusion(
     lag_clean = lag_times[valid]
     ln_msd = np.log(msd_clean)
     ln_lag = np.log(lag_clean)
+    win_len = min(51, len(msd_clean) - (1 if len(msd_clean) % 2 == 0 else 0))
     ln_msd_smooth = savgol_filter(
         x=ln_msd, window_length=win_len, polyorder=poly_ord
     )
