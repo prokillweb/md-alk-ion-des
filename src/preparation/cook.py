@@ -7,14 +7,12 @@ def quick_init_pack(
     config_file: str, active_config: str, prep_number: int
 ) -> None:
     """
-    Quickly initialise a molecular system using  MolPreparer and
-    PackMix based on a given configuration file
+    Initialise a molecular system using MolPreparer and
+    PackMix based on the configuration file
     Parameters:
-    - config_file: The path to the JSON configuration file
-    containing molecule information and packing parameters
-    - active_config: The path to the active JSON
-    file which would be used in the pipeline.
-    - prep_number: The preparation count for random seed in packmol.
+    - config_file: The path to JSON configuration file
+    - active_config: The path to the active JSON file
+    - prep_number: The preparation count for random seed in packmol
     """
     with open(config_file, "r") as f:
         data = json.load(f)

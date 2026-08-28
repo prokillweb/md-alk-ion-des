@@ -13,7 +13,8 @@ from src.simulation.reporter import TqdmReporterNPT
 from src.utils.units import N_A, nm, amu, q_e, Da, kJ_mol_nm, ps, e
 
 
-def get_platform():
+def get_platform() -> tuple:
+    """Determine the best available OpenMM platform for simulation."""
     try:
         platform = Platform.getPlatformByName("CUDA")
         properties = {'Precision': 'mixed'}
@@ -29,34 +30,25 @@ def run_npt(
     csv_path: str, interchange: Interchange, positions: np.ndarray,
     csv_freq: int, temperature: float, pressure: float, fric: float,
     dt: float, npt_steps: int, sim_count: int
-) -> tuple:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
-    Run the NPT simulation for the given system and return the
-    final positions and masses
+    Perform the NPT simulation for the given system
     Parameters:
-    - csv_path: The path to the CSV file where the
-    NPT simulation data will be saved
+    - csv_path: The path to the CSV file of NPT simulation data
     - interchange: The OpenFF Interchange object containing
     the system and force field information
-    - positions: The initial positions of the
-    system particles (in nm)
-    - csv_freq: The frequency (in steps) at which the
-    NPT simulation data will be recorded in the CSV file
-    - temperature: The temperature at which the
-    NPT simulation will be run (in K)
-    - pressure: The pressure at which the
-    NPT simulation will be run (in bar)
-    - fric: The friction coefficient for
-    the Langevin integrator (in 1/ps)
-    - dt: The time step for the Langevin integrator (in ps)
+    - positions: The initial positions of the system particles (nm)
+    - csv_freq: The frequency of data recording in the CSV file
+    - temperature: The temperature of NPT simulation (K)
+    - pressure: The pressure of NPT simulation (bar)
+    - fric: The friction coefficient for the Langevin integrator (inv ps)
+    - dt: The time step for the Langevin integrator (ps)
     - npt_steps: The total number of steps for the NPT simulation.
     - sim_count: The simulation number for random seed.
     Returns:
-    - masses (np.ndarray): The masses of the particles in the system (in kg)
-    - final_positions (np.ndarray): The final positions of the
-    system particles after the NPT simulation (in nm)
-    - final_velocities (np.ndarray): The final velocities of the system
-    particles after the NPT simulation (in nm/ps)
+    - masses: The masses of the particles (kg)
+    - final_positions: The final positions after the NPT simulation (nm)
+    - final_velocities: The final velocities after the NPT simulation (nm/ps)
     """
     plat, propers = get_platform()
     seed = 145 + (2 * sim_count) - 1
@@ -94,38 +86,29 @@ def run_npt(
 
 def run_nvt(
     dcd_path: str, interchange: Interchange, npt_positions: np.ndarray,
-    masses: np.ndarray, npt_velocities: np.ndarray, data_freq: int,
+    masses: np.ndarray, npt_velocities: np.ndarray, npz_freq: int,
     temperature: float, fric: float, dt: float, nvt_steps: int,
     npt_mean_vol: float, stress_path=None, ionic_current_path=None,
     checkpoint_path=None, checkpoint_interval=50
 ) -> None:
     """
-    Run the NVT simulation for the given system
+    Perform the NVT simulation for the given system
     Parameters:
-    - dcd_path: The path to the DCD file where the
-    NVT simulation trajectory will be saved
+    - dcd_path: The path to the DCD file of NVT simulation trajectory
     - interchange: The OpenFF Interchange object containing
     the system and force field information
-    - npt_positions: The positions of the system particles
-    after the NPT simulation (in nm)
-    - masses: The masses of the particles in the system (in kg)
-    - npt_velocities: The velocities of the system particles
-    after the NPT simulation (in nm/ps)
-    - data_freq: The frequency (in steps) at which the
-    NVT simulation data will be recorded in the CSV file
-    - temperature: The temperature at which the
-    NVT simulation will be run (in K)
-    - fric: The collision coefficient for the
-    Nose-Hoover integrator (in 1/ps)
-    - dt: The time step for the Nose-Hoover integrator (in ps)
+    - npt_positions: The positions after the NPT simulation (nm)
+    - masses: The masses of the particles in the system (kg)
+    - npt_velocities: The velocities after the NPT simulation (nm/ps)
+    - npz_freq: The frequency of data recording in the NPZ file
+    - temperature: The temperature of NVT simulation (K)
+    - fric: The collision coefficient for the Nose-Hoover integrator (inv ps)
+    - dt: The time step for the Nose-Hoover integrator (ps)
     - nvt_steps: The number of steps for the NVT simulation
-    - npt_mean_vol: The equilibrated volume from the NPT (in nm^3)
-    - stress_path: The path to the NPZ file where the
-    stress tensor will be saved
-    - ionic_current_path: The path to the NPZ file where the
-    ionic current will be saved
-    - checkpoint_path: The path to the CHK file where
-    the checkpoints will be saved
+    - npt_mean_vol: The equilibrated volume from the NPT (nm^3)
+    - stress_path: The path to the NPZ file of stress tensor
+    - ionic_current_path: The path to the NPZ file of ionic current
+    - checkpoint_path: The path to the CHK file of checkpoint
     - checkpoint_interval: The checkpoint interval in frames (default: 50)
     """
     mean_len = npt_mean_vol ** (1/3)  # this is in nm
@@ -146,7 +129,7 @@ def run_nvt(
         print(f"Loading Checkpoint from {checkpoint_path}")
         sim_nvt.loadCheckpoint(checkpoint_path)
         current_step = sim_nvt.context.getStepCount()
-        start_frame = int(current_step // data_freq)
+        start_frame = int(current_step // npz_freq)
         is_resumed = True
     else:
         sim_nvt.context.setPositions(npt_positions)
@@ -156,11 +139,11 @@ def run_nvt(
     num_particles = syst.getNumParticles()
     need_append_dcd = Path(dcd_path).is_file() and is_resumed
     dcd_reporter = DCDReporter(
-        dcd_path, sync_interval * data_freq, append=need_append_dcd
+        dcd_path, sync_interval * npz_freq, append=need_append_dcd
     )
     sim_nvt.reporters.append(dcd_reporter)
-    n_frames = int(nvt_steps // data_freq)
-    time_axis = np.linspace(0, (n_frames - 1) * dt * data_freq, n_frames)
+    n_frames = int(nvt_steps // npz_freq)
+    time_axis = np.linspace(0, (n_frames - 1) * dt * npz_freq, n_frames)
     if stress_path:
         p_xy = np.zeros(n_frames)
         p_xz = np.zeros(n_frames)
@@ -196,7 +179,7 @@ def run_nvt(
         range(start_frame, n_frames), desc="NVT Progress", unit="frame",
         mininterval=5.0, maxinterval=60.0
     ):
-        sim_nvt.step(data_freq)
+        sim_nvt.step(npz_freq)
         current_state: State = sim_nvt.context.getState(
             positions=need_forces_pos, velocities=need_velocities,
             forces=need_forces_pos, enforcePeriodicBox=True

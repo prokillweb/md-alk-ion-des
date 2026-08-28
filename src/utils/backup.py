@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 def drive_backup(local_path: str, drive_path: str, time_interval=300) -> None:
     """
-    Spawns a daemon process that periodically synchonises local
+    Spawn a daemon process that periodically synchonises local
     simulation files to Google Drive (executes ONLY in Google Colab)
     Parameters:
     - local_path: The path to local directory (source)

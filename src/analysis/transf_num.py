@@ -7,13 +7,14 @@ def transf_number_ne(
     ion_counts: dict, ion_charges: dict
 ) -> None:
     """
-    Calculates the Transference Number via Nernst-Einstein method
+    Calculate the Nernst-Einstein transport number using the
+    diffusion coefficients, ion counts, and charges of the ionic species
     Parameters:
-    - config_path: The path to JSON file
-    - ion_diffusions: Dictionary of diffusion coefficients
-    for each ion type (in m^2/s)
-    - ion_counts: Dictionary of number of ions for each ion type
-    - ion_charges: Dictionary of charges for each ion type
+    - config_path: The path to JSON configuration file
+    - ion_diffusions: Dictionary mapping ion types
+    to their diffusion coefficients (m^2/s)
+    - ion_counts: Dictionary mapping ion types to their counts in the system
+    - ion_charges: Dictionary mapping ion types to their charges (int)
     """
     with open(config_path, "r") as f:
         cfg = json.load(f)

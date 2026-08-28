@@ -4,7 +4,6 @@ from openmm import State
 
 
 class TqdmReporterNPT(StateDataReporter):
-    """The progress bar integrated with the NPT run"""
     def __init__(
         self, csv_path: str, report_int: int, npt_steps: int, **kwargs
     ):

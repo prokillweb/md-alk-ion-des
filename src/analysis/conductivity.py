@@ -11,15 +11,14 @@ def calc_ne_conductivity(
     ion_counts: dict, ion_charges: dict,
 ) -> None:
     """
-    Calculate the Ionic conductivity (S/m) via Nernst-Einstein method
+    Calculate Nernst-Einstein conductivity (S/m) using the diffusion
+    coefficients, ion counts, and charges of the ionic species.
     Parameters:
-    - config_path: Path to the JSON configuration
-    file containing simulation details
-    - ion_diffusions: Dictionary of diffusion coefficients
-    for each ion type (in m^2/s)
-    - ion_counts: Dictionary of number of ions for each ion type
-    - ion_charges: Dictionary of charges for each
-    ion type (in proton charges)
+    - config_path: The path to JSON configuration file
+    - ion_diffusions: Dictionary mapping ion types
+    to their diffusion coefficients (m^2/s)
+    - ion_counts: Dictionary mapping ion types to their counts in the system
+    - ion_charges: Dictionary mapping ion types to their charges (int)
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)
@@ -46,11 +45,12 @@ def calc_gk_conductivity(
     config_path: str, ionic_components: list,
 ) -> None:
     """
-    Calculate Ionic conductivity (S/m) via Green-Kubo integration
+    Calculate the Green-Kubo conductivity (S/m) by integrating the
+    autocorrelation function of the ionic current components.
     Parameters:
-    - config_path: Path to the JSON configuration file
-    - ionic_components: List of strings specifying the
-    ionic current components to analyse (e.g. ['J_x', 'J_y', 'J_z'])
+    - config_path: The path to JSON configuration file
+    - ionic_components: List of strings specifying the ionic current
+    components to analyse (e.g. ['J_x', 'J_y', 'J_z'])
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)
@@ -89,6 +89,14 @@ def calc_gk_conductivity(
 def find_conductivity(
     config_path: str, start_frac: float, end_frac: float
 ) -> None:
+    """
+    Calculate the final Green-Kubo conductivity (S/m) by 
+    averaging the running conductivity over a specified fraction.
+    Parameters:
+    - config_path: The path to JSON configuration file
+    - start_frac: Fraction of the simulation time to start averaging (between 0 and 1)
+    - end_frac: Fraction of the simulation time to end averaging (between 0 and 1)
+    """
     with open(config_path, "r") as f:
         config_data = json.load(f)
     with np.load(config_data["output"]["npz_conduc"]) as conduc_data:
@@ -105,17 +113,14 @@ def calc_haven_ratio(
     config_path: str, sigma_ne: float, sigma_gk: float
 ) -> float:
     """
-    Calculate Haven's ratio as the ratio of Nernst-Einstein conductivity
-    to Green-Kubo conductivity
+    Calculate the Haven ratio, which is the ratio of
+    Nernst-Einstein conductivity to Green-Kubo conductivity.
     Parameters:
-    - config_path: Path to the JSON configuration file
-    - sigma_ne: Nernst-Einstein conductivity in S/m
-    - sigma_gk: Green-Kubo conductivity in S/m
+    - config_path: The path to JSON configuration file
+    - sigma_ne: Nernst-Einstein conductivity (S/m)
+    - sigma_gk: Green-Kubo conductivity (S/m)
     Returns:
-    - haven_ratio: The Haven ratio (dimensionless)
-    Interpretation:
-    - haven_ratio = 1: Ideal behaviour, no ion-ion correlations
-    - haven_ratio > 1: Ions tend to move in clusters and decrease conductivity
+    - float: Haven ratio (dimensionless)
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)

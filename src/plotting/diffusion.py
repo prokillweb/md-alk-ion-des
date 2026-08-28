@@ -5,11 +5,11 @@ import json
 
 def plot_msd(config_path: str, select_residue: str) -> None:
     """
-    Plots the Mean Squared Displacement (MSD) from
-    the provided data and saves the figure
+    Plot the Mean Squared Displacement (MSD) of
+    a specified residue from simulation data.
     Parameters:
-    - config_path: The path to JSON file
-    - select_residue: The residue name
+    - config_path: The path to JSON configuration file
+    - select_residue: Name of the residue for which to plot the MSD
     """
     with open(config_path, "r") as f:
         cfg = json.load(f)

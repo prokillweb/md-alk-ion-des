@@ -23,9 +23,7 @@ atoms_colours_rgb = {
 
 @contextmanager
 def mute_console():
-    """
-    The auxillary function to divert 'ObjectMolecule' spam into devnull
-    """
+    """The auxillary function to divert 'ObjectMolecule' spam into devnull"""
     null_fd = os.open(os.devnull, os.O_WRONLY)
     id_stdout_fd = os.dup(1)
     id_stderr_fd = os.dup(2)
@@ -48,7 +46,7 @@ def run_pymol(
     style: Literal['sticks', 'ball-and-stick', 'spheres', 'lines'] = "ball-and-stick"
 ) -> None:
     """
-    Run the PyMOL (GUI window)
+    Run the PyMOL
     Parameters:
     - pdb_file: The path to PDB file of the system
     - dcd_file: The path to DCD file of the system

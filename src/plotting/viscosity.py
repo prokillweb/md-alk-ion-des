@@ -3,11 +3,11 @@ import numpy as np
 from matplotlib import pyplot as plt
 
 
-def plot_gk_viscosity(config_path: str):
+def plot_gk_viscosity(config_path: str) -> None:
     """
-    Plots the running Green-Kubo shear viscosity
+    Plot the running Green-Kubo viscosity (shear)
     Parameters:
-    - config_path: The path to JSON file
+    - config_path: The path to JSON configuration file
     """
     with open(config_path, "r") as f:
         cfg = json.load(f)

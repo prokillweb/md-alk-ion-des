@@ -8,9 +8,8 @@ def calc_vol_nm3(csv_path: str, config_path: str) -> float:
     """
     Calculate the average volume in nm^3 from the NPT simulation data
     Parameters:
-    - csv_path: The path to the CSV file containing the
-    - config_path: The path to the JSON configuration file
-    NPT simulation data
+    - csv_path: The path to the CSV file of NPT
+    - config_path: The path to JSON configuration file
     Returns:
     - mean_vol_nm3: The average volume in nm^3
     """

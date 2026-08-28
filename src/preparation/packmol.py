@@ -10,12 +10,11 @@ import shutil
 
 
 class PackMix:
-    """The class for writing, running and saving packmol result"""
     def __init__(
         self, config_name: str, prep_count: int,
         tolerance=2.0, output_dir='data/mix'
     ):
-        """Initialise primary parameters of file"""
+        """Initialise primary parameters of the packmol file"""
         with open(config_name, "r") as f:
             data = json.load(f)
         self.tolerance = tolerance
@@ -30,7 +29,6 @@ class PackMix:
         self.final_path = self.path / self.name
 
     def validate_system(self) -> None:
-        """Determine whether composition is valid"""
         if not check_schema(self.mols):
             raise RuntimeError(
                 "Invalid system composition format or missing path"

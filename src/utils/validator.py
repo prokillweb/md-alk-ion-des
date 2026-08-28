@@ -5,8 +5,17 @@ from rdkit import Chem
 
 def check_schema(
     compos: list, mixture_pdb=None, forcefield=None, check_pdb_sdf=True,
-):
-    """Validate the input schema for the molecular simulation setup"""
+) -> bool:
+    """
+    Validate the schema of the composition list and optional files.
+    Parameters:
+    - compos: List of dictionaries representing the composition of the system.
+    - mixture_pdb: Optional path to a PDB file representing the mixture.
+    - forcefield: Optional path to a forcefield file.
+    - check_pdb_sdf: Flag to check the existence of PDB and SDF files.
+    Returns:
+    - bool: True if the schema is valid, False otherwise.
+    """
     # filter1: check if empty
     if not compos:
         raise ValueError("The composition can not be empty")

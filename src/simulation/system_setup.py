@@ -11,16 +11,14 @@ def initialise_system(
     config_path: str, force_field: str
 ) -> tuple[np.ndarray, Interchange]:
     """
-    Initialise the OpenMM system based on the given
+    Initialise the OpenMM system based on the
     configuration file and force field
     Parameters:
-    - config_path: The path to the JSON configuration file
-    containing molecule information and mixture path
+    - config_path: The path to JSON configuration file
     - force_field: The path to the force field file (in offxml format)
     Returns:
     - tuple[np.ndarray, Interchange]: A tuple containing the positions
-    of the particles as a NumPy array
-    and the Interchange object representing the system
+    of the particles and the Interchange object representing the system
     """
     with open(config_path, "r") as f:
         data = json.load(f)

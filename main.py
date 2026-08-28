@@ -52,20 +52,12 @@ data_args = [
 
 
 def add_sim_only_args(parsers: list) -> None:
-    """
-    The helper function to accept only simulation flags.
-    Parameters:
-    - parsers: The list of parsers to which add arguments.
-    """
     for parser in parsers:
         for flag, val_type, val_key, help_text in data_args:
             parser.add_argument(flag, type=val_type, help=help_text)
 
 
 def add_count_arg(parsers: list, mode: Literal["prepare", "simulate"]) -> None:
-    """
-    The helper function to specify the prep_count OR sim_count
-    """
     for parser in parsers:
         if mode == "prepare":
             parser.add_argument(
@@ -80,11 +72,6 @@ def add_count_arg(parsers: list, mode: Literal["prepare", "simulate"]) -> None:
 
 
 def add_an_plot_vis_args(parsers: list) -> None:
-    """
-    The helper function to accept analysis, plotting, and visualisation flags.
-    Parameters:
-    - parsers: The list of parsers to which add arguments.
-    """
     for parser in parsers:
         parser.add_argument(
             "--rdf_pair", type=str, nargs=2, default=None,
@@ -96,9 +83,9 @@ def execute_prepare(
     config_path: str, active_json: str, prep_number: int
 ) -> None:
     """
-    The preparation stage for creating molecules and setting up the system.
+    Execute the preparation stage for initialising the molecular system.
     Parameters:
-    - config_path: The path to the configuration file.
+    - config_path: The path to the JSON configuration file which contains the system setup.
     - active_json: The path to the active JSON file which is used in pipeline.
     - prep_number: The preparation count for random seed in packmol.
     """
@@ -111,12 +98,11 @@ def execute_simulate(
     active_json: str, logger: Logger, args: Namespace
 ) -> None:
     """
-    The simulation stage for running NPT and NVT simulations.
+    Execute the simulation stage for running NPT and NVT simulations.
     Parameters:
     - active_json: The path to the active JSON file which is used in pipeline.
     - logger: The logger for logging messages.
-    - args: The CLI arguments containing user
-    overrides for simulation parameters.
+    - args: The CLI arguments containing flags to obtain desired simulation parameters.
     """
     try:
         with open(active_json, "r") as f:
@@ -173,9 +159,9 @@ def execute_analyse(
     active_json: str, logger: Logger, args: Namespace
 ) -> None:
     """
-    The analysis stage for calculating the properties.
+    Execute the analysis stage for calculating various properties from the simulation data.
     Parameters:
-    - active_json: The path to the active JSON file which is used in pipeline
+    - active_json: The path to the active JSON file which is used in pipeline.
     - logger: The logger for logging messages.
     - args: The CLI arguments containing flags to obtain desired properties
     """
@@ -207,11 +193,11 @@ def execute_plot(
     active_json: str, logger: Logger, args: Namespace
 ) -> None:
     """
-    The plotting stage for plotting the properties.
+    Execute the plotting stage for graphing various properties from the analysis data.
     Parameters:
-    - active_json: The path to the active JSON file which is used in pipeline
+    - active_json: The path to the active JSON file which is used in pipeline.
     - logger: The logger for logging messages.
-    - args: The CLI arguments containing flags to plot desired properties
+    - args: The CLI arguments containing flags to obtain desired plots.
     """
     with open(active_json, "r") as f:
         active_data = json.load(f)
@@ -239,9 +225,10 @@ def execute_finalise(
     active_json: str, logger: Logger
 ) -> None:
     """
-    The extraction of start_frac and end_frac for acquiring final properties.
+    Execute the finalisation stage for acquiring
+    final viscosity and conductivity values.
     Parameters:
-    - active_json: The path to the active JSON file which is used in pipeline
+    - active_json: The path to the active JSON file which is used in pipeline.
     - logger: The logger for logging messages.
     """
     print("=" * 50)
@@ -300,11 +287,13 @@ def execute_visualise(
     active_json: str, logger: Logger, args: Namespace
 ) -> None:
     """
-    The visualisation stage using PyMOL
+    Execute the visualisation stage for rendering
+    the molecular system using PyMOL.
     Parameters:
-    - active_json: The path to the active JSON file which is used in pipeline
+    - active_json: The path to the active JSON file which is used in pipeline.
     - logger: The logger for logging messages.
-    - args: The CLI argument containing style for 3D view
+    - args: The CLI arguments containing flags to
+    obtain desired visualisation parameters.
     """
     with open(active_json, "r") as f:
         active_data = json.load(f)
@@ -321,6 +310,7 @@ def execute_visualise(
 
 
 def main():
+    """Parse command-line arguments and execute the pipeline stage."""
     epilogue_text = t["epilogue"]
     parser = ArgumentParser(
         description=t["main_desc"],

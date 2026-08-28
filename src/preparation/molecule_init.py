@@ -5,12 +5,10 @@ from openff.toolkit import Molecule
 
 
 class MolPreparer:
-    """The class for preparing the molecule, including 3D conformer
-    generation and file construction"""
     def __init__(
         self, smiles: str, mol_name: str, number: int, res_name='UNL'
     ):
-        """Initialise the molecule'"""
+        """Initialise the molecule"""
         valid_name = r'[a-zA-Z]+'
         if (re.fullmatch(valid_name, mol_name)):
             self.mol_name = mol_name
@@ -68,8 +66,7 @@ class MolPreparer:
         return self._fix_residue_pdb()
 
     def _fix_residue_pdb(self) -> str:
-        """Replace UNL in PDB file with appropriate
-        ligand and trim the charges"""
+        """Replace UNL in PDB file with residue name & trim the charges"""
         self.route_pdb = f'data/separate/{self.mol_name}.pdb'
         with open(self.route_pdb, 'r') as f:
             lines = f.readlines()

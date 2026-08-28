@@ -3,14 +3,13 @@ import numpy as np
 import json
 
 
-def plot_rdf(config_path: str, residue_selections: list):
+def plot_rdf(config_path: str, residue_selections: list) -> None:
     """
-    Plots the Radial Distribution Function (RDF) from the
-    provided data and saves the figure
+    Plot the Radial Distribution Function (RDF)
+    for specified residue selections
     Parameters:
-    - config_path: The path to JSON file
-    - residue_selections: A list containing the names of the two
-    residue types for which to calculate the RDF
+    - config_path: The path to JSON configuration file
+    - residue_selections: List containing two residue specifications
     """
     with open(config_path, "r") as f:
         cfg = json.load(f)

@@ -3,7 +3,7 @@ import numpy as np
 
 def autocorr_fft(
     arr_comp: np.ndarray, dt: float, data_freq: int
-) -> tuple:
+) -> tuple[np.ndarray, np.ndarray]:
     """
     Calculate the autocorrelation function (ACF) of a time series
     using the Wiener-Khinchin theorem
@@ -12,8 +12,8 @@ def autocorr_fft(
     - dt: The timestep in ps
     - data_freq: The frequency of recording data
     Returns:
-    - acf_norm(np.ndarray): Normalised autocorrelation function
-    - times(np.ndarray): The corresponding time points for the ACF values
+    - acf_norm: Normalised & biased autocorrelation function
+    - times: The corresponding time points for the ACF values
     """
     N = len(arr_comp)
     times = np.arange(0, dt * N * data_freq, dt * data_freq)

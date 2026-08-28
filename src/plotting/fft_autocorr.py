@@ -6,14 +6,13 @@ import json
 
 def plot_autocorr(
     config_path: str, mode: Literal["stress", "current"]
-):
+) -> None:
     """
-    Plots the autocorrelation function (ACF) from the
-    provided data and saves the figure
+    Plot the autocorrelation function (ACF)
+    for either stress tensor or ionic current
     Parameters:
-    - config_path: The path to JSON file
-    - mode: The switch; must be 'stress' (stress tensor ACF)
-    or 'current' (ionic current ACF)
+    - config_path: The path to JSON configuration file
+    - mode: Specify whether to plot the ACF for 'stress' or 'current'
     """
     valid_modes = {"stress", "current"}
     if mode not in valid_modes:

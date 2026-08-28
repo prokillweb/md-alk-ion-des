@@ -14,9 +14,8 @@ def calc_msd(config_path: str, select_residue: str) -> None:
     """
     Calculate the Mean Squared Displacement (MSD) for a given residue
     Parameters:
-    - config_path: Path to the JSON
-    configuration file containing simulation details
-    - select_residue: Name of the residue for which to calculate MSD
+    - config_path: The path to JSON configuration file
+    - select_residue: Name of the residue for which to calculate the MSD
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)
@@ -48,10 +47,8 @@ def calc_diffusion(
     Calculate the self-diffusion coefficient
     for a given residue using the MSD values
     Parameters:
-    - config_path: Path to the JSON
-    configuration file containing simulation details
-    - select_residue: Name of the residue for
-    which to calculate diffusion
+    - config_path: The path to JSON configuration file
+    - select_residue: Name of the residue for which to calculate the diffusion
     - poly_ord: The highest order of polynomial to fit
     """
     with open(config_path, "r") as f:

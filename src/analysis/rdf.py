@@ -11,19 +11,15 @@ from scipy.signal import find_peaks, savgol_filter
 
 def calc_rdf_and_cn(
     config_path: str, residue_selections: list, find_coord_num=False
-):
+) -> None:
     """
-    Calculate the radial distribution function (RDF) and coordination number
-    (CN) between two sets of residues in the system
+    Calculate the Radial Distribution Function (RDF) for specified residue
+    selections and optionally the coordination number
     Parameters:
-    - config_path: The path to the JSON configuration file containing
-    simulation details
-    - residue_selections: A list containing the names of the two
-    residue types for which to calculate the RDF
-    - find_coord_num: Whether to calculate the coordination
-    number of 1st shell
-    Returns:
-    - tuple: A tuple containing the radial distances and the RDF values
+    - config_path: The path to JSON configuration file
+    - residue_selections: List containing two residue specifications
+    - find_coord_num: Flag to determine whether
+    to calculate the coordination number
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)

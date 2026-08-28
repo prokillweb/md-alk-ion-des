@@ -15,11 +15,9 @@ def retr_sim_and_out_data(config_path: str) -> tuple:
     Retrieve the simulation and output data from a
     given JSON configuration file
     Parameters:
-    - config_path: The path to the JSON configuration file
-    containing the simulation and output data
+    - config_path: The path to JSON configuration file
     Returns:
-    - tuple: A tuple containing the simulation data and
-    output data as dictionaries
+    - tuple: A tuple containing the simulation & output data
     """
     with open(config_path, "r") as f:
         data = json.load(f)

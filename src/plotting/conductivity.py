@@ -3,11 +3,11 @@ import numpy as np
 from matplotlib import pyplot as plt
 
 
-def plot_gk_conductivity(config_path: str):
+def plot_gk_conductivity(config_path: str) -> None:
     """
-    Plots the running Green-Kubo conductivity (electrolytic)
+    Plot the running Green-Kubo conductivity (electrolytic)
     Parameters:
-    - config_path: The path to JSON file
+    - config_path: The path to JSON configuration file
     """
     with open(config_path, "r") as f:
         cfg = json.load(f)

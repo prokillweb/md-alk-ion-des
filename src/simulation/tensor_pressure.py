@@ -6,19 +6,15 @@ def find_stress_tensor(
     volume_m3: float, masses_kg: np.ndarray,
 ) -> np.ndarray:
     """
-    Calculate the Cauchy stress tensor at the given moment
+    Calculate the stress tensor at the given moment
     Parameters:
-    - vels_m_s: The velocities of the particles
-    in the system (in m/s)
-    - forces_N: The forces on the particles
-    in the system (in Newtons)
-    - pos_unwrapped_nm: The unwrapped positions of the
-    particles in the system (in nanometers)
-    - volume_m3: The volume of the simulation box (in cubic meters)
-    - masses_kg: The masses of the particles in the syst (in kg)
+    - vels_m_s: The velocities of the particles (m/s)
+    - forces_N: The forces on the particles (N)
+    - pos_unwrapped_nm: The unwrapped positions of the particles (nm)
+    - volume_m3: The volume of the simulation box (m^3)
+    - masses_kg: The masses of the particles (kg)
     Returns:
-    - np.ndarray: The Cauchy stress tensor of the system at
-    the given moment (in Pascals)
+    - np.ndarray: The stress tensor of the system (Pa)
     """
     # The kinetic contribution to the stress tensor:
     # K = (1/V)*sum_N_particles(m_i * (v_i outer v_i))

@@ -10,12 +10,12 @@ def calc_gk_viscosity(
     config_path: str, stress_components: list,
 ) -> None:
     """
-    Calculate shear viscosity (Pa*s) via Green-Kubo integration
+    Calculate the Green-Kubo viscosity (Pa*s) by integrating the
+    autocorrelation function of the stress tensor components.
     Parameters:
-    - config_path: Path to the JSON configuration
-    file containing simulation details
-    - stress_components: List of strings specifying the
-    stress tensor components to analyze (e.g., ['P_xy', 'P_xz', 'P_yz'])
+    - config_path: The path to JSON configuration file
+    - stress_components: List of strings specifying the stress tensor
+    components to analyse (e.g. ['P_xy', 'P_xz', 'P_yz'])
     """
     with open(config_path, "r") as f:
         config_data = json.load(f)
@@ -54,6 +54,14 @@ def calc_gk_viscosity(
 def find_viscosity(
     config_path: str, start_frac: float, end_frac: float
 ) -> None:
+    """
+    Calculate the final Green-Kubo viscosity (Pa*s) by
+    averaging the running viscosity over a specified fraction.
+    Parameters:
+    - config_path: The path to JSON configuration file
+    - start_frac: Fraction of the simulation time to start averaging (between 0 and 1)
+    - end_frac: Fraction of the simulation time to end averaging (between 0 and 1)
+    """
     with open(config_path, "r") as f:
         config_data = json.load(f)
     with np.load(config_data["output"]["npz_visco"]) as visco_data:
