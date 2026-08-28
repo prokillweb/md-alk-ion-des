@@ -9,10 +9,10 @@ from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
 from src.utils.visual import run_pymol
 from src.utils.vol_csv import load_csv_scalar, calc_vol_nm3
 from src.utils.quick_retr import (
-    quick_init_pack, retr_sim_and_out_data,
-    parse_rdf_pair, get_relative_dir
+    retr_sim_and_out_data, parse_rdf_pair, get_relative_dir
 )
 from src.utils.backup import drive_backup
+from src.preparation.cook import quick_init_pack
 from src.simulation.system_setup import initialise_system
 from src.simulation.min_equil import run_npt, run_nvt
 from src.analysis.diffusion import calc_diffusion, calc_msd
@@ -276,17 +276,17 @@ def execute_finalise(
             )
             ion_nums[ion_name] = ion_type["number"]
             ion_chs[ion_name] = ion_type["charge"]
-    logger.info("Calculating NE conductivity")
+    logger.info(f"{'=' * 5} Calculating NE conductivity {'=' * 5}")
     calc_ne_conductivity(
         active_json, ion_diffusions=ion_diffs,
         ion_counts=ion_nums, ion_charges=ion_chs
     )
-    logger.info("Calculating the NE transference number")
+    logger.info(f"{'=' * 5} Calculating the NE transference number {'=' * 5}")
     transf_number_ne(
         active_json, ion_diffusions=ion_diffs,
         ion_counts=ion_nums, ion_charges=ion_chs
     )
-    logger.info("Calculating Haven ratio")
+    logger.info(f"{'=' * 5} Calculating Haven ratio {'=' * 5}")
     ne_data = load_csv_scalar(
         active_data["output"]["an_csv"], "ne_conductivity_S_m"
     )
@@ -313,7 +313,7 @@ def execute_visualise(
     chosen_style = args.style
     chosen_bg = args.bg_colour
     chosen_mols = parse_rdf_pair(args.rdf_pair) if args.rdf_pair else None
-    logger.info(f"Visualising {pdb_path} with PyMOL")
+    logger.info(f"{'=' * 5} Visualising {pdb_path} with PyMOL {'=' * 5}")
     run_pymol(
         pdb_file=pdb_path, dcd_file=dcd_path, rdf_pair=chosen_mols,
         bg_colour=chosen_bg, style=chosen_style

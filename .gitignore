@@ -16,6 +16,9 @@ __pycache__/
 *.rst
 *.pyc
 *.log
+*.pdb
+*.sdf
+*.inp
 Thumbs.db
 .DS_Store
 *.sh
