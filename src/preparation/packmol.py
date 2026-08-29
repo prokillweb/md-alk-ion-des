@@ -82,8 +82,11 @@ class PackMix:
                 else:
                     print('Failed process')
                     print(f"Stdout: {result.stdout}")
+                    raise RuntimeError('Packmol failed to create the system')
         except subprocess.CalledProcessError as e:
             print(f'Critical Error (code: {e.returncode})')
             print(f'Stderr: {e.stderr}')
+            raise RuntimeError(f'Packmol exited with an error {e.returncode}')
         except FileNotFoundError:
-            print(f'File {inp_file} not found')
+            print(f'Critical Error: File {inp_file} not found')
+            raise FileNotFoundError(f'Input file {inp_file} not found for packmol')

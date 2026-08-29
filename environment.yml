@@ -2,23 +2,19 @@ name: md-env
 channels:
   - conda-forge
 dependencies:
-  - python=3.11.15
+  - python==3.11.15
   - ambertools=24.8
   - matplotlib-base=3.10.8
   - mdanalysis=2.10.0
-  - mdtraj=1.11.1
-  - numpy=2.4.3
+  - numpy>=1.22,<2.0
   - openff-toolkit=0.18.0
   - openmm=8.5.0
   - pandas=2.3.3
   - pip
-  - pytorch=2.8.0
+  - tqdm
   - pymol-open-source=3.1.0
   - rdkit=2025.9.5
-  - scikit-learn=1.8.0
   - scipy=1.17.1
-  - seaborn=0.13.2
-  - seaborn-base=0.13.2
   - pip:
     - pipreqs==0.5.0
     - pytest==9.0.3
