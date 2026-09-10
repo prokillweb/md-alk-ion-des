@@ -1,4 +1,4 @@
-# Teoretikalyq negızı
+# Teoriyalyq anyqtama
 
 [English](theory.md) | [Qazaqşa](theory.kk.md)
 

@@ -11,7 +11,6 @@ The molecular dynamics workflow for investigating Deep Eutectic Solvents (DES) a
 - 🚧 [Project status](#-project-status)
 - 🛠️ [Prerequisites](#️-prerequisites)
 - 📥 [Installation](#-installation)
-- ☁️ [The Google Colab](#️-the-google-colab)
 - 🚀 [Quick start](#-quick-start)
 - 🎮 [CLI Commands Reference](#-cli-commands-reference)
 - 📖 [Flags Glossary](#-flags-glossary)
@@ -46,7 +45,7 @@ APIs, file formats, and workflows are subject to change.
 - WSL2 (for Windows users)
 - Micromamba/Conda for environment management
 - Packmol for structure preparation
-- Python libraries: OpenMM, OpenFF, NumPy, Pandas, Matplotlib, etc. (see `environment.yml` and `requirements.txt` for full list)
+- Python libraries: OpenMM, OpenFF, NumPy, Pandas, Matplotlib, etc. (see `environment.yml` for full list)
 
 ## 📥 Installation
 
@@ -63,100 +62,6 @@ cd md-alk-ion-des
 ```bash
 micromamba env create -f environment.yml
 micromamba activate md-env
-```
-
-## ☁️ The Google Colab
-
-If you do not have access to a local GPU, you can run this repository on Google Colab's free-tier T4 GPU.
-
-There are two ways to proceed:
-
-### Running via Google Drive (Recommended)
-This approach mounts your Google Drive (`MyDrive`) so that all generated data is permanently saved.
-
-#### 1. Configure the Runtime
-* Open your Colab notebook
-* Go to **Runtime** > **Change runtime type**
-* Select **T4 GPU** under Hardware accelerator and click **Save**
-
-#### 2. Verify GPU Acceleration
-Run the following command to confirm that the CUDA driver is active:
-```bash
-!nvidia-smi
-```
-
-#### 3. Mount the Google Drive
-Connect your virtual machine to your personal Google Drive storage:
-```python
-from google.colab import drive
-drive.mount("/content/drive")
-```
-
-#### 4. Clone and Navigate to the repository
-Clone the codebase directly into your Drive directory so your progress is preserved:
-```bash
-%cd /content/drive/MyDrive/
-!git clone https://github.com/prokillweb/md-alk-ion-des.git
-%cd md-alk-ion-des
-```
-
-#### 5. Initialise condacolab
-Install Mamba and Conda management into the active Colab session:
-```bash
-!pip install -q condacolab
-```
-```python
-import condacolab
-condacolab.install()
-```
-*Note: The Colab will automatically restart after this step. This is normal and expected.*
-
-#### 6. Set up the environment
-```bash
-!mamba env update -n base -f environment.yml
-```
-
-### Running via Temporary Storage (Faster setup, no saving)
-Use this approach if you want to test the code quickly or run a short task. Any files generated will be permanently deleted when the Colab session ends.
-
-#### 1. Configure the Runtime
-* Open your Colab notebook.
-* Go to **Runtime** > **Change runtime type**.
-* Select **T4 GPU** under Hardware accelerator and click **Save**.
-
-#### 2. Clone and Navigate to the Repository
-Clone the codebase directly into Colab's temporary scratch space:
-```bash
-!git clone https://github.com/prokillweb/md-alk-ion-des.git
-%cd md-alk-ion-des
-```
-
-#### 3. Initialise condacolab
-```bash
-!pip install -q condacolab
-```
-```python
-import condacolab
-condacolab.install()
-```
-*Note: The Colab will automatically restart after this step. This is normal and expected.*
-
-#### 4. Set up the environment
-```bash
-!mamba env update -n base -f environment.yml
-```
-
-### 📌 Crucial Step: Navigate to Working Directory
-Because `condacolab` restarts the notebook kernel, Colab loses track of your active folder path. You **must** run the correct navigation command below based on your chosen setup method before executing any scripts:
-
-**If you used Method 1 (Google Drive):**
-```bash
-%cd /content/drive/MyDrive/md-alk-ion-des
-```
-
-**If you used Method 2 (Temporary Storage):**
-```bash
-%cd /content/md-alk-ion-des
 ```
 
 ## 🚀 Quick start

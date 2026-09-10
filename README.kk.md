@@ -48,7 +48,7 @@ API-lar, fail formattary jäne jūmys üderısı özgertıluı mümkın.
 - WSL2 (Windows qoldanuşylaryna arnalğan)
 - Micromamba/Conda ortany qadağalau üşın
 - Qūrylymdy dayindau üşın Packmol
-- Python kıtaphanalary: OpenMM, OpenFF, NumPy, Pandas, Matplotlib, tağy basqa. (tolyq tızım üşın `environment.yml` jäne `requirements.txt` faildaryn qarap şyğyñyz)
+- Python kıtaphanalary: OpenMM, OpenFF, NumPy, Pandas, Matplotlib, tağy basqa. (tolyq tızım üşın `environment.yml` failyn qarap şyğyñyz)
 
 ## 📥 Ornatu
 
@@ -67,99 +67,6 @@ micromamba env create -f environment.yml
 micromamba activate md-env
 ```
 
-## ☁️ Google Colab
-
-Eger özıñızde GP bolmasa onda sız osy repozitoriydı Google Colab-tyñ tegın T4 GPU-ynda ıske qosa alasyz.
-
-Ekı ädıspen jalğastyruğa bolady:
-
-### Google Drive arqyly ıske qosu (Ūsynylğan)
-Būl ädıs barlyq jasalğan aqparatty bırjola saqtau üşın Google Drive (`MyDrive`) qoimasyn virtualdy mäşınege tırkeidı.
-
-#### 1. Oryndau ortasyn baptau
-* Colab bloknotyn aşyñyz
-* **Runtime** (Oryndau Ortasy) > **Change runtime type** (Oryndau ortasynyñ türın özgertu) mäzırıne ötıñız
-* Hardware Accelerator (Apparattyq üdetkış) bölımınen **T4 GPU** tañdap **Save** (Saqtau) batyrmasyn basyñyz
-
-#### 2. GP üdetıluın rastañyz
-CUDA draiverınıñ belsendılıgın astyndağy pärmendı jürgızu arqyly rastañyz:
-```bash
-!nvidia-smi
-```
-
-#### 3. Google Drive-ty ornatu
-Özıñızdıñ virtualdy mäşınenı özıñızdıñ jeke Google Drive jadysymen bailanystyryñyz:
-```python
-from google.colab import drive
-drive.mount("/content/drive")
-```
-
-#### 4. Repozitoriydı klondañyz jäne oğan ötıñız
-Jūmys nätijelerıñız saqtalu üşın kod bazasyn tıkelei Drive katalogyna klondañyz.
-```bash
-%cd /content/drive/MyDrive/
-!git clone https://github.com/prokillweb/md-alk-ion-des.git
-%cd md-alk-ion-des
-```
-
-#### 5. condacolab-ty iniçiyaldañyz
-Belsendı Colab sessiyasyna Mamba jäne Conda pakettık menedjerlerın jükteñız:
-```bash
-!pip install -q condacolab
-```
-```python
-import condacolab
-condacolab.install()
-```
-*Nazar audaryñyz: Osy qadamnan keyın Colab avtomatty türde qaita qosylady. Būl qalypty jağdai.*
-
-#### 6. Ortany ornatu
-```bash
-!mamba env update -n base -f environment.yml
-```
-
-### Uaqytşa jad arqyly ıske qosu (Jyldam ornatu, nätijeler saqtalmaidy)
-Eger kodty tez teksergıñız kelse nemese qysqa tapsyrmany oryndau qajet bolsa osy ädıstı qoldanyñyz. Colab sessiyasy ayaqtalğan kezde kez kelgen faildar bırjola öşırıledı.
-
-#### 1. Oryndau ortasyn baptau
-* Colab bloknotyn aşyñyz
-* **Runtime** (Oryndau Ortasy) > **Change runtime type** (Oryndau ortasynyñ türın özgertu) mäzırıne ötıñız
-* Hardware Accelerator (Apparattyq üdetkış) bölımınen **T4 GPU** tañdap **Save** (Saqtau) batyrmasyn basyñyz
-
-#### 2. Repozitoriydı klondañyz jäne oğan ötıñız
-Uaqytşa Colab sessiyasyna Mamba jäne Conda pakettık menedjerlerın jükteñız:
-```bash
-!git clone https://github.com/prokillweb/md-alk-ion-des.git
-%cd md-alk-ion-des
-```
-
-#### 3. condacolab-ty iniçiyaldañyz
-```bash
-!pip install -q condacolab
-```
-```python
-import condacolab
-condacolab.install()
-```
-*Nazar audaryñyz: Osy qadamnan keyın Colab avtomatty türde qaita qosylady. Būl qalypty jağdai.*
-
-#### 4. Ortany ornatu
-```bash
-!mamba env update -n base -f environment.yml
-```
-
-### 📌 Mañyzdy qadam: Jūmys katalogyna ötu
-`condacolab` bloknot yadrosyn qaita qosatyndyqtan, Colab sızdıñ belsendı qaltañyzdyñ jolyn joğaltyp alady. Kez kelgen skripterdı oryndamas būryn, tañdalğan ornatu ädısıne bailanysty tömendegı dūrys bağyttau pärmenın **mındettı türde** oryndauyñyz kerek.
-
-**Eger sız 1-nşı ädıstı qoldansañyz (Google Drive):**
-```bash
-%cd /content/drive/MyDrive/md-alk-ion-des
-```
-
-**Eger sız 2-nşı ädıstı qoldansañyz (Uaqytşa jady):**
-```bash
-%cd /content/md-alk-ion-des
-```
 ## 🚀 Tez arada bastau
 
 **Eskertu**: Tömendegı pärmender susyz DMA-LiTFSI jüyesıne arnalğan. 
