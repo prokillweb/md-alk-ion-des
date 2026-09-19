@@ -12,6 +12,11 @@ def is_colab_env():
     return "COLAB_RELEASE_TAG" in os.environ or "google.colab" in sys.modules
 
 
+def is_kaggle_env():
+    """Check whether the script is running in the Kaggle Notebook"""
+    return "KAGGLE_KERNEL_RUN_TYPE" in os.environ
+
+
 def is_drive_mounted():
     """Check whether the Google Drive is mounted in the Google Colab"""
     return Path("/content/drive/MyDrive").exists()
@@ -20,25 +25,27 @@ def is_drive_mounted():
 logger = logging.getLogger(__name__)
 
 
-def drive_backup(local_path: str, drive_path: str, time_interval=300) -> None:
+def drive_backup(local_path: str, backup_path: str, time_interval=300) -> None:
     """
     Spawn a daemon process that periodically synchonises local
-    simulation files to Google Drive (executes ONLY in Google Colab)
+    simulation files to Backup (Google Colab or Kaggle)
     Parameters:
     - local_path: The path to local directory (source)
-    - drive_path: The path to drive directory (destination)
+    - backup_path: The path to backup directory (destination)
     - time_interval: The interval between syncs (in seconds)
     """
-    if not is_colab_env():
-        logger.info("Non-Colab environment, skipping sync")
-        return
-    if not is_drive_mounted():
-        logger.warning("Google Drive is not mounted, skipping sync")
-        return
+    if is_colab_env():
+        if not is_drive_mounted():
+            logger.warning("Google Drive is not mounted, skipping sync")
+            return
+        dst = Path(backup_path)
+        logger.info(f"Colab Detected. Backup will be synced to Drive {dst}")
+    elif is_kaggle_env():
+        dst = Path("/kaggle/working/simulation_backup")
+        logger.info(f"Kaggle Detected. Backup will be synced to Kaggle working directory {dst}")
 
     def syncer():
         src = Path(local_path)
-        dst = Path(drive_path)
         while True:
             time.sleep(time_interval)
             if src.exists():
