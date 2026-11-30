@@ -7,8 +7,8 @@ Tereñ evtektikalyq erıtkışter (TEE) negızınde litiy-ion jäne natriy-ion b
 ## Mazmūny
 
 - 🧬 [Anyqtama](#-anyqtama)
+- ⚠️ [Joba märtebesı](#️-joba-märtebesı)
 - ✨ [Mümkındıkter](#-mümkındıkter)
-- 🚧 [Joba märtebesı](#-joba-märtebesı)
 - 🛠️ [Aldyn ala talaptar](#️-aldyn-ala-talaptar)
 - 📥 [Ornatu](#-ornatu)
 - ☁️ [Google Colab](#️-google-colab)
@@ -28,6 +28,12 @@ Tereñ evtektikalyq erıtkışter (TEE) negızınde litiy-ion jäne natriy-ion b
 
 Būl joba GP-men üdetılgen molekularlyq dinamika (MD) simülaçiyalary arqyly litiy-ion jäne natriy-ion batareyalary üşın elektrolit retınde tereñ evtektikalyq erıtkışterdıñ qasietterın zertteydı.
 
+## ⚠️ Joba märtebesı
+
+> **Bastapqy kezeñdegı zertteu bağdarlamasy:** Būl joba qazırgı uaqytta belsendı türde damytylyp jatyr. Negızgı simülaçiya jäne taldau jüiesı täjıribelık derektermen nemese ğylymi mändermen älı tolyğymen tekserılgen joq.
+
+API, konfiguraçiya qūrylymy, fail formattary jäne PJI özgeruı mümkın. Nätijelerdı tek zertteu jäne oqu maqsatynda qoldanyñyz; qateler tabylsa nemese ūsynystaryñyz bolsa, **GitHub Issues** arqyly habarlañyz.
+
 ## ✨ Mümkındıkter
 
 - CUDA kömegımen jäne GP-men üdetılgen MD simülaçiyalary
@@ -37,11 +43,6 @@ Būl joba GP-men üdetılgen molekularlyq dinamika (MD) simülaçiyalary arqyly 
 - RÜF-ny, OKY-ny, ötkızgıştıktı, jäne tūtqyrlyqty taldau
 - JSON negızınde konfiguraçiyalauğa bolatyn jüyeler
 - OpenMM/OpenFF integraçiyasy
-
-## 🚧 Joba märtebesı
-
-Osy joba belsendı damu kezınde tūr.
-API-lar, fail formattary jäne jūmys üderısı özgertıluı mümkın.
 
 ## 🛠️ Aldyn ala talaptar
 

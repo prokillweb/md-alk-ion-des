@@ -157,8 +157,6 @@ where:
 - $N_i$ is the number of ions of species $i$ in the system
 - $M$ is the total number of ion species in the system
 
-### Green-Kubo transference number
-
 ## The Wiener-Khinchin theorem
 
 The Wiener-Khinchin theorem states that the power spectral density (PSD) of a stationary random process is the Fourier transform of its autocorrelation function. Mathematically, this can be expressed as:

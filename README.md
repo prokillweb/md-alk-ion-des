@@ -7,8 +7,8 @@ The molecular dynamics workflow for investigating Deep Eutectic Solvents (DES) a
 ## Table of contents
 
 - 🧬 [About](#-about)
+- ⚠️ [Project status](#️-project-status)
 - ✨ [Features](#-features)
-- 🚧 [Project status](#-project-status)
 - 🛠️ [Prerequisites](#️-prerequisites)
 - 📥 [Installation](#-installation)
 - 🚀 [Quick start](#-quick-start)
@@ -26,6 +26,12 @@ The molecular dynamics workflow for investigating Deep Eutectic Solvents (DES) a
 ## 🧬 About
 This project investigates the properties of Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using Molecular Dynamics (MD) simulations with GPU acceleration.
 
+## ⚠️ Project status
+
+> **Early-Stage Research Software:** This project is currently under active development. The core simulation and analysis pipeline has not yet been verified against experimental data or peer-reviewed values.
+
+APIs, configuration schemas, file formats, and CLI are subject to change. Use results for exploratory and educational purposes only; if you encounter bugs or have suggestions, please report them via **GitHub Issues**.
+
 ## ✨ Features
 
 - GPU-accelerated MD simulations using CUDA
@@ -35,10 +41,6 @@ This project investigates the properties of Deep Eutectic Solvents (DES) as elec
 - RDF, MSD, conductivity, and viscosity analysis
 - JSON-based configurable systems
 - OpenMM/OpenFF integration
-
-## 🚧 Project status
-This project is currently under active development.
-APIs, file formats, and workflows are subject to change.
 
 ## 🛠️ Prerequisites
 
