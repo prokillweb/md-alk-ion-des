@@ -12,8 +12,8 @@ def autocorr_fft(
     - dt: The timestep in ps
     - data_freq: The frequency of recording data
     Returns:
-    - acf_norm: Normalised & biased autocorrelation function
-    - times: The corresponding time points for the ACF values
+    - acf_final: Normalised & biased autocorrelation function
+    - times_final: The corresponding time points for the ACF values
     """
     N = len(arr_comp)
     times = np.arange(0, dt * N * data_freq, dt * data_freq)
@@ -22,10 +22,8 @@ def autocorr_fft(
     fft_val = np.fft.fft(arr_comp_cent, n=n_fft)
     psd = fft_val * np.conj(fft_val)
     acf = np.fft.ifft(psd).real[:N]
-    lags = np.arange(N)
-    N_proper = N - lags
-    acf_correct = acf / N_proper
+    acf_norm = acf / N
     cutoff = int(0.75 * N)
-    acf_norm = acf_correct[:cutoff]
-    times_norm = times[:cutoff]
-    return acf_norm, times_norm
+    acf_final = acf_norm[:cutoff]
+    times_final = times[:cutoff]
+    return acf_final, times_final
