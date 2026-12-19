@@ -22,6 +22,7 @@ The molecular dynamics workflow for investigating Deep Eutectic Solvents (DES) a
 - 📄 [File formats](#-file-formats)
 - 🧠 [Simulation methodology](#-simulation-methodology)
 - ⚖️ [Licence](#️-licence)
+- 📚 [References](#-references)
 
 ## 🧬 About
 This project investigates the properties of Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using Molecular Dynamics (MD) simulations with GPU acceleration.
@@ -391,4 +392,16 @@ Each system contains a JSON configuration file defining:
 ## ⚖️ Licence
 This project is licensed under the MIT Licence. See the [LICENCE](LICENCE) file for details.
 
+## 📚 References
+If you use **IonDES** project or build upon this workflow, please cite the open-source code and force fields that power this pipeline (BibTeX entries are available in [`CITATIONS.bib`](CITATIONS.bib)):
 
+1. **OpenMM (v8.5.0):** Eastman, P.; Galvelis, R.; Peláez, R. P.; et al. OpenMM 8: Molecular Dynamics Simulation with Machine Learning Potentials. *J. Phys. Chem. B* **2024**, *128*, 109–116. [DOI: 10.1021/acs.jpcb.3c06662](https://doi.org/10.1021/acs.jpcb.3c06662) | Software release: [DOI: 10.5281/zenodo.19136598](https://doi.org/10.5281/zenodo.19136598)
+2. **OpenFF Sage Force Field:** Boothroyd, S.; et al. Development and Benchmarking of Open Force Field 2.0.0: The Sage Small Molecule Force Field. *J. Chem. Theory Comput.* **2023**, *19*, 3251–3275. [DOI: 10.1021/acs.jctc.3c00039](https://doi.org/10.1021/acs.jctc.3c00039) | Force field release (Sage 2.3.0): [DOI: 10.5281/zenodo.18228115](https://doi.org/10.5281/zenodo.18228115)
+3. **Packmol:** Martínez, L.; Andrade, R.; Birgin, E. G.; Martínez, J. M. PACKMOL: A Package for Building Initial Configurations for Molecular Dynamics Simulations. *J. Comput. Chem.* **2009**, *30*, 2157–2164. [DOI: 10.1002/jcc.21224](https://doi.org/10.1002/jcc.21224)
+4. **MDAnalysis (v2.10.0):** Michaud-Agrawal, N.; Denning, E. J.; Woolf, T. B.; Beckstein, O. MDAnalysis: A Toolkit for the Analysis of Molecular Dynamics Simulations. *J. Comput. Chem.* **2011**, *32*, 2319–2327. [DOI: 10.1002/jcc.21787](https://doi.org/10.1002/jcc.21787)
+5. **RDKit (v2025.09.5):** RDKit: Open-Source Cheminformatics. [https://rdkit.org](https://rdkit.org) | [DOI: 10.5281/zenodo.591637](https://doi.org/10.5281/zenodo.24569577)
+6. **PyMOL (Open-Source v3.1.0):** The PyMOL Molecular Graphics System, Version 3.1.0; Schrödinger, LLC. [https://pymol.org](https://pymol.org)
+7. **NumPy:** Harris, C. R.; Millman, K. J.; van der Walt, S. J.; et al. Array Programming with NumPy. *Nature* **2020**, *585*, 357–362. [DOI: 10.1038/s41586-020-2649-2](https://doi.org/10.1038/s41586-020-2649-2)
+8. **SciPy:** Virtanen, P.; Gommers, R.; Oliphant, T. E.; et al. SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python. *Nat. Methods* **2020**, *17*, 261–272. [DOI: 10.1038/s41592-019-0686-2](https://doi.org/10.1038/s41592-019-0686-2)
+9. **pandas:** McKinney, W. Data Structures for Statistical Computing in Python. In *Proceedings of the 9th Python in Science Conference*; 2010; pp 56–61. [DOI: 10.25080/Majora-92bf1922-00a](https://doi.org/10.25080/Majora-92bf1922-00a)
+10. **Matplotlib:** Hunter, J. D. Matplotlib: A 2D Graphics Environment. *Comput. Sci. Eng.* **2007**, *9*, 90–95. [DOI: 10.1109/MCSE.2007.55](https://doi.org/10.1109/MCSE.2007.55)
