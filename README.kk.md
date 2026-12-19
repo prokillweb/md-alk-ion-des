@@ -28,6 +28,7 @@ Tereñ evtektikalyq erıtkışter (TEE) negızınde litiy-ion jäne natriy-ion b
 ## 🧬 Anyqtama
 
 Būl joba GP-men üdetılgen molekularlyq dinamika (MD) simülaçiyalary arqyly litiy-ion jäne natriy-ion batareyalary üşın elektrolit retınde tereñ evtektikalyq erıtkışterdıñ qasietterın zertteydı.
+Teoriya men teñdeuler üşın [theory.kk.md](theory.kk.md) failyn qarap şyğyñyz.
 
 ## ⚠️ Joba märtebesı
 
@@ -300,6 +301,7 @@ Sonymen qatar, ärbır jüyenıñ ädepkı JSON konfiguraçiyalyq faily bar.
 ├── config_builder.py   # JSON konfiguraçiyasyn jasau
 ├── environment.yml    # Conda/Micromamba ortasy
 ├── .gitignore
+├── CITATIONS.bib    # BibTeX sıltemeler
 ├── LICENCE    # MIT Liçenziyasy
 ├── theory.md    # Teoretikalyq negızı men teñdeuler (ağylşynşa)
 ├── README.md    # Ağylşynşa README

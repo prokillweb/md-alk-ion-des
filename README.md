@@ -26,6 +26,7 @@ The molecular dynamics workflow for investigating Deep Eutectic Solvents (DES) a
 
 ## 🧬 About
 This project investigates the properties of Deep Eutectic Solvents (DES) as electrolytes for lithium-ion and sodium-ion batteries using Molecular Dynamics (MD) simulations with GPU acceleration.
+For theory and equations, please refer to the [theory.md](theory.md) file.
 
 ## ⚠️ Project status
 
@@ -297,6 +298,7 @@ Furthermore, each system has its own default JSON configuration file.
 ├── config_builder.py   # JSON configuration builder
 ├── environment.yml    # Conda/Micromamba environment
 ├── .gitignore
+├── CITATIONS.bib    # BibTeX references
 ├── LICENCE    # MIT Licence
 ├── theory.md    # Theoretical background and equations (english)
 ├── README.md    # README (english)
