@@ -41,7 +41,7 @@ def calc_gk_viscosity(
         **{f"acf_{k}": v for k, v in acfs.items()}
     )
     mean_acf = np.mean(list(acfs.values()), axis=0)
-    integral = cumtpz(mean_acf, dx=(dt_ps * 1e-12), initial=0)
+    integral = cumtpz(mean_acf, dx=(dt_ps * data_freq * 1e-12), initial=0)
     scaling = volume_m3 / (k_B * temperature)
     running_visco = scaling * integral
     np.savez(

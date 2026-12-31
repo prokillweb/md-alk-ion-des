@@ -76,7 +76,7 @@ def calc_gk_conductivity(
         **{f"acf_{k}": v for k, v in acfs.items()}
     )
     total_acf = np.sum(list(acfs.values()), axis=0)
-    integral = cumtpz(total_acf, dx=(dt_ps * 1e-12), initial=0)
+    integral = cumtpz(total_acf, dx=(dt_ps * data_freq * 1e-12), initial=0)
     scaling = 1 / (3 * volume * temperature * k_B)
     running_cond = scaling * integral
     np.savez(
